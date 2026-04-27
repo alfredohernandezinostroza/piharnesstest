@@ -1,0 +1,12 @@
+[workspace]
+authors = ["alfredohernandezinsotroza <alfredo.hernandez@ug.uchile.cl>"]
+channels = ["conda-forge"]
+name = "piharnesstest"
+platforms = ["linux-64"]
+version = "0.1.0"
+
+[tasks]
+
+[dependencies]
+nodejs = ">=20,<21"
+python = ">=3.11,<3.13"
