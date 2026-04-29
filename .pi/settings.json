@@ -1,7 +1,7 @@
 {
   "lastChangelogVersion": "0.70.2",
   "defaultProvider": "ollama-remote",
-  "defaultModel": "qwen3-coder:30b",
+  "defaultModel": "qwen3.5:35b-a3b",
   "defaultThinkingLevel": "medium",
   "enableInstallTelemetry": false
 }
