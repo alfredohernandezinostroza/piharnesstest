@@ -1,5 +1,4 @@
 MODEL_NAME="Qwen/qwen3.5:35b-a3b"
-TP_SIZE=2
 
 PAPER_NAME="Policy-motor-learning"
 PDF_PATH="./paper/2025.10.17.682587v1.full.pdf" # .pdf
@@ -25,7 +24,6 @@ echo "------- PaperCoder -------"
 python ../codes/1_planning_llm.py \
     --paper_name $PAPER_NAME \
     --model_name ${MODEL_NAME} \
-    --tp_size ${TP_SIZE} \
     --pdf_json_path ${PDF_JSON_CLEANED_PATH} \
     --output_dir ${OUTPUT_DIR}
 
@@ -38,14 +36,12 @@ cp -rp ${OUTPUT_DIR}/planning_config.yaml ${OUTPUT_REPO_DIR}/config.yaml
 python ../codes/2_analyzing_llm.py \
     --paper_name $PAPER_NAME \
     --model_name ${MODEL_NAME} \
-    --tp_size ${TP_SIZE} \
     --pdf_json_path ${PDF_JSON_CLEANED_PATH} \
     --output_dir ${OUTPUT_DIR}
 
 python ../codes/3_coding_llm.py  \
     --paper_name $PAPER_NAME \
     --model_name ${MODEL_NAME} \
-    --tp_size ${TP_SIZE} \
     --pdf_json_path ${PDF_JSON_CLEANED_PATH} \
     --output_dir ${OUTPUT_DIR} \
     --output_repo_dir ${OUTPUT_REPO_DIR} \

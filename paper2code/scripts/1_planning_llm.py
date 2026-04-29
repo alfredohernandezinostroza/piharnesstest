@@ -3,17 +3,14 @@ import argparse
 import os
 import sys
 from utils import print_response
-from transformers import AutoTokenizer
-from vllm import LLM, SamplingParams
+import ollama
 
 parser = argparse.ArgumentParser()
 
 parser.add_argument('--paper_name',type=str)
 
-parser.add_argument('--model_name',type=str, default="deepseek-ai/DeepSeek-Coder-V2-Lite-Instruct") 
-parser.add_argument('--tp_size',type=int, default=2)
+parser.add_argument('--model_name',type=str, default="deepseek-coder")
 parser.add_argument('--temperature',type=float, default=1.0)
-parser.add_argument('--max_model_len',type=int, default=128000)
 
 parser.add_argument('--paper_format',type=str, default="JSON", choices=["JSON", "LaTeX"])
 parser.add_argument('--pdf_json_path', type=str) # json format
@@ -30,9 +27,14 @@ pdf_latex_path = args.pdf_latex_path
 output_dir = args.output_dir
 
 model_name = args.model_name
-tp_size = args.tp_size
-max_model_len = args.max_model_len
 temperature = args.temperature
+
+# Connect to Ollama
+if not ollama.list(model_name):
+    print(f"[WARNING] Model '{model_name}' not found locally. Pulling from Ollama server...")
+    ollama.pull(model_name)
+
+sampling_params = {'temperature': temperature, 'options': {'max_tokens': 131072}}
 
 if paper_format == "JSON":
     with open(f'{pdf_json_path}') as f:
@@ -221,37 +223,14 @@ training:
     }]
 
 
-model_name = args.model_name
-tokenizer = AutoTokenizer.from_pretrained(model_name)
-
-
-if "Qwen" in model_name:
-    llm = LLM(model=model_name, 
-            tensor_parallel_size=tp_size, 
-            max_model_len=max_model_len,
-            gpu_memory_utilization=0.95,
-            trust_remote_code=True, enforce_eager=True, 
-            rope_scaling={"factor": 4.0, "original_max_position_embeddings": 32768, "type": "yarn"})
-    sampling_params = SamplingParams(temperature=temperature, max_tokens=131072)
-
-elif "deepseek" in model_name:
-    llm = LLM(model=model_name, 
-              tensor_parallel_size=tp_size, 
-              max_model_len=max_model_len,
-              gpu_memory_utilization=0.95,
-              trust_remote_code=True, enforce_eager=True)
-    sampling_params = SamplingParams(temperature=temperature, max_tokens=128000, stop_token_ids=[tokenizer.eos_token_id])
-
-
-def run_llm(msg):
-    # vllm
-    prompt_token_ids = [tokenizer.apply_chat_template(messages, add_generation_prompt=True) for messages in [msg]]
-
-    outputs = llm.generate(prompt_token_ids=prompt_token_ids, sampling_params=sampling_params)
-
-    completion = [output.outputs[0].text for output in outputs]
-    
-    return completion[0] 
+def run_llm(messages):
+    # Ollama API
+    response = ollama.chat(
+        model=model_name,
+        messages=messages,
+        options=sampling_params
+    )
+    return response['message']['content'] 
 
 responses = []
 trajectories = []
