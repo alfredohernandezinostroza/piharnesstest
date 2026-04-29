@@ -1,0 +1,3252 @@
+{
+    "paper_id": "2025",
+    "header": {
+        "generated_with": "S2ORC 1.0.0",
+        "date_generated": "2026-04-29T17:38:57.012329Z"
+    },
+    "title": "Policy-Gradient Reinforcement Learning as a General Theory of Prac8ce-Based Motor Skill Learning",
+    "authors": [
+        {
+            "first": "Adrian",
+            "middle": [
+                "M"
+            ],
+            "last": "Haith",
+            "suffix": "",
+            "affiliation": {},
+            "email": "adrianhaith@gmail.com"
+        }
+    ],
+    "year": "",
+    "venue": null,
+    "identifiers": {},
+    "abstract": "Mastering any new skill requires extensive prac$ce, but the computa$onal principles underlying this learning are not clearly understood. Exis$ng theories of motor learning can explain short-term adapta$on to perturba$ons, but offer liGle insight into the processes that drive gradual skill improvement through prac$ce. Here, we propose that prac$cebased motor skill learning can be understood as a form of reinforcement learning (RL), specifically, policy-gradient RL, a simple, model-free method that is widely used in robo$cs and other con$nuous control seNngs. Here, we show that models based on policy-gradient learning rules capture key proper$es of human skill learning across a diverse range of learning tasks that have previously lacked any computa$onal theory. We suggest that policygradient RL can provide a general theore$cal framework and founda$on for understanding how humans hone skills through prac$ce.",
+    "pdf_parse": {
+        "paper_id": "2025",
+        "_pdf_hash": "",
+        "abstract": [
+            {
+                "text": "Mastering any new skill requires extensive prac$ce, but the computa$onal principles underlying this learning are not clearly understood. Exis$ng theories of motor learning can explain short-term adapta$on to perturba$ons, but offer liGle insight into the processes that drive gradual skill improvement through prac$ce. Here, we propose that prac$cebased motor skill learning can be understood as a form of reinforcement learning (RL), specifically, policy-gradient RL, a simple, model-free method that is widely used in robo$cs and other con$nuous control seNngs. Here, we show that models based on policy-gradient learning rules capture key proper$es of human skill learning across a diverse range of learning tasks that have previously lacked any computa$onal theory. We suggest that policygradient RL can provide a general theore$cal framework and founda$on for understanding how humans hone skills through prac$ce.",
+                "cite_spans": [],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "Abstract",
+                "sec_num": null
+            }
+        ],
+        "body_text": [
+            {
+                "text": "Learning a new motor skill invariably requires extensive, repe$$ve prac$ce before we become proficient at it. Through prac$ce, we gradually refine execu$on of motor skills through a combina$on of fine-tuning the exact motor commands we send to our muscles, and reducing the variability of these motor commands from movement to movement [1] [2] [3] . The learning principles underlying this gradual improvement are not clearly understood. Here, we show that prac$ce-based motor learning across a variety of tasks is well captured by policy-gradient reinforcement learning, a simple and wellestablished model-free reinforcement learning (RL) method that is widely used in robo$cs and in many other con$nuous control seNngs [4] [5] [6] .",
+                "cite_spans": [
+                    {
+                        "start": 336,
+                        "end": 339,
+                        "text": "[1]",
+                        "ref_id": "BIBREF0"
+                    },
+                    {
+                        "start": 340,
+                        "end": 343,
+                        "text": "[2]",
+                        "ref_id": "BIBREF1"
+                    },
+                    {
+                        "start": 344,
+                        "end": 347,
+                        "text": "[3]",
+                        "ref_id": "BIBREF2"
+                    },
+                    {
+                        "start": 721,
+                        "end": 724,
+                        "text": "[4]",
+                        "ref_id": "BIBREF3"
+                    },
+                    {
+                        "start": 725,
+                        "end": 728,
+                        "text": "[5]",
+                        "ref_id": "BIBREF4"
+                    },
+                    {
+                        "start": 729,
+                        "end": 732,
+                        "text": "[6]",
+                        "ref_id": "BIBREF5"
+                    }
+                ],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "",
+                "sec_num": null
+            },
+            {
+                "text": "Most exis$ng computa$onal theories of motor learning are based on principles of supervised learning. According to these theories, observed task errors (e.g. missing a target to the leQ/right) are used to guide compensatory changes in motor output [7] [8] [9] . Doing this successfully, however, depends cri$cally on pre-exis$ng knowledge about the structure of the task in order to translate observed task errors into appropriate changes in motor commands [10] [11] [12] , but this knowledge may not always be available when learning a new skill. These error-based learning models account well for how people rapidly adapt already familiar well-prac$ced movements to compensate for imposed perturba$ons 9, 13, 14 , but cannot explain how brand new skills are learned and refined over hours of prac$ce. Furthermore, error-based learning models account only for overall shiQs in motor output and offer no account of the changes in variability that are a key characteris$c of prac$ce 2, 15, 16 . Alterna$ve frameworks besides supervised learning are therefore needed to understand prac$ce-based learning of motor skills.",
+                "cite_spans": [
+                    {
+                        "start": 247,
+                        "end": 250,
+                        "text": "[7]",
+                        "ref_id": "BIBREF6"
+                    },
+                    {
+                        "start": 251,
+                        "end": 254,
+                        "text": "[8]",
+                        "ref_id": "BIBREF7"
+                    },
+                    {
+                        "start": 255,
+                        "end": 258,
+                        "text": "[9]",
+                        "ref_id": "BIBREF8"
+                    },
+                    {
+                        "start": 456,
+                        "end": 460,
+                        "text": "[10]",
+                        "ref_id": "BIBREF9"
+                    },
+                    {
+                        "start": 461,
+                        "end": 465,
+                        "text": "[11]",
+                        "ref_id": "BIBREF10"
+                    },
+                    {
+                        "start": 466,
+                        "end": 470,
+                        "text": "[12]",
+                        "ref_id": "BIBREF11"
+                    },
+                    {
+                        "start": 703,
+                        "end": 705,
+                        "text": "9,",
+                        "ref_id": "BIBREF8"
+                    },
+                    {
+                        "start": 706,
+                        "end": 709,
+                        "text": "13,",
+                        "ref_id": "BIBREF12"
+                    },
+                    {
+                        "start": 981,
+                        "end": 983,
+                        "text": "2,",
+                        "ref_id": "BIBREF1"
+                    },
+                    {
+                        "start": 984,
+                        "end": 987,
+                        "text": "15,",
+                        "ref_id": "BIBREF14"
+                    }
+                ],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "",
+                "sec_num": null
+            },
+            {
+                "text": "Here, we show that motor skill learning through prac$ce can be described using principles of reinforcement learning (RL), specifically, policy gradient methods. Policy gradient is a simple, modelfree RL method that requires no prior task knowledge and guides improvements in performance based solely on observed states, ac$ons, and a \"reward\" signal which provides a simple, scalar assessment of task success. We show how policy-gradient learning rules naturally account for changes in the mean and variance of behavior across a range of established skill-learning paradigms that have previously lacked any computa$onal theory.",
+                "cite_spans": [],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "",
+                "sec_num": null
+            },
+            {
+                "text": "In general, RL describes the scenario in which an agent must learn from experience how to act in order to op$mize an unknown reward func$on \ud835\udc5f. RL algorithms typically specify a control policy in the form of a probability distribu$on \ud835\udf0b ! (\ud835\udc4e|\ud835\udc60), over poten$al ac$ons \ud835\udc4e, given current task state \ud835\udc60. This policy depends on adjustable parameters \ud835\udf03 (which typically describe the mean and variance of selected ac$ons) and the goal of RL is to determine policy parameters \ud835\udf03 that maximize the overall expected reward \ud835\udd3c[\ud835\udc5f(\ud835\udc60, \ud835\udc4e)]. Policy gradient methods, aGempt to op$mize reward by following the gradient of the expected reward func$on with respect to the parameters \ud835\udf03, \" \"! \ud835\udd3c # ! [\ud835\udc5f(\ud835\udc60, \ud835\udc4e)]. It is not possible to determine this gradient exactly, since the reward func$on is not known. However, the policy gradient theorem shows that this gradient equivalently be expressed as",
+                "cite_spans": [],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "Policy Gradient RL Framework",
+                "sec_num": null
+            },
+            {
+                "text": "EQUATION",
+                "cite_spans": [],
+                "ref_spans": [],
+                "eq_spans": [
+                    {
+                        "start": 0,
+                        "end": 8,
+                        "text": "EQUATION",
+                        "ref_id": "EQREF",
+                        "raw_str": "\ud835\udf15 \ud835\udf15\ud835\udf03 \ud835\udd3c # ! [\ud835\udc5f(\ud835\udc60, \ud835\udc4e)] = \ud835\udd3c # ! 0\ud835\udc5f(\ud835\udc60, \ud835\udc4e) \ud835\udf15 \ud835\udf15\ud835\udf03 log \ud835\udf0b ! (\ud835\udc4e|\ud835\udc60)4 ,",
+                        "eq_num": "(1)"
+                    }
+                ],
+                "section": "Policy Gradient RL Framework",
+                "sec_num": null
+            },
+            {
+                "text": "which, since \" \"! log \ud835\udf0b ! is known, can be straighZorwardly approximated in a Monte Carlo manner by sampling ac$ons and associated rewards. If this gradient es$mate is based on just a single sample of ac$ons and outcomes from one trial, this leads to the following update rule:",
+                "cite_spans": [],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "Policy Gradient RL Framework",
+                "sec_num": null
+            },
+            {
+                "text": "EQUATION",
+                "cite_spans": [],
+                "ref_spans": [],
+                "eq_spans": [
+                    {
+                        "start": 0,
+                        "end": 8,
+                        "text": "EQUATION",
+                        "ref_id": "EQREF",
+                        "raw_str": "\ud835\udf03 $%& = \ud835\udf03 $ + \ud835\udefc(\ud835\udc5f(\ud835\udc4e $ , \ud835\udc60 $ ) -\ud835\udc5f\u0305 $ ) \ud835\udf15 \ud835\udf15\ud835\udf03 log \ud835\udf0b ! (\ud835\udc4e $ |\ud835\udc60 $ ) . (",
+                        "eq_num": "3"
+                    }
+                ],
+                "section": "Policy Gradient RL Framework",
+                "sec_num": null
+            },
+            {
+                "text": ")",
+                "cite_spans": [],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "Policy Gradient RL Framework",
+                "sec_num": null
+            },
+            {
+                "text": "which describes how policy parameters \ud835\udf03 on trial \ud835\udc56 should be updated based on the state \ud835\udc60 $ , ac$on \ud835\udc4e $ , and reward outcome \ud835\udc5f(\ud835\udc4e $ , \ud835\udc60 $ ). Note that here, the raw reward term \ud835\udc5f(\ud835\udc4e $ , \ud835\udc60 $ ) in Equa$on (2) has been adjusted by [\ud835\udc5f(\ud835\udc4e $ , \ud835\udc60 $ ) -\ud835\udc5f\u0305 ] , where \ud835\udc5f\u0305 is a running es$mate of the recent rewards. This baseline Figure 1 . Illustra/on of policy-gradient RL. A) Outline of policy gradient algorithm. B) Reward landscape for a task with 2-dimensional ac>on space, and ac>ons generated according to an ini>al policy, in this case a 2dimensional Gaussian. The green ellipse indicates the covariance of the Gaussian policy (90% confidence interval), while dots represent individual samples. C) Illustra>on of policy update for a posi>ve reward predic>on error. In this trial, the randomly selected ac>on leads to a beKer-than-average reward (posi>ve reward predic>on error). Consequently, the mean is updated towards the sampled ac>on. D) Policy update for a nega>ve reward predic>on error. Here, the randomly selected ac>on results in a worse-than-average reward (nega>ve reward predic>on error). Consequently, the mean is updated away from the sampled ac>on. E) AQer a few thousand samples, the policy converges on the region of greatest reward. subtrac$on is commonly employed in policy-gradient applica$ons since it reduces the variance of the gradient es$mate when using small numbers of trials.",
+                "cite_spans": [],
+                "ref_spans": [
+                    {
+                        "start": 323,
+                        "end": 324,
+                        "text": "1",
+                        "ref_id": null
+                    }
+                ],
+                "eq_spans": [],
+                "section": "Policy Gradient RL Framework",
+                "sec_num": null
+            },
+            {
+                "text": "This update rule, first introduced in 1992 under the moniker REINFORCE 5 , serves as the founda$on of policy-gradient methods for RL. The exact form of the update depends on the nature of the policy distribu$on \ud835\udf0b ! (\ud835\udc4e $ |\ud835\udc60 $ ) and its parameters \ud835\udf03. We consider policies that take the form of a mul$variate Gaussian distribu$on over ac$ons, with \ud835\udf0b(\ud835\udc4e|\ud835\udc60) \u223c \ud835\udc41(\ud835\udf07, \u03a3). In this case, the policy-gradient update for the mean \ud835\udf07 becomes:",
+                "cite_spans": [],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "Policy Gradient RL Framework",
+                "sec_num": null
+            },
+            {
+                "text": "EQUATION",
+                "cite_spans": [],
+                "ref_spans": [],
+                "eq_spans": [
+                    {
+                        "start": 0,
+                        "end": 8,
+                        "text": "EQUATION",
+                        "ref_id": "EQREF",
+                        "raw_str": "\ud835\udf07 $%& = \ud835\udf07 $ + \ud835\udefc(\ud835\udc5f $ -\ud835\udc5f\u0305 $ )\u03a3 ' (& (\ud835\udc4e $ -\ud835\udf07 $ ),",
+                        "eq_num": "(4)"
+                    }
+                ],
+                "section": "Policy Gradient RL Framework",
+                "sec_num": null
+            },
+            {
+                "text": "where \ud835\udf07 $ and \u03a3 $ are the policy mean and covariance on trial \ud835\udc56. This simple learning rule is illustrated in Figure 1A , which depicts an arbitrary reward func$on on a 2-D ac$on space. The update rule in Eq. ( 4) shiQs the mean of the distribu$on towards the sampled ac$on \ud835\udc4e $ , with a sign and amplitude that depends on the RPE, (\ud835\udc5f $ -\ud835\udc5f\u0305 $ ). If the reward obtained is beGer than the average of recent previous aGempts (i.e. if the RPE is posi$ve), the policy mean \ud835\udf07 will be updated towards ac$on \ud835\udc4e $ (Fig. 1B ). Conversely, if the outcome is worse than the average past behavior (nega$ve RPE), the policy mean will become shiQed away from ac$on \ud835\udc4e $ (Fig. 1C ).",
+                "cite_spans": [],
+                "ref_spans": [
+                    {
+                        "start": 116,
+                        "end": 118,
+                        "text": "1A",
+                        "ref_id": null
+                    },
+                    {
+                        "start": 508,
+                        "end": 510,
+                        "text": "1B",
+                        "ref_id": null
+                    },
+                    {
+                        "start": 657,
+                        "end": 659,
+                        "text": "1C",
+                        "ref_id": null
+                    }
+                ],
+                "eq_spans": [],
+                "section": "Policy Gradient RL Framework",
+                "sec_num": null
+            },
+            {
+                "text": "In addi$on to upda$ng the mean of the policy, Eq. ( 2) can also be applied to derive a learning rule for the covariance matrix of the policy, \u03a3. This can be represented as a diagonal matrix of logeigenvalues \ud835\udf08:",
+                "cite_spans": [],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "Policy Gradient RL Framework",
+                "sec_num": null
+            },
+            {
+                "text": "\u03a3 = D \ud835\udc52 ) \" 0 \u22ef 0 \ud835\udc52 ) # \u22ee \u22f1 J,",
+                "cite_spans": [],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "Policy Gradient RL Framework",
+                "sec_num": null
+            },
+            {
+                "text": "which ensures a valid covariance matrix for any value of (\ud835\udf08 & , \ud835\udf08 * ). In this case, the general policygradient update for parameter \ud835\udf08 + on $mestep \ud835\udc56 becomes:",
+                "cite_spans": [],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "Policy Gradient RL Framework",
+                "sec_num": null
+            },
+            {
+                "text": "EQUATION",
+                "cite_spans": [],
+                "ref_spans": [],
+                "eq_spans": [
+                    {
+                        "start": 0,
+                        "end": 8,
+                        "text": "EQUATION",
+                        "ref_id": "EQREF",
+                        "raw_str": "\ud835\udf08 +,$%& = \ud835\udf08 +,$ + 1 2 \ud835\udefc(\ud835\udc5f $ -\ud835\udc5f\u0305 $ ) KL\ud835\udc4e +,$ -\ud835\udf07 +,$ M * -1N . (",
+                        "eq_num": "5"
+                    }
+                ],
+                "section": "Policy Gradient RL Framework",
+                "sec_num": null
+            },
+            {
+                "text": ")",
+                "cite_spans": [],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "Policy Gradient RL Framework",
+                "sec_num": null
+            },
+            {
+                "text": "Parametrizing the covariance matrix in this way assumes that the ac$ons along each dimension are sampled independently, but it is also possible to derived updates for learning covariance between ac$ons. Equa$on 3 above provides a general, trial-by-trial learning rule that can be applied to any task for which a parametrized, differen$able policy is specified. As a model of learning, its main free parameter is the learning rate \ud835\udefc (though this can, in principle, take different values for different policy parameters). We show how this simple framework yields models of learning that align closely with human behavior across a range of very different tasks.",
+                "cite_spans": [],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "Policy Gradient RL Framework",
+                "sec_num": null
+            },
+            {
+                "text": "We first applied the policy-gradient learning rules described above to simulate learning in the skiGles-toppling task developed by M\u00fcller and Sternad 17 . This well-studied task is inspired by the realworld bar game of skiGles in which par$cipants must throw a ball, suspended by a string from a suppor$ng central post, towards a target skiGle, aiming to topple it (Fig. 2A ). In laboratory versions of this task, it has been found that people gradually learn to improve their performance over hundreds to thousands of trials of prac$ce 17, 18 . Par$cipants' aGempts on each trial are characterized by the launch angle and velocity of the ball, and only certain combina$ons of these ac$ons will successfully topple the skiGle (Figure 2B ). Par$cipants tend to ini$ally aGempt throws that follow a broad distribu$on in this ac$on space but their ac$ons become gradually refined with prac$ce, first by shiQing the mean of the distribu$on towards more successful ac$ons, followed by more gradual reduc$on in the variability of ac$ons and alignment with the shape of the reward landscape 2,17-19 (Figure 1B ). We modeled behavior in this task using the policy-gradient RL learning rule in Equa$on (2). As in the example in Figure 1 , we represented the model as a mul$variate Gaussian distribu$on with mean \ud835\udf07 and covariance matrix \u03a3. In addi$on to represen$ng the log-eigenvalues of the covariance matrix, we also introduced a further parameter that describes the covaria$on between ac$ons through a rota$on of the covariance matrix \u03a3. This resulted in five parameters in total: 2 for the mean and 3 for the covariance. We used a reward func$on equal to the minimum distance between the ball and the skiGle, and used the same learning rate, \ud835\udefc = 0.07, for all parameters (chosen so that simula$ons approximately matched the $mescale of human learning). Similar to human par$cipants, the policygradient RL model exhibited an ini$al shiQ in mean towards more successful ac$ons, followed by a gradual reduc$on in variance and alignment of the covariance matrix with successful regions of the ac$on space (Fig. 2C ).",
+                "cite_spans": [
+                    {
+                        "start": 537,
+                        "end": 540,
+                        "text": "17,",
+                        "ref_id": "BIBREF16"
+                    }
+                ],
+                "ref_spans": [
+                    {
+                        "start": 371,
+                        "end": 373,
+                        "text": "2A",
+                        "ref_id": "FIGREF1"
+                    },
+                    {
+                        "start": 734,
+                        "end": 736,
+                        "text": "2B",
+                        "ref_id": "FIGREF1"
+                    },
+                    {
+                        "start": 1100,
+                        "end": 1102,
+                        "text": "1B",
+                        "ref_id": null
+                    },
+                    {
+                        "start": 1226,
+                        "end": 1227,
+                        "text": "1",
+                        "ref_id": null
+                    },
+                    {
+                        "start": 2102,
+                        "end": 2104,
+                        "text": "2C",
+                        "ref_id": "FIGREF1"
+                    }
+                ],
+                "eq_spans": [],
+                "section": "Applica7on to a ski9les-toppling throwing task",
+                "sec_num": null
+            },
+            {
+                "text": "To compare behavior between our model and human learners in more detail, we applied a wellestablished analysis 18, 19 that characterizes the progression of different aspects of par$cipants' behavior. This analysis decomposes an individual's performance in a given block into three dis$nct components by which it deviates from best-possible performance (Figure 2D ): i) poten$al improvement obtained by transla$ng the policy in ac$on space (T-Cost), ii) poten$al improvement obtained by scaling the overall variance of the policy (N-Cost), and iii) poten$al improvement obtained by altering the covariance between ac$ons (C-Cost). This analysis has revealed that human learning proceeds by rapid ini$al transla$on of the mean ac$on (reduc$ons in the T-Cost), accompanied by more gradual shrinking of variance (reduc$ons in the N-Cost) and alignment with reward landscape (C-Cost), with a slightly greater contribu$on from the N-Cost (Figure 2E ). The policy-gradient RL algorithm exhibited almost iden$cal characteris$cs to human behavior (Figure 2F ). The only major difference was that the model exhibited slightly slower reduc$on of the T-cost in the model compared to human learners. This indicates slower convergence on a suitable mean ac$on and is likely aGributable to a poorer ini$al policy, which was random for our model but in human learners could be informed by an ini$al intui$ve understanding of the structure of the task. Nevertheless, the overall paGern of prac$cebased improvement was well-captured by policy-gradient RL.",
+                "cite_spans": [
+                    {
+                        "start": 111,
+                        "end": 114,
+                        "text": "18,",
+                        "ref_id": "BIBREF17"
+                    }
+                ],
+                "ref_spans": [
+                    {
+                        "start": 360,
+                        "end": 362,
+                        "text": "2D",
+                        "ref_id": "FIGREF1"
+                    },
+                    {
+                        "start": 940,
+                        "end": 942,
+                        "text": "2E",
+                        "ref_id": "FIGREF1"
+                    },
+                    {
+                        "start": 1046,
+                        "end": 1048,
+                        "text": "2F",
+                        "ref_id": "FIGREF1"
+                    }
+                ],
+                "eq_spans": [],
+                "section": "Applica7on to a ski9les-toppling throwing task",
+                "sec_num": null
+            },
+            {
+                "text": "In the skiGles task, therefore, policy-gradient RL provided a very plausible and parsimonious model of how humans learn to improve their performance through prac$ce, yielding successful learning over a similar $mescale and with analogous characteris$cs to human learners.",
+                "cite_spans": [],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "Applica7on to a ski9les-toppling throwing task",
+                "sec_num": null
+            },
+            {
+                "text": "We next applied the policy gradient learning rule to a \"de novo\" cursor control learning task. In this task, par$cipants have to maneuver a cursor using movements of the leQ and right hand through a non-intui$ve mapping (Figure 3A ). This task requires par$cipants to learn a new controller \"de novo\", rather than by adap$ng an exis$ng policy 20 . Par$cipants ini$ally find it extremely challenging to reach the targets with the cursor, but they gradually improve their performance over thousands of trials of prac$ce across mul$ple sessions (Figure 3C ).",
+                "cite_spans": [],
+                "ref_spans": [
+                    {
+                        "start": 228,
+                        "end": 230,
+                        "text": "3A",
+                        "ref_id": "FIGREF2"
+                    },
+                    {
+                        "start": 550,
+                        "end": 552,
+                        "text": "3C",
+                        "ref_id": "FIGREF2"
+                    }
+                ],
+                "eq_spans": [],
+                "section": "Applica7on to a \"de novo\" cursor control task",
+                "sec_num": null
+            },
+            {
+                "text": "To model behavior in this task using policy-gradient RL, we assumed that individuals generated point-to-point movements of their leQ and right hands, and systema$cally varied the direc$on and extent depending of these movements depending on the target loca$on. The ac$on space was therefore 4-dimensional. To allow for a policy where the ac$ons could vary based on the target angle (state, \ud835\udc60 ), the mean ac$on was constructed as a weighted sum of local basis func$ons, \ud835\udf07(\ud835\udc60) = \u2211 \ud835\udc64 -\ud835\udf19 -(\ud835\udc60) -, yielding a mean ac$on that depended smoothly on the state. We updated the weights \ud835\udc64 - based on the learning rule derived from Equa$on (4). We allowed the es$mate of recent reward, \ud835\udc5f\u0305 , driving the learning to also depend on the target direc$on (state \ud835\udc60) using the same basis func$ons (making it a value func7on in RL terminology). In addi$on to learning suitable mean ac$ons, we assumed dis$nct (state-independent) variances \ud835\udf0e + along each dimension of the ac$on space, and also learned these parameters via policy-gradient updates according to Equa$on (5). As a cost func$on, we used the distance between the end cursor loca$on and the center of the target, and we set the learning rate to \ud835\udefc = 0.1 in order to approximately match the $mescale of human behavior.",
+                "cite_spans": [],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "Applica7on to a \"de novo\" cursor control task",
+                "sec_num": null
+            },
+            {
+                "text": "Despite the added complexity of the policy being target-dependent and in a higher-dimensional, redundant ac$on space, the policy-gradient model was able to learn the task within the same $mescale as human par$cipants -around 2,500 trials 20 (Fig. 2B ). Ini$al performance of the policy-gradient model, which was ini$alized with random weights, was poor, however. Performance, assessed in terms of absolute ini$al direc$onal error, did not reach ini$al human performance levels un$l aQer around 1,000 trials of prac$ce. AQer this point, however, learning of the model resembled human learning quite closely. Therefore, although ini$al performance of human learners was far beGer than the random ini$aliza$ons used in our policy-gradient RL model, likely due to people's explicit understanding of the structure of the task, the gradual, prac$ce-based improvement over the next 2,000 trials may have occurred through policy-gradient RL.",
+                "cite_spans": [],
+                "ref_spans": [
+                    {
+                        "start": 247,
+                        "end": 249,
+                        "text": "2B",
+                        "ref_id": "FIGREF1"
+                    }
+                ],
+                "eq_spans": [],
+                "section": "Applica7on to a \"de novo\" cursor control task",
+                "sec_num": null
+            },
+            {
+                "text": "To overcome the discrepancy in ini$al performance between the policy-gradient model and human learners, and thereby beGer compare the nature and $me course of prac$ce-based improvement, we set the policy-gradient RL model's ini$al policy to match early policies of individual human par$cipants, es$mated based on their behavior in the first 120 trials. We then simulated learning via policy-gradient given that subject-specific ini$aliza$on. The learning simulated this way was closely aligned with human behavior, seen in the averaged $me course over which the ini$al direc$onal error improved with prac$ce (Figure 3C, D ).",
+                "cite_spans": [],
+                "ref_spans": [
+                    {
+                        "start": 616,
+                        "end": 619,
+                        "text": "3C,",
+                        "ref_id": "FIGREF2"
+                    },
+                    {
+                        "start": 620,
+                        "end": 621,
+                        "text": "D",
+                        "ref_id": null
+                    }
+                ],
+                "eq_spans": [],
+                "section": "Applica7on to a \"de novo\" cursor control task",
+                "sec_num": null
+            },
+            {
+                "text": "We further analyzed human behavior in more detail by decomposing the total variance of par$cipant's ini$al angular errors into a component due to bias of their movements (squared average angular devia$on from the target) and a component due to variability around the mean devia$on. Fig. 3E shows the contribu$on of these two components, revealing that the bulk of par$cipants' improvement occurred through reduc$on of the variability of their movements. We applied the same analysis to learning simulated under the policy-gradient RL model and found that, with suitable Each curve shows average absolute direc>onal error across blocks of 60 trials, averaged across N=13 par>cipants. Shaded region indicates +/-standard error in the mean across par>cipants. D) Average performance of the policy-gradient RL models with policies ini>alized to match ini>al behavior of human par>cipants. E) Bias-variance decomposi>on for human performance over trials, averaged across par>cipants. Most prac>ce-based improvement is aKributable to reduc>ons in variability. F) Averaged bias-variance decomposi>on for policy-gradient RL models with policies ini>alized to match ini>al behavior of human par>cipants. Shaded regions indicate +/-sem across par>cipants (E) or across models ini>alized to different par>cipants (F). parameter seNngs (\ud835\udefc . = 0.1, \ud835\udefc ) =0.02), the $me course and nature of improvement were closely aligned with human behavior (Fig. 3F ). Therefore, similar to the skiGles task, the prac$ce-based component of learning in this task was well-captured by the principles of policy-gradient reinforcement learning.",
+                "cite_spans": [],
+                "ref_spans": [
+                    {
+                        "start": 287,
+                        "end": 289,
+                        "text": "3E",
+                        "ref_id": "FIGREF2"
+                    },
+                    {
+                        "start": 1436,
+                        "end": 1438,
+                        "text": "3F",
+                        "ref_id": "FIGREF2"
+                    }
+                ],
+                "eq_spans": [],
+                "section": "Applica7on to a \"de novo\" cursor control task",
+                "sec_num": null
+            },
+            {
+                "text": "In the first two tasks we considered, the learning challenge is clearly one of ac$on selec7on, and these tasks are thus are naturally modeled within the RL framework which is fundamentally concerned with learning to select suitable ac$ons. In contrast, many other prac$ce-based motor learning tasks are thought to require learning to execute ac$ons beGer, a capability referred to as \"motor acuity\", by analogy to visual acuity. One example of such a task is the \"arc task\" 16 , in which par$cipants use wrist movements to maneuver an on-screen cursor through an intui$ve but unprac$ced mapping, similar to using a laser pointer. Par$cipants must guide the cursor through a narrow, semi-circular channel to reach a target circle (Fig. 4A ). Ini$ally, par$cipants' trajectories are very variable, with a high propor$on of failed trials in which the cursor leaves the channel. AQer around 1,000 trials of prac$ce over mul$ple days, however, par$cipants gradually become able to reduce the variability of their ac$ons to improve the propor$on of trials that remain inside the channel 16 (Figure 4A , right panel).",
+                "cite_spans": [],
+                "ref_spans": [
+                    {
+                        "start": 735,
+                        "end": 737,
+                        "text": "4A",
+                        "ref_id": "FIGREF4"
+                    },
+                    {
+                        "start": 1092,
+                        "end": 1094,
+                        "text": "4A",
+                        "ref_id": "FIGREF4"
+                    }
+                ],
+                "eq_spans": [],
+                "section": "Applica7on to a precision motor execu7on task",
+                "sec_num": null
+            },
+            {
+                "text": "Because the average cursor path does not change much and only the variability across aGempts changes substan$ally with prac$ce, this task has been thought to purely assess how people learn to execute a movement beGer with prac$ce, reducing their motor execu$on noise. However, since the $mescale of learning (around 1,000 trials) is not too different from that in the skiGles and cursor control tasks, we wondered whether learning in this task might in fact be beGer understood as one of ac$on selec$on. Although the required path for the cursor appears obvious, the mapping between wrist movements and the cursor loca$on was not very familiar to par$cipants and they could not have known the exact movements required. We therefore developed a model of learning in this task to test whether prac$ce-based improvements in performance could be accounted for by the same learning principles that could explain prac$ce-based improvements in the skiGles and cursor-control tasks.",
+                "cite_spans": [],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "Applica7on to a precision motor execu7on task",
+                "sec_num": null
+            },
+            {
+                "text": "To simulate execu$on of individual movement trajectories in this task, we adopted a model in which movements are generated based on a pre-planned sequence of subgoals which are updated every 130 ms. This previously proposed control scheme is consistent with observed micro-structure of behavior when genera$ng complex trajectories 16, 21 . Therefore, although the movements themselves are con$nuous, they can be conceived as being generated based on a discrete sequence of 2-D subgoals. We supposed that this sequence of subgoals may be the higher-level ac$ons that must be selected and op$mized in order to generate successful movements. Therefore, we developed a policy-gradient RL model in which the ac$on a specified the pre-planned sequence of subgoals (six 2-d goal loca$ons for a movement las$ng 780 ms), giving a 12-dimensional ac$on space. The policy took the form of a Gaussian distribu$on over this ac$on space, with 12 parameters specifying the mean of the control points (six 2-D loca$ons in space), and a further 12 parameters specifying their variance along each axis (log-eigenvalues of a diagonal covariance matrix). We used a reward func$on that combined a number of considera$ons related to task success: reaching the correct endpoint, remaining inside the channel, and maintaining a smooth trajectory. We used a fixed learning rate of \ud835\udefc = 0.2 for both mean and variance parameters, selected to approximately match the $me course of human behavior.",
+                "cite_spans": [
+                    {
+                        "start": 331,
+                        "end": 334,
+                        "text": "16,",
+                        "ref_id": "BIBREF15"
+                    }
+                ],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "Applica7on to a precision motor execu7on task",
+                "sec_num": null
+            },
+            {
+                "text": "Trajectories generated by the model looked qualita$vely similar to those exhibited by human par$cipants performing this task (Fig. 4C ). Over 1,000 trials, the trajectories became progressively less variable un$l they most remained within the channel. We compared the $me course of improvement over 8 blocks of 120 trials each between human par$cipants (data from 16 ), and our policy-gradient RL model, with the learning rate set to \ud835\udefc = 0.2. The model paralleled par$cipants' steady improvement over the course of 8 blocks (960 trials).",
+                "cite_spans": [],
+                "ref_spans": [
+                    {
+                        "start": 131,
+                        "end": 133,
+                        "text": "4C",
+                        "ref_id": "FIGREF4"
+                    }
+                ],
+                "eq_spans": [],
+                "section": "Applica7on to a precision motor execu7on task",
+                "sec_num": null
+            },
+            {
+                "text": "Therefore, the policy-gradient RL framework not only successfully describes learning in tasks that obviously represent an ac$on-selec$on challenge, the same principles can explain learning in tasks that appear to stress ac$on execu$on, sugges$ng that apparent improvements in execu$on may in fact really be improvements in ac$on selec$on driven by policy-gradient RL. This suggests that policygradient RL may be a very general principle underlying prac$ce-based improvements in skilled motor performance.",
+                "cite_spans": [],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "Applica7on to a precision motor execu7on task",
+                "sec_num": null
+            },
+            {
+                "text": "Despite many decades of effort developing computa$onal models of human motor learning, we have no clear theory of how most everyday skills are learned. Here, we have shown that a single learning rule (Equa$on 2) based on policy-gradient RL accounts well for paGerns of prac$ce-based improvement in a diverse range of motor skill learning paradigms. We therefore suggest that policygradient RL provides a plausible and promising general theory of prac$ce-based motor skill learning.",
+                "cite_spans": [],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "Discussion",
+                "sec_num": null
+            },
+            {
+                "text": "Reinforcement learning has long been thought to be important for motor learning 22 , but few concrete computa$onal models have been proposed. In previous work, RL-inspired algorithms have been applied to explain human motor learning in highly simplified tasks. Several studies have examined learning in 1-dimensional learning tasks in which subjects must learn to generate a specific ac$on (e.g. reaching in a specific, but unknown, direc$on) given success/failure feedback about their performance [23] [24] [25] [26] [27] , and computa$onal models have been proposed to account for behavior in these tasks. These models can mostly be construed as variants or approxima$ons of policy-gradient learning 16 . Par>cipants used movements of their wrist to rapidly guide a cursor through an arc-shaped path from leQ to right with the goal of not leaving the channel. Ini>ally, par>cipants' paths were highly variable and most trials were unsuccessful. AQer 8 sessions of prac>ce (~1,000 trials), par>cipants' movement variability was reduced, and the rate of successful movements increased. B) Frac>on of trials successfully remaining within the channel throughout across 8 blocks of prac>ce (120 trials per block), averaged across human par>cipants. Panels A) and B), reproduced from 16 . C) Policy-gradient RL model of motor acuity learning. rules [24] [25] [26] . Policy-gradient-like learning rules have also been successfully applied to explain locomotor adapta$on 28 . An important difference between the models presented here and previous work on reinforcementbased motor learning is that previous experiments and theories have mostly emphasized binary success/failure feedback. Learning to adapt one's behavior under binary feedback is extremely challenging 29 , and becomes par$cularly difficult in higher-dimensional tasks 30 . In the models presented here, learning is driven instead by a scalar reward func$on that takes con$nuous values reflec$ng the rela$ve quality of movement. Importantly, this scalar reward func$on might not directly reflect overt rewards associated with success or failure, like whether the skiGle was toppled or not, but reflect a more con$nuous grading of outcomes, like distance to the skiGle. While overt rewards have been found to influence the rate of motor learning in certain tasks [31] [32] [33] , these overt rewards appears to exert more of a modulatory effect, rather than serving as the main signal that drives learning.",
+                "cite_spans": [
+                    {
+                        "start": 498,
+                        "end": 502,
+                        "text": "[23]",
+                        "ref_id": "BIBREF22"
+                    },
+                    {
+                        "start": 503,
+                        "end": 507,
+                        "text": "[24]",
+                        "ref_id": "BIBREF23"
+                    },
+                    {
+                        "start": 508,
+                        "end": 512,
+                        "text": "[25]",
+                        "ref_id": "BIBREF24"
+                    },
+                    {
+                        "start": 513,
+                        "end": 517,
+                        "text": "[26]",
+                        "ref_id": "BIBREF25"
+                    },
+                    {
+                        "start": 518,
+                        "end": 522,
+                        "text": "[27]",
+                        "ref_id": "BIBREF26"
+                    },
+                    {
+                        "start": 1345,
+                        "end": 1349,
+                        "text": "[24]",
+                        "ref_id": "BIBREF23"
+                    },
+                    {
+                        "start": 1350,
+                        "end": 1354,
+                        "text": "[25]",
+                        "ref_id": "BIBREF24"
+                    },
+                    {
+                        "start": 1355,
+                        "end": 1359,
+                        "text": "[26]",
+                        "ref_id": "BIBREF25"
+                    },
+                    {
+                        "start": 2321,
+                        "end": 2325,
+                        "text": "[31]",
+                        "ref_id": "BIBREF30"
+                    },
+                    {
+                        "start": 2326,
+                        "end": 2330,
+                        "text": "[32]",
+                        "ref_id": "BIBREF31"
+                    },
+                    {
+                        "start": 2331,
+                        "end": 2335,
+                        "text": "[33]",
+                        "ref_id": "BIBREF32"
+                    }
+                ],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "Discussion",
+                "sec_num": null
+            },
+            {
+                "text": "One consistent finding in reward-driven motor learning tasks is that par$cipants ac$vely modulate their variability, increasing variability following errors 24, 34, 35 , seemingly to promote explora$on. This increase in variability is not predicted by the basic policy-gradient RL update in Equa$on 2. However, it is possible that this phenomenon is an ar$fact of using tasks in which learners must rely only on binary feedback. With binary rewards, outcomes from a single trial carry liGle informa$on about the gradient of the overall reward func$on and increased variance can improve a learner's ability to reliably es$mate the gradient of the reward func$on given few ac$ons. With con$nuous rewards, there is less benefit to increasing variability, since even small variability in ac$ons can carry reliable informa$on about the direc$on of the reward gradient, provided the rela$ve differences in rewards for different ac$ons can be reliably discriminated.",
+                "cite_spans": [
+                    {
+                        "start": 157,
+                        "end": 160,
+                        "text": "24,",
+                        "ref_id": "BIBREF23"
+                    },
+                    {
+                        "start": 161,
+                        "end": 164,
+                        "text": "34,",
+                        "ref_id": "BIBREF33"
+                    }
+                ],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "Discussion",
+                "sec_num": null
+            },
+            {
+                "text": "Motor learning is oQen considered to be a highly cogni$ve enterprise [36] [37] [38] [39] , with learning thought to involve a combina$on of reasoning about possible motor solu$ons to a task, and refinement of promising solu$ons 40 . The policy-gradient RL models presented here offer a concrete theory of the refinement part of this process. In this theory, however, the refinement occurs through a very simple learning rule that appears to have liGle need for cogni$ve involvement. The importance of cogni$ve contribu$ons in the tasks we considered is clearly apparent in early learning in both the skiGles task and the bimanual cursor control task, where ini$al human performance far surpassed that of randomized ini$al policies used in our models. Policy-gradient RL models ini$alized with random policies could require hundreds of trials of training before catching up to ini$al human performance levels. AQer that point, however, subsequent learning of the model was closely aligned to human learning. The superior ini$al performance of human learners compared to the model was likely aGributable to high-level understanding of the structure of the task and the ability to reason about poten$al solu$ons that would fare much beGer than picking an ini$al policy at random. The fact that the gap between human learners, and our simple policy-gradient RL models was only really apparent at the outset of learning suggests that cogni$ve contribu$ons to motor skill learning may be restricted only to the very early phases of learning, and there may be liGle need for cogni$ve involvement for subsequent, prac$ce-based improvement.",
+                "cite_spans": [
+                    {
+                        "start": 69,
+                        "end": 73,
+                        "text": "[36]",
+                        "ref_id": "BIBREF35"
+                    },
+                    {
+                        "start": 74,
+                        "end": 78,
+                        "text": "[37]",
+                        "ref_id": "BIBREF36"
+                    },
+                    {
+                        "start": 79,
+                        "end": 83,
+                        "text": "[38]",
+                        "ref_id": "BIBREF37"
+                    },
+                    {
+                        "start": 84,
+                        "end": 88,
+                        "text": "[39]",
+                        "ref_id": "BIBREF38"
+                    }
+                ],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "Discussion",
+                "sec_num": null
+            },
+            {
+                "text": "The limited role for cogni$on in prac$ce-based learning is in contrast to many theories of motor learning, which posit that cogni$on serves to guide ac$on selec$on throughout the course of learning 37 . It also appears to contradict extensive literature in skill acquisi$on which has argued that gaining exper$se in complex skills requires deliberate prac7ce -a concerted and cogni$vely demanding approach to prac$ce 41, 42 . Can the no$on of cogni$vely-demanding deliberate prac$ce be reconciled with a policy-gradient RL theory of prac$ce? One possible role for cogni$on in prac$ce, within the framework of policy-gradient RL, is that it may help to shape the reward func$on. The exact nature of the reward func$on is a subjec$ve aspect of our model, though in addi$onal simula$on (not shown), we found that basic proper$es of learning were preserved even if the exact form of the reward func$on was varied (e.g. using squared distance to the goal, rather than absolute distance). It is well established that primary rewards may not be the most efficient way to train an RL agent, and that alterna$ve pseudo-reward func$ons constructed internally can be significantly more effec$ve 43, 44 . Intui$vely, a 'good' outcome of a golf swing at the driving range would look very different for a novice versus an accomplished golfer. The reward func$on therefore ought to be adjusted throughout the course of learning in order to maximize learning efficiency, in contrast to the sta$c reward func$ons used in our models. This progressive reshaping of the reward func$on could be achieved through explicit, cogni$ve processes that oversee learning and assume the role of 'cri$c' (in the sense of actorcri$c RL), providing the reward signal driving learning in Equa$on 2. This 'cogni$ve cri$c' proposal is consistent with the emphasis in deliberate prac$ce on ensuring high-quality feedback on the quality of one's performance and enhancing self-monitoring and assessment.",
+                "cite_spans": [
+                    {
+                        "start": 417,
+                        "end": 420,
+                        "text": "41,",
+                        "ref_id": "BIBREF40"
+                    },
+                    {
+                        "start": 1184,
+                        "end": 1187,
+                        "text": "43,",
+                        "ref_id": "BIBREF42"
+                    }
+                ],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "Discussion",
+                "sec_num": null
+            },
+            {
+                "text": "More broadly, the oQen slow nature of simple RL algorithms has led to the idea of metareinforcement learning 45, 46 -the problem of how to op$mize learning speed of RL agents by construc$ng a suitable curriculum, poten$ally including adjustments to the reward func$on as well as selec$on of specific states and tasks to focus prac$ce on. Cogni$on in skill learning, then, may more generally be required to accelerate the slow nature of RL, without actually being responsible for reasoning about ac$on selec$on other than at the very outset. These influences of cogni$on may also account for the oQen substan$al individual differences in learning across individuals in skill learning, rather than differences in learning rate parameters.",
+                "cite_spans": [
+                    {
+                        "start": 109,
+                        "end": 112,
+                        "text": "45,",
+                        "ref_id": "BIBREF44"
+                    }
+                ],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "Discussion",
+                "sec_num": null
+            },
+            {
+                "text": "Having a concrete, computa$onal theory of motor skill learning will be beneficial for gaining greater clarity in iden$fying its neural basis. The policy-gradient model in general requires two dis$nct sets of computa$ons, one to compute the reward predic$on error (or, more generally, the value func$on or advantage func$on) and one to update the policy. It is well known that dopaminergic neurons seem to compute a reward-predic$on error, and are thus a clear candidate for compu$ng the advantage func$on. Reward-related signals are observed throughout the brain 47 . Plas$city in the cortex is well known to be modulated by dopamine and dopaminergic projec$ons to motor cortex are necessary for learning dexterous skills in rats [48] [49] [50] . Therefore, the policy itself is likely represented in motor cor$cal regions.",
+                "cite_spans": [
+                    {
+                        "start": 730,
+                        "end": 734,
+                        "text": "[48]",
+                        "ref_id": "BIBREF47"
+                    },
+                    {
+                        "start": 735,
+                        "end": 739,
+                        "text": "[49]",
+                        "ref_id": "BIBREF48"
+                    },
+                    {
+                        "start": 740,
+                        "end": 744,
+                        "text": "[50]",
+                        "ref_id": "BIBREF49"
+                    }
+                ],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "Discussion",
+                "sec_num": null
+            },
+            {
+                "text": "In conclusion, our results establish a concrete computa$onal model of prac$ce-based skill acquisi$on in humans that can describe learning across a diverse range of learning tasks that emphasize the importance of repeated prac$ce. Given that policy-gradient methods are at the heart of recent advances in robo$cs 4, 51 , and have also been successfully applied to musculoskeletal control problems 52 , it seems promising that policy-gradient RL could prove to be a universal principle that can account for the seemingly limitless range of skills that humans are capable of learning.",
+                "cite_spans": [
+                    {
+                        "start": 312,
+                        "end": 314,
+                        "text": "4,",
+                        "ref_id": "BIBREF3"
+                    }
+                ],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "Discussion",
+                "sec_num": null
+            },
+            {
+                "text": "For simplicity, we consider only single-$mestep tasks in which an ac$on or ac$ons are selected only once, at the start of the movement, and these ac$ons directly give rise to a reward. (We do not consider temporally-extended tasks in which the later states depend on prior ac$ons, though the general policy-gradient framework is very much extendable to that seNng).",
+                "cite_spans": [],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "General Approach",
+                "sec_num": null
+            },
+            {
+                "text": "We assume that users select ac$ons \ud835\udc4e stochas$cally, based on the current state \ud835\udc60, according to a policy specified as a probability distribu$on over ac$ons, \ud835\udf0b ! (\ud835\udc4e|\ud835\udc60). Here, \ud835\udf03 denotes parameters of the policy, which are adjusted through learning. For a given task, ac$ons lead to an outcome which is then associated with a reward func$on \ud835\udc5f(\ud835\udc60, \ud835\udc4e), providing a scalar metric of performance. The goal of reinforcement learning is to iden$fy policy parameters \ud835\udf03 * that maximize the average reward.",
+                "cite_spans": [],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "General Approach",
+                "sec_num": null
+            },
+            {
+                "text": "Policy gradient methods aim to op$mize performance by adjus$ng the parameters \ud835\udf03 by gradient descent. That is, they seek to follow the gradient,",
+                "cite_spans": [],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "General Approach",
+                "sec_num": null
+            },
+            {
+                "text": "\u0394\ud835\udf03 = \" \"! \ud835\udd3c # ! [\ud835\udc5f(\ud835\udc60, \ud835\udc4e)].",
+                "cite_spans": [],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "General Approach",
+                "sec_num": null
+            },
+            {
+                "text": "It is not immediately obvious how to calculate this expected gradient, since neither the expected reward nor its gradient with respect to \ud835\udf03 is known. However the problem is simplified by the policy gradient theorem, which states that the gradient can equivalently be expressed as:",
+                "cite_spans": [],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "General Approach",
+                "sec_num": null
+            },
+            {
+                "text": "\ud835\udf15 \ud835\udf15\ud835\udf03 \ud835\udd3c # ! [\ud835\udc5f(\ud835\udc60, \ud835\udc4e)] = \ud835\udd3c # ! 0\ud835\udc5f(\ud835\udc60, \ud835\udc4e) \ud835\udf15 \ud835\udf15\ud835\udf03 log \ud835\udf0b(\ud835\udc4e|\ud835\udc60)4.",
+                "cite_spans": [],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "General Approach",
+                "sec_num": null
+            },
+            {
+                "text": "Cri$cally, this expecta$on can now be approximated by sampling a large number of ac$ons and associated costs, giving rise to a batch update rule as is typically used in reinforcement learning applica$ons. It is possible, however, to use a batch size of 1, which yields an online learning rule which we adopt as our model of trial-by-trial skill learning. Therefore, on trial i, we assume that the policy parameters \ud835\udf03 are updated according to",
+                "cite_spans": [],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "General Approach",
+                "sec_num": null
+            },
+            {
+                "text": "\ud835\udf03 $%& = \ud835\udf03 $ + \ud835\udefc \ud835\udc5f(\ud835\udc60 $ , \ud835\udc4e $ ) \" \"! log \ud835\udf0b(\ud835\udc4e $ |\ud835\udc60 $ ),",
+                "cite_spans": [],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "General Approach",
+                "sec_num": null
+            },
+            {
+                "text": "where \ud835\udefc is a learning rate. This learning rule can be adjusted to improve stability by replacing the reward in Eq.4.1 with a reward predic$on error, i.e. subtrac$ng out a baseline expected reward based on recent aGempts:",
+                "cite_spans": [],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "General Approach",
+                "sec_num": null
+            },
+            {
+                "text": "\ud835\udf03 $%& = \ud835\udf03 $ + \ud835\udefc(\ud835\udc5f(\ud835\udc60 $ , \ud835\udc4e $ ) -\ud835\udc5f\u0305 $ ). \" \"! log \ud835\udf0b(\ud835\udc4e $ |\ud835\udc60 $ ).",
+                "cite_spans": [],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "General Approach",
+                "sec_num": null
+            },
+            {
+                "text": "In our simula$ons, we update the average reward, \ud835\udc5f\u0305 $ , trial-by-trial according to",
+                "cite_spans": [],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "General Approach",
+                "sec_num": null
+            },
+            {
+                "text": "\ud835\udc5f\u0305 $%& = (1 -\ud835\udefd)\ud835\udc5f\u0305 $ + \ud835\udefd\ud835\udc5f(\ud835\udc60 $ , \ud835\udc4e $ ), with \ud835\udefd = 0.95.",
+                "cite_spans": [],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "General Approach",
+                "sec_num": null
+            },
+            {
+                "text": "In all of our models, we assume that an individual's policy \ud835\udf0b(\ud835\udc60|\ud835\udc4e) follows a Gaussian distribu$on parametrized by a mean \ud835\udf07 (which, may depend on the state \ud835\udc60) and a covariance matrix \u03a3:",
+                "cite_spans": [],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "General Approach",
+                "sec_num": null
+            },
+            {
+                "text": "\ud835\udf0b(\ud835\udc4e|\ud835\udc60) = 2\ud835\udf0b $ # |\u03a3| \" # \ud835\udc52 \" # (.(1) % 3 &\" (.(1) ,",
+                "cite_spans": [],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "General Approach",
+                "sec_num": null
+            },
+            {
+                "text": "where \ud835\udc41 is the dimensionality of the ac$on space. Updates to the mean in this case are given by:",
+                "cite_spans": [],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "General Approach",
+                "sec_num": null
+            },
+            {
+                "text": "\ud835\udf07 $%& = \ud835\udf07 $ + \ud835\udefc\u03a3 (& (\ud835\udc4e X $ -\ud835\udf07 $ ) \ud835\udc5f(\ud835\udc4e $ ).",
+                "cite_spans": [],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "General Approach",
+                "sec_num": null
+            },
+            {
+                "text": "Policy-gradient methods are known to be vulnerable to instability triggered by occasionally large parameter updates. This issue is exacerbated when updates are based on single ac$on-outcome observa$ons, rather than batches, as is typical. A widely used method to avoid such instabili$es is a method called proximal policy op$miza$on 51 , which limits the size of parameter updates in a way that bound the possible ra$o of probabili$es of sampled ac$ons between the original and updated policies. In line with this approach, we bounded updates to the mean to ensure that:",
+                "cite_spans": [],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "General Approach",
+                "sec_num": null
+            },
+            {
+                "text": "|\u0394\u00b5| \u2264 4 |3 &\" (1 ' (. ' )| ,",
+                "cite_spans": [],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "General Approach",
+                "sec_num": null
+            },
+            {
+                "text": "where \ud835\udf16 is a small number, usually around 0.1. This corresponds to a linear approxima$on of the PPO bound for the mean of a Gaussian policy.",
+                "cite_spans": [],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "General Approach",
+                "sec_num": null
+            },
+            {
+                "text": "In the virtual skiGles task, par$cipants must launch a virtual ball towards a target skiGle, while avoiding a central obstacle. The ball's dynamics are governed by a springlike aGractor towards the central obstacle. Par$cipants' ac$ons in a given trial are the launch angle and velocity with which the ball is released, i.e., \ud835\udc4e = [\ud835\udc63, \ud835\udf19] 6 . The skiGles task was modeled as described in 18 and as illustrated in Fig. 2A . We assumed a paddle of length \ud835\udc8d=0.4 m, situated 1.3 m below the central post, and with the skiGle located 0.25 m to the right and 1.2 above the central post. We assumed a spring-like force aGrac$ng the ball towards the center of the task space, with s$ffness \ud835\udc8c = \ud835\udfcf N/m, and with the ball's mass equal to \ud835\udfce. \ud835\udfcf kg. To calculate the ball's trajectory, we determined the ini$al release posi$on and velocity of the ball:",
+                "cite_spans": [],
+                "ref_spans": [
+                    {
+                        "start": 416,
+                        "end": 418,
+                        "text": "2A",
+                        "ref_id": "FIGREF1"
+                    }
+                ],
+                "eq_spans": [],
+                "section": "Ski9les task model",
+                "sec_num": null
+            },
+            {
+                "text": "\ud835\udc65 ! = #",
+                "cite_spans": [],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "Ski9les task model",
+                "sec_num": null
+            },
+            {
+                "text": "\ud835\udc59 cos \ud835\udf19 \" \ud835\udc59 sin \ud835\udf19 \" +, \ud835\udc65\u0307! = # \ud835\udc63 \" sin \ud835\udf19 \" \ud835\udc63 \" cos \ud835\udf19 \" +.",
+                "cite_spans": [],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "Ski9les task model",
+                "sec_num": null
+            },
+            {
+                "text": "The full trajectory of the ball was then given by:",
+                "cite_spans": [],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "Ski9les task model",
+                "sec_num": null
+            },
+            {
+                "text": "\ud835\udc65 # = \ud835\udc65 ! cos \ud835\udf14\ud835\udc61 + \ud835\udc63 ! \ud835\udf14 sin \ud835\udf14\ud835\udc61",
+                "cite_spans": [],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "Ski9les task model",
+                "sec_num": null
+            },
+            {
+                "text": "where \ud835\udf14 = c\ud835\udc58/\ud835\udc5a. We determined the cost on a given trial by simula$ng the trajectory of the ball, and calcula$ng the minimum distance between the ball and the center of the skiGle, which served as the reward signal in our model: \ud835\udc45(\ud835\udc63, \ud835\udf19) = -min",
+                "cite_spans": [],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "Ski9les task model",
+                "sec_num": null
+            },
+            {
+                "text": "7 (|ball(\ud835\udc61) -skittle(\ud835\udc61)|) .",
+                "cite_spans": [],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "Ski9les task model",
+                "sec_num": null
+            },
+            {
+                "text": "The learner's policy was represented by a mean ac$on \ud835\udf07 = (\ud835\udc63, \ud835\udf19) 6 and a covariance matrix \u03a3. To ensure that rota$ons of the covariance were meaningful despite the two different ac$on dimensions being qualita$vely different and poten$ally measured in different units, we represented the policy using a normalized, unitless co-ordinate system by subtrac$ng the ini$al mean and dividing by the ini$al standard devia$on for each ac$on dimension:",
+                "cite_spans": [],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "Ski9les task model",
+                "sec_num": null
+            },
+            {
+                "text": "\ud835\udc4e X = r (\ud835\udc63 -\ud835\udc63 8 )/\ud835\udf0e 8 9 (\ud835\udf19 -\ud835\udf19 8 )/\ud835\udf0e 8 : s,",
+                "cite_spans": [],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "Ski9les task model",
+                "sec_num": null
+            },
+            {
+                "text": "where \ud835\udc63 8 is the ini$al mean release velocity, \ud835\udf19 8 is the ini$al mean release angle, and \ud835\udf0e 8 9 and \ud835\udf0e 8 : are the ini$al standard devia$ons. The ini$al normalized policy mean was then simply \ud835\udf07 8 = (0,0) 6 and with ini$al covariance matrix was given by the iden$ty matrix, i.e. \u03a3 8 = \ud835\udc3c. We parametrized \u03a3 using an eigenvalue decomposi$on, \u03a3 = \ud835\udc44 : \u039b\ud835\udc44 :",
+                "cite_spans": [],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "Ski9les task model",
+                "sec_num": null
+            },
+            {
+                "text": "6",
+                "cite_spans": [],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "Ski9les task model",
+                "sec_num": null
+            },
+            {
+                "text": "where \ud835\udc44 : is a rota$on matrix parametrized by angle \ud835\udf19:",
+                "cite_spans": [],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "Ski9les task model",
+                "sec_num": null
+            },
+            {
+                "text": "\ud835\udc44 : = w sin \ud835\udf19 cos \ud835\udf19 -cos \ud835\udf19 sin \ud835\udf19 y .",
+                "cite_spans": [],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "Ski9les task model",
+                "sec_num": null
+            },
+            {
+                "text": "and \u039b is a diagonal matrix of eigenvalues. To ensure numerical stability and avoid updates that could lead to nega$ve eigenvalues (and an invalid covariance matrix), we represented this matrix in terms of its log-eigenvalues:",
+                "cite_spans": [],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "Ski9les task model",
+                "sec_num": null
+            },
+            {
+                "text": "\u039b = z \ud835\udc52 ) \" 0 0 \ud835\udc52 ) # { .",
+                "cite_spans": [],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "Ski9les task model",
+                "sec_num": null
+            },
+            {
+                "text": "The overall policy was then specified by",
+                "cite_spans": [],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "Ski9les task model",
+                "sec_num": null
+            },
+            {
+                "text": "\ud835\udf0b(\ud835\udc4e X) = & *# |\u03a3| ( \" # \ud835\udc52 ( \" # (1 ;(.) % 3 &\" (1 ;(.) ,",
+                "cite_spans": [],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "Ski9les task model",
+                "sec_num": null
+            },
+            {
+                "text": "with five variable parameters in total, two for the mean L\ud835\udf07 9 , \ud835\udf07 < M, and three for the covariance matrix (\ud835\udf08 & , \ud835\udf08 * , \ud835\udf19).",
+                "cite_spans": [],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "Ski9les task model",
+                "sec_num": null
+            },
+            {
+                "text": "The policy gradient update is determined by the gradient of the log-probability. For the mean, this is given by \" \".",
+                "cite_spans": [],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "Ski9les task model",
+                "sec_num": null
+            },
+            {
+                "text": "log \ud835\udf0b(\ud835\udc4e X) = \u03a3 (& (\ud835\udc4e X -\ud835\udf07).",
+                "cite_spans": [],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "Ski9les task model",
+                "sec_num": null
+            },
+            {
+                "text": "This leads to the following learning rule for upda$ng the normalized mean ac$on:",
+                "cite_spans": [],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "Ski9les task model",
+                "sec_num": null
+            },
+            {
+                "text": "\ud835\udf07 $%& = \ud835\udf07 $ + \ud835\udefc\u03a3 (& (\ud835\udc4e X $ -\ud835\udf07 $ ) \ud835\udc5f(\ud835\udc4e $ ).",
+                "cite_spans": [],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "Ski9les task model",
+                "sec_num": null
+            },
+            {
+                "text": "Here, \ud835\udc5f(\ud835\udc4e $ ) = \ud835\udc5f(\ud835\udc4e $ ) -\ud835\udc5f\u0305 $ is the reward predic$on error, which depends on the average recent reward \ud835\udc5f\u0305 $ , which is updated aQer every trial according to:",
+                "cite_spans": [],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "Ski9les task model",
+                "sec_num": null
+            },
+            {
+                "text": "\ud835\udc5f\u0305 $ = \ud835\udefd \ud835\udc5f\u0305 $(& + (1 -\ud835\udefd)\ud835\udc5f(\ud835\udc4e $ ). For the log-eigenvalues of the covariance matrix, the gradient of the log-probability is given by Lastly, for the orienta$on of the covariance matrix (given by the angle variable \ud835\udf19), the gradient of the log-probability is given by \" \": log \ud835\udf0b(\ud835\udc4e) = trace z(-\ud835\udc44 6 \ud835\udc67\ud835\udc67 6 \u039b (& ) 6 \"= \": {. This leads to the learning rule:",
+                "cite_spans": [],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "Ski9les task model",
+                "sec_num": null
+            },
+            {
+                "text": "\ud835\udf19 $%& = \ud835\udf19 $ + \ud835\udefcL-\ud835\udc44 6 \ud835\udc67 $ \ud835\udc67 $ 6 \u039b (& M w -sin \ud835\udf19 $ cos \ud835\udf19 $ -cos \ud835\udf19 $ -sin \ud835\udf19 $ y \ud835\udc5f(\ud835\udc4e $ ).",
+                "cite_spans": [],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "Ski9les task model",
+                "sec_num": null
+            },
+            {
+                "text": "In all the above updates, \ud835\udefc is a fixed learning rule shared across all parameters. Gradient calcula$ons were confirmed using an automa$c differen$a$on tool (pytorch).",
+                "cite_spans": [],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "Ski9les task model",
+                "sec_num": null
+            },
+            {
+                "text": "For the TNC-Cost analysis, we grouped trials into blocks of 60 trials (to match human experimental data). For each block of 60 trials, we calculated the T-Cost, N-Cost and C-Cost as follows. For the T-Cost, we used a con$nuous op$miza$on method to determine the best-possible reward that could be applied to each block of ac$ons by applying a common transla$on in ac$on space to all ac$ons (Fig. 2D , top panel). The T-Cost was quan$fied as the difference between this op$mized cost and the original cost. For the N-Cost, we used con$nuous op$miza$on to determine the best-possible reward obtainable by scaling the distance of each ac$on from the mean across all ac$ons. The N-Cost was quan$fied as the difference between this op$mized cost and the original cost. For the C-Cost, we shuffled the pairings between different selected release veloci$es and angles to find the pairing that yielded the best-possible reward, which we iden$fied through a greedy pairswapping approach. The C-Cost was quan$fied as the difference between this op$mized cost and the original cost.",
+                "cite_spans": [],
+                "ref_spans": [
+                    {
+                        "start": 396,
+                        "end": 398,
+                        "text": "2D",
+                        "ref_id": "FIGREF1"
+                    }
+                ],
+                "eq_spans": [],
+                "section": "Ski9les task model",
+                "sec_num": null
+            },
+            {
+                "text": "The model for the de novo learning task follows very similarly to the model for the skiGles task. In this task, however, we aim to learn a policy that varies based on the target loca$on (represented by the state \ud835\udc60). We assume that targets appear at a fixed distance \ud835\udc51 but at a variable angle s from the start loca$on. Par$cipants must learn appropriate displacements of the leQ and right hands \ud835\udc4e > and \ud835\udc4e ? in order to bring the cursor to the target, so that the ac$on \ud835\udc4e in each trial is a 2-d vector: \ud835\udc4e = (\ud835\udc4e > , \ud835\udc4e ? ). We assumed that the final loca$on of the cursor was given by \ud835\udc50 = (\ud835\udc4e > , \ud835\udc4e ? ). c = (aL,aR). The reward func$on was set to be equal to the nega$ve of the absolute distance between the cursor and target loca$on, i.e.",
+                "cite_spans": [],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "De Novo Learning Model",
+                "sec_num": null
+            },
+            {
+                "text": "> -\ud835\udc51 cos(\ud835\udc60)) * -(\ud835\udc4e ? -\ud835\udc51 sin(\ud835\udc60)) * .",
+                "cite_spans": [],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "\ud835\udc5f(\ud835\udc60, \ud835\udc4e) = -c(\ud835\udc4e",
+                "sec_num": null
+            },
+            {
+                "text": "The movement policy specifies a distribu$on of displacements for the leQ and right hands that is now dependent on target angle \ud835\udc60. We again assume that this distribu$on is Gaussian and that the mean displacements of the leQ and right hands are represented as a sum of Gaussian basis func$ons, i.e.",
+                "cite_spans": [],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "\ud835\udc5f(\ud835\udc60, \ud835\udc4e) = -c(\ud835\udc4e",
+                "sec_num": null
+            },
+            {
+                "text": "\ud835\udf07 > = \u2211\ud835\udc64 - > \ud835\udf19 -(\ud835\udc60); \ud835\udf07 ? = \u2211\ud835\udc64 - ? \ud835\udf19 -(\ud835\udc60).",
+                "cite_spans": [],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "\ud835\udc5f(\ud835\udc60, \ud835\udc4e) = -c(\ud835\udc4e",
+                "sec_num": null
+            },
+            {
+                "text": "Since the target could appear in any direc$on, we used a circular basis func$on taking the shape of the von Mises distribu$on, taking the form",
+                "cite_spans": [],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "\ud835\udc5f(\ud835\udc60, \ud835\udc4e) = -c(\ud835\udc4e",
+                "sec_num": null
+            },
+            {
+                "text": "\ud835\udf19 $ (\ud835\udc60) = @ &* +,-./&0 ' 1 (@ &* *#A 2 (B)",
+                "cite_spans": [],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "\ud835\udc5f(\ud835\udc60, \ud835\udc4e) = -c(\ud835\udc4e",
+                "sec_num": null
+            },
+            {
+                "text": ", where \ud835\udf05 is a concentra$on parameter (analogous to the reciprocal of the variance of a Gaussian) and \ud835\udc3c 8 is the modified Bessel func$on of the first kind of order zero. We included 31 basis func$ons with centers \ud835\udc50 $ equally spaced around the circle, and set \ud835\udf05 = 5, corresponding to a basis func$on width of approximately 25 \u2022 . In this case, the policy mean is parametrized by \ud835\udc64 > and \ud835\udc64 ? . The policy gradient update for these parameters is given by:",
+                "cite_spans": [],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "\ud835\udc5f(\ud835\udc60, \ud835\udc4e) = -c(\ud835\udc4e",
+                "sec_num": null
+            },
+            {
+                "text": "\ud835\udc64 $%&,- > = \ud835\udc64 $,- > + \ud835\udefc C w\ud835\udc4e > -\ud835\udc64 $ > 6 \ud835\udf19(\ud835\udc60 $ )y \ud835\udf19 -(\ud835\udc60 $ )[\ud835\udc5f(\ud835\udc4e $ , \ud835\udc60 $ ) -\ud835\udc5f\u0305 $ (\ud835\udc60 $ )].",
+                "cite_spans": [],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "\ud835\udc5f(\ud835\udc60, \ud835\udc4e) = -c(\ud835\udc4e",
+                "sec_num": null
+            },
+            {
+                "text": "For the covariance, we assume a single parameter, corresponding to the log-variance, that applies equally to leQ and right hand ac$ons, and is independent of target direc$on, i.e.",
+                "cite_spans": [],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "\ud835\udc5f(\ud835\udc60, \ud835\udc4e) = -c(\ud835\udc4e",
+                "sec_num": null
+            },
+            {
+                "text": "\u03a3 = z \ud835\udf0e * 0 0 \ud835\udf0e * {.",
+                "cite_spans": [],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "\ud835\udc5f(\ud835\udc60, \ud835\udc4e) = -c(\ud835\udc4e",
+                "sec_num": null
+            },
+            {
+                "text": "Finally, since performance could be dras$cally different depending on the state, we maintained a statedependent average reward (i.e. a value func$on) for each possible target state \ud835\udc60. The update rule for \ud835\udf0e is then given by",
+                "cite_spans": [],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "\ud835\udc5f(\ud835\udc60, \ud835\udc4e) = -c(\ud835\udc4e",
+                "sec_num": null
+            },
+            {
+                "text": "\ud835\udf0e $%& = \ud835\udf0e $ + \ud835\udefc D E ' # D # [\ud835\udc5f(\ud835\udc60 $ , \ud835\udc4e $ ) -\ud835\udc5f\u0305 (\ud835\udc60 $ )] .",
+                "cite_spans": [],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "\ud835\udc5f(\ud835\udc60, \ud835\udc4e) = -c(\ud835\udc4e",
+                "sec_num": null
+            },
+            {
+                "text": "Policy-gradient RL models ini$alized with randomized weights had an ini$al direc$onal much higher than human learners and ini$al learning was quite slow. To beGer mimic human performance, we ini$alized the model by matching the ini$al policy to human par$cipants' early performance (blocks 2-3 of 35). In human experiments, par$cipants were able to make online correc$ons and each trial only ended when the cursor reached the target. We couldn't base the ini$alized policy on par$cipants' endpoint data. Instead, we constructed projected endpoints based on ini$al veloci$es of the leQ and right hands (taken 100ms aQer movement onset). We rescaled these ini$al veloci$es to convert them into projected endpoints, scaling all trials by a fixed amount (per par$cipant) determined such that the mean cursor displacement matched the distance to the target (12cm). We used least-squares regression with L2 regulariza$on (ridge regression, \ud835\udefc = 1) to determine ini$al policy weights. The residual variance around this learned policy was used to ini$alize \ud835\udf08 $ for each ac$on dimension. The policy parameters were normalized based on the mean ini$al standard devia$on for the two task-relevant ac$on dimensions. Lastly, we used a separate, slower learning rate for the variance parameters, \ud835\udefc FG = 0.02 to beGer align with human performance, which showed slower improved compared to when the policy-gradient variance learning rate was matched to that of the mean (\ud835\udefc = 0.1).",
+                "cite_spans": [],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "\ud835\udc5f(\ud835\udc60, \ud835\udc4e) = -c(\ud835\udc4e",
+                "sec_num": null
+            },
+            {
+                "text": "In the arc task, par$cipants make rapid movements to guide a cursor through a narrow arc from a start loca$on to an end loca$on 16 . A feature of behavior in such tasks is the presence of highly regular sub-movements occurring with a highly regular period of 130 ms. Following a model proposed by Guigon 21 , we model this behavior using an op$mal feedback control model with intermiGentlyupdated movement goals. We model ac$on selec$on in this task as selec$ng an appropriate sequence of abstract movement goals to achieve task success.",
+                "cite_spans": [
+                    {
+                        "start": 297,
+                        "end": 306,
+                        "text": "Guigon 21",
+                        "ref_id": null
+                    }
+                ],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "Arc task model",
+                "sec_num": null
+            },
+            {
+                "text": "We model movements with dura$on 780 ms, so as to consist of 6 sub-movements of 130ms dura$on each. During each sub-movement, we assumed that movements pursued a fixed spa$al goal g i following an op$mal controller with a horizon of 280 ms (a value which has been shown to account for the sub-movement structure of human movements). We modeled the wrist as a dynamical system with state x comprising posi$on x, velocity x\u02d9, and two muscle states m1 and m2:",
+                "cite_spans": [],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "Arc task model",
+                "sec_num": null
+            },
+            {
+                "text": "x 7 = \u239d \u239c \u239b \ud835\udc65 7 \ud835\udc657 \ud835\udc5a &,7 \ud835\udc5a *,7 \ud835\udc54 \u23a0 \u239f \u239e .",
+                "cite_spans": [],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "Arc task model",
+                "sec_num": null
+            },
+            {
+                "text": "Here, \ud835\udc54 is the current goal loca$on, which is also incorporated into the state, which allowing the endpoint cost to be expressed as \ud835\udc3d = where \ud835\udc64 H and \ud835\udc64 9 are cost weights penalizing the squared devia$on from the target, and squared velocity at the endpoint of the movement. The control cost is given by \ud835\udc3d u = u 6 u.",
+                "cite_spans": [],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "Arc task model",
+                "sec_num": null
+            },
+            {
+                "text": "The dynamics are given by expressed more compactly as x\u03077 = \ud835\udc34x 7 + \ud835\udc35u 7 . In the above equa$on, \ud835\udc3c is the iner$a of the wrist, \ud835\udc59 is viscosity, and \ud835\udf0f is a $me constant related to muscle ac$va$on. We extend this 1-d model to two dimensions by doubling the number of states, and changing the matrices to be block-diagonal, i.e. We discre$zed this problem using matrix exponen$als, using a discre$za$on $mestep of 0.001s, and solved for the op$mal $me-varying control gains \ud835\udc3f 7 using the RicaN equa$ons (see Todorov), so that the motor commands on $mestep \ud835\udc56 were given by u $ = -\ud835\udc3f $ x $ ui.",
+                "cite_spans": [],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "Arc task model",
+                "sec_num": null
+            },
+            {
+                "text": "To simulate a movement for a given sequence of \ud835\udc41 goals",
+                "cite_spans": [],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "Arc task model",
+                "sec_num": null
+            },
+            {
+                "text": "\ud835\udc54 = L\ud835\udc54 L & , \ud835\udc54 L * , \u2026 , \ud835\udc54 L N , \ud835\udc54 M & , \ud835\udc54 M * , \u2026 , \ud835\udc54 M N M,",
+                "cite_spans": [],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "Arc task model",
+                "sec_num": null
+            },
+            {
+                "text": "we set the goal states in x according to the ini$al goal loca$on, and simulated the first 130ms of a 280ms movement using the op$mal control gains \ud835\udc3f $ . AQer each 130ms, the goal states were updated and a new movement was simulated star$ng from the end state of the prior movement, and reseNng the control gains to \ud835\udc3f & for the new submovement.",
+                "cite_spans": [],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "Arc task model",
+                "sec_num": null
+            },
+            {
+                "text": "For the policy gradient op$miza$on, we took par$cipants' ac$on in each trial to be the specifac$on of the sequence of goals g driving the movement. We assume that par$cipants' policy was given by a mul$variate Gaussian distribu$on: \ud835\udf0b(\ud835\udc54) \u223c \ud835\udc41(\ud835\udf07, \u03a3).",
+                "cite_spans": [],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "Arc task model",
+                "sec_num": null
+            },
+            {
+                "text": "& * -&",
+                "cite_spans": [],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "",
+                "sec_num": null
+            }
+        ],
+        "back_matter": [
+            {
+                "text": "Thanks to Eric Grie\u00dfbach, John Krakauer and Joshua Cashaback for helpful comments on the paper.",
+                "cite_spans": [],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "Acknowledgements",
+                "sec_num": null
+            },
+            {
+                "text": "We ini$alized \ud835\udf07 as a sequence of equally-spaced points along the center of the arc. We ini$alized \u03a3 as a diagonal matrix with equal variance for all dimensions, i.e. \u03a3 = \ud835\udf0e 8 \ud835\udc3c.We assumed that the reward func$on for successful movements comprised a number of components. First, we penalized devia$ons from the center of the arc:Where \ud835\udf0c $ reflects the radial posi$on of the cursor on $mstep \ud835\udc56. We also included a term to encourage smooth trajectories by penalizing movement jerk:We also included a state reward at the end of the movement equivalent to the nega$ve of the costs used in the op$mal control problem \ud835\udc5f end = -x N 6 \ud835\udc44x N . The total reward was then given by: \ud835\udc5f = \ud835\udc64 arc \ud835\udc5f arc + \ud835\udc64 jerk \ud835\udc5f jerk + \ud835\udc5f end . Policy updates were as per equa$ons 4 and 5.All simula$ons were developed in python. Code for genera$ng all simula$ons is available on the author's GitHub page: github.com/adrianhaith/PolicyGradientSkillLearning.",
+                "cite_spans": [],
+                "ref_spans": [],
+                "eq_spans": [],
+                "section": "annex",
+                "sec_num": null
+            }
+        ],
+        "bib_entries": {
+            "BIBREF0": {
+                "ref_id": "b0",
+                "title": "Motor skill learning between selec$on and execu$on",
+                "authors": [
+                    {
+                        "first": "J",
+                        "middle": [],
+                        "last": "Diedrichsen",
+                        "suffix": ""
+                    },
+                    {
+                        "first": "K",
+                        "middle": [],
+                        "last": "Kornysheva",
+                        "suffix": ""
+                    }
+                ],
+                "year": 2015,
+                "venue": "Trends Cogn. Sci",
+                "volume": "19",
+                "issue": "",
+                "pages": "227--233",
+                "other_ids": {},
+                "num": null,
+                "urls": [],
+                "raw_text": "Diedrichsen, J. & Kornysheva, K. Motor skill learning between selec$on and execu$on. Trends Cogn. Sci. 19, 227-233 (2015).",
+                "links": null
+            },
+            "BIBREF1": {
+                "ref_id": "b1",
+                "title": "It's not (only) the mean that maGers: variability, noise and explora$on in skill learning",
+                "authors": [
+                    {
+                        "first": "D",
+                        "middle": [],
+                        "last": "Sternad",
+                        "suffix": ""
+                    }
+                ],
+                "year": 2018,
+                "venue": "Curr. Opin. Behav. Sci",
+                "volume": "20",
+                "issue": "",
+                "pages": "183--195",
+                "other_ids": {},
+                "num": null,
+                "urls": [],
+                "raw_text": "Sternad, D. It's not (only) the mean that maGers: variability, noise and explora$on in skill learning. Curr. Opin. Behav. Sci. 20, 183-195 (2018).",
+                "links": null
+            },
+            "BIBREF2": {
+                "ref_id": "b2",
+                "title": "The mul$ple effects of prac$ce: Skill, habit and reduced cogni$ve load",
+                "authors": [
+                    {
+                        "first": "A",
+                        "middle": [
+                            "M"
+                        ],
+                        "last": "Haith",
+                        "suffix": ""
+                    },
+                    {
+                        "first": "J",
+                        "middle": [
+                            "W"
+                        ],
+                        "last": "Krakauer",
+                        "suffix": ""
+                    }
+                ],
+                "year": 2018,
+                "venue": "Curr. Opin. Behav. Sci. In Press",
+                "volume": "",
+                "issue": "",
+                "pages": "",
+                "other_ids": {},
+                "num": null,
+                "urls": [],
+                "raw_text": "Haith, A. M. & Krakauer, J. W. The mul$ple effects of prac$ce: Skill, habit and reduced cogni$ve load. Curr. Opin. Behav. Sci. In Press, (2018).",
+                "links": null
+            },
+            "BIBREF3": {
+                "ref_id": "b3",
+                "title": "Policy Gradient Methods for Robo$cs",
+                "authors": [
+                    {
+                        "first": "J",
+                        "middle": [],
+                        "last": "Peters",
+                        "suffix": ""
+                    },
+                    {
+                        "first": "S",
+                        "middle": [],
+                        "last": "Schaal",
+                        "suffix": ""
+                    }
+                ],
+                "year": 2006,
+                "venue": "2006 IEEE/RSJ Interna7onal Conference on Intelligent Robots and Systems 2219-2225",
+                "volume": "",
+                "issue": "",
+                "pages": "",
+                "other_ids": {
+                    "DOI": [
+                        "10.1109/IROS.2006.282564"
+                    ]
+                },
+                "num": null,
+                "urls": [],
+                "raw_text": "Peters, J. & Schaal, S. Policy Gradient Methods for Robo$cs. in 2006 IEEE/RSJ Interna7onal Conference on Intelligent Robots and Systems 2219-2225 (2006). doi:10.1109/IROS.2006.282564.",
+                "links": null
+            },
+            "BIBREF4": {
+                "ref_id": "b4",
+                "title": "Simple sta$s$cal gradient-following algorithms for connec$onist reinforcement learning",
+                "authors": [
+                    {
+                        "first": "R",
+                        "middle": [
+                            "J"
+                        ],
+                        "last": "Williams",
+                        "suffix": ""
+                    }
+                ],
+                "year": 1992,
+                "venue": "Mach. Learn",
+                "volume": "8",
+                "issue": "",
+                "pages": "229--256",
+                "other_ids": {},
+                "num": null,
+                "urls": [],
+                "raw_text": "Williams, R. J. Simple sta$s$cal gradient-following algorithms for connec$onist reinforcement learning. Mach. Learn. 8, 229-256 (1992).",
+                "links": null
+            },
+            "BIBREF5": {
+                "ref_id": "b5",
+                "title": "Policy Gradient Methods for Reinforcement Learning with Func$on Approxima$on",
+                "authors": [
+                    {
+                        "first": "R",
+                        "middle": [
+                            "S"
+                        ],
+                        "last": "Sugon",
+                        "suffix": ""
+                    },
+                    {
+                        "first": "D",
+                        "middle": [],
+                        "last": "Mcallester",
+                        "suffix": ""
+                    },
+                    {
+                        "first": "S",
+                        "middle": [],
+                        "last": "Singh",
+                        "suffix": ""
+                    },
+                    {
+                        "first": "Y",
+                        "middle": [],
+                        "last": "Mansour",
+                        "suffix": ""
+                    }
+                ],
+                "year": 1999,
+                "venue": "Advances in Neural Informa7on Processing Systems",
+                "volume": "12",
+                "issue": "",
+                "pages": "",
+                "other_ids": {},
+                "num": null,
+                "urls": [],
+                "raw_text": "SuGon, R. S., McAllester, D., Singh, S. & Mansour, Y. Policy Gradient Methods for Reinforcement Learning with Func$on Approxima$on. in Advances in Neural Informa7on Processing Systems vol. 12 (MIT Press, 1999).",
+                "links": null
+            },
+            "BIBREF6": {
+                "ref_id": "b6",
+                "title": "Es$ma$ng the sources of motor errors for adapta$on and generaliza$on",
+                "authors": [
+                    {
+                        "first": "M",
+                        "middle": [],
+                        "last": "Berniker",
+                        "suffix": ""
+                    },
+                    {
+                        "first": "K",
+                        "middle": [],
+                        "last": "Kording",
+                        "suffix": ""
+                    }
+                ],
+                "year": 2008,
+                "venue": "Nat. Neurosci",
+                "volume": "11",
+                "issue": "",
+                "pages": "1454--1461",
+                "other_ids": {},
+                "num": null,
+                "urls": [],
+                "raw_text": "Berniker, M. & Kording, K. Es$ma$ng the sources of motor errors for adapta$on and generaliza$on. Nat. Neurosci. 11, 1454-1461 (2008).",
+                "links": null
+            },
+            "BIBREF7": {
+                "ref_id": "b7",
+                "title": "Quan$fying Generaliza$on from Trial-by-Trial Behavior of Adap$ve Systems that Learn with Basis Func$ons: Theory and Experiments in Human Motor Control",
+                "authors": [
+                    {
+                        "first": "O",
+                        "middle": [],
+                        "last": "Donchin",
+                        "suffix": ""
+                    },
+                    {
+                        "first": "J",
+                        "middle": [
+                            "T"
+                        ],
+                        "last": "Francis",
+                        "suffix": ""
+                    },
+                    {
+                        "first": "R",
+                        "middle": [],
+                        "last": "Shadmehr",
+                        "suffix": ""
+                    }
+                ],
+                "year": 2003,
+                "venue": "J. Neurosci",
+                "volume": "23",
+                "issue": "",
+                "pages": "9032--9045",
+                "other_ids": {},
+                "num": null,
+                "urls": [],
+                "raw_text": "Donchin, O., Francis, J. T. & Shadmehr, R. Quan$fying Generaliza$on from Trial-by-Trial Behavior of Adap$ve Systems that Learn with Basis Func$ons: Theory and Experiments in Human Motor Control. J. Neurosci. 23, 9032-9045 (2003).",
+                "links": null
+            },
+            "BIBREF8": {
+                "ref_id": "b8",
+                "title": "Model-Based and Model-Free Mechanisms of Human Motor Learning",
+                "authors": [
+                    {
+                        "first": "A",
+                        "middle": [
+                            "M"
+                        ],
+                        "last": "Haith",
+                        "suffix": ""
+                    },
+                    {
+                        "first": "J",
+                        "middle": [
+                            "W"
+                        ],
+                        "last": "Krakauer",
+                        "suffix": ""
+                    }
+                ],
+                "year": 2013,
+                "venue": "Progress in Motor Control 1-21",
+                "volume": "",
+                "issue": "",
+                "pages": "",
+                "other_ids": {
+                    "DOI": [
+                        "10.1007/978-1-4614-5465-6_1"
+                    ]
+                },
+                "num": null,
+                "urls": [],
+                "raw_text": "Haith, A. M. & Krakauer, J. W. Model-Based and Model-Free Mechanisms of Human Motor Learning. in Progress in Motor Control 1-21 (Springer, New York, NY, 2013). doi:10.1007/978-1- 4614-5465-6_1.",
+                "links": null
+            },
+            "BIBREF9": {
+                "ref_id": "b9",
+                "title": "Forward models: Supervised learning with a distal teacher",
+                "authors": [
+                    {
+                        "first": "M",
+                        "middle": [
+                            "I"
+                        ],
+                        "last": "Jordan",
+                        "suffix": ""
+                    },
+                    {
+                        "first": "D",
+                        "middle": [
+                            "E"
+                        ],
+                        "last": "Rumelhart",
+                        "suffix": ""
+                    }
+                ],
+                "year": 1992,
+                "venue": "Cogn. Sci",
+                "volume": "16",
+                "issue": "",
+                "pages": "307--354",
+                "other_ids": {},
+                "num": null,
+                "urls": [],
+                "raw_text": "Jordan, M. I. & Rumelhart, D. E. Forward models: Supervised learning with a distal teacher. Cogn. Sci. 16, 307-354 (1992).",
+                "links": null
+            },
+            "BIBREF10": {
+                "ref_id": "b10",
+                "title": "Sensi$vity Deriva$ves for Flexible Sensorimotor Learning",
+                "authors": [
+                    {
+                        "first": "M",
+                        "middle": [
+                            "N"
+                        ],
+                        "last": "Abdelghani",
+                        "suffix": ""
+                    },
+                    {
+                        "first": "T",
+                        "middle": [
+                            "P"
+                        ],
+                        "last": "Lillicrap",
+                        "suffix": ""
+                    },
+                    {
+                        "first": "D",
+                        "middle": [
+                            "B"
+                        ],
+                        "last": "Tweed",
+                        "suffix": ""
+                    }
+                ],
+                "year": 2008,
+                "venue": "",
+                "volume": "20",
+                "issue": "",
+                "pages": "2085--2111",
+                "other_ids": {},
+                "num": null,
+                "urls": [],
+                "raw_text": "Abdelghani, M. N., Lillicrap, T. P. & Tweed, D. B. Sensi$vity Deriva$ves for Flexible Sensorimotor Learning. Neural Comput. 20, 2085-2111 (2008).",
+                "links": null
+            },
+            "BIBREF11": {
+                "ref_id": "b11",
+                "title": "Did We Get Sensorimotor Adapta$on Wrong? Implicit Adapta$on as Direct Policy Upda$ng Rather than Forward-Model-Based Learning",
+                "authors": [
+                    {
+                        "first": "A",
+                        "middle": [
+                            "M"
+                        ],
+                        "last": "Hadjiosif",
+                        "suffix": ""
+                    },
+                    {
+                        "first": "J",
+                        "middle": [
+                            "W"
+                        ],
+                        "last": "Krakauer",
+                        "suffix": ""
+                    },
+                    {
+                        "first": "A",
+                        "middle": [
+                            "M"
+                        ],
+                        "last": "Haith",
+                        "suffix": ""
+                    }
+                ],
+                "year": 2021,
+                "venue": "",
+                "volume": "41",
+                "issue": "",
+                "pages": "2747--2761",
+                "other_ids": {},
+                "num": null,
+                "urls": [],
+                "raw_text": "Hadjiosif, A. M., Krakauer, J. W. & Haith, A. M. Did We Get Sensorimotor Adapta$on Wrong? Implicit Adapta$on as Direct Policy Upda$ng Rather than Forward-Model-Based Learning. J. Neurosci. 41, 2747-2761 (2021).",
+                "links": null
+            },
+            "BIBREF12": {
+                "ref_id": "b12",
+                "title": "Modeling Sensorimotor Learning with Linear Dynamical Systems",
+                "authors": [
+                    {
+                        "first": "S",
+                        "middle": [],
+                        "last": "Cheng",
+                        "suffix": ""
+                    },
+                    {
+                        "first": "P",
+                        "middle": [
+                            "N"
+                        ],
+                        "last": "Sabes",
+                        "suffix": ""
+                    }
+                ],
+                "year": 2006,
+                "venue": "Neural Comput",
+                "volume": "18",
+                "issue": "",
+                "pages": "760--793",
+                "other_ids": {},
+                "num": null,
+                "urls": [],
+                "raw_text": "Cheng, S. & Sabes, P. N. Modeling Sensorimotor Learning with Linear Dynamical Systems. Neural Comput. 18, 760-793 (2006).",
+                "links": null
+            },
+            "BIBREF13": {
+                "ref_id": "b13",
+                "title": "Error Correc$on, Sensory Predic$on, and Adapta$on in Motor Control",
+                "authors": [
+                    {
+                        "first": "R",
+                        "middle": [],
+                        "last": "Shadmehr",
+                        "suffix": ""
+                    },
+                    {
+                        "first": "M",
+                        "middle": [
+                            "A"
+                        ],
+                        "last": "Smith",
+                        "suffix": ""
+                    },
+                    {
+                        "first": "J",
+                        "middle": [
+                            "W"
+                        ],
+                        "last": "Krakauer",
+                        "suffix": ""
+                    }
+                ],
+                "year": 2010,
+                "venue": "Annu. Rev. Neurosci",
+                "volume": "33",
+                "issue": "",
+                "pages": "89--108",
+                "other_ids": {},
+                "num": null,
+                "urls": [],
+                "raw_text": "Shadmehr, R., Smith, M. A. & Krakauer, J. W. Error Correc$on, Sensory Predic$on, and Adapta$on in Motor Control. Annu. Rev. Neurosci. 33, 89-108 (2010).",
+                "links": null
+            },
+            "BIBREF14": {
+                "ref_id": "b14",
+                "title": "Spa$al trajectories and reac$on $mes of aimed movements: effects of prac$ce, uncertainty, and change in target loca$on",
+                "authors": [
+                    {
+                        "first": "A",
+                        "middle": [
+                            "P"
+                        ],
+                        "last": "Georgopoulos",
+                        "suffix": ""
+                    },
+                    {
+                        "first": "J",
+                        "middle": [
+                            "F"
+                        ],
+                        "last": "Kalaska",
+                        "suffix": ""
+                    },
+                    {
+                        "first": "J",
+                        "middle": [
+                            "T"
+                        ],
+                        "last": "Massey",
+                        "suffix": ""
+                    }
+                ],
+                "year": 1981,
+                "venue": "J. Neurophysiol",
+                "volume": "46",
+                "issue": "",
+                "pages": "725--743",
+                "other_ids": {},
+                "num": null,
+                "urls": [],
+                "raw_text": "Georgopoulos, A. P., Kalaska, J. F. & Massey, J. T. Spa$al trajectories and reac$on $mes of aimed movements: effects of prac$ce, uncertainty, and change in target loca$on. J. Neurophysiol. 46, 725-743 (1981).",
+                "links": null
+            },
+            "BIBREF15": {
+                "ref_id": "b15",
+                "title": "How is a motor skill learned? Change and invariance at the levels of task success and trajectory control",
+                "authors": [
+                    {
+                        "first": "L",
+                        "middle": [],
+                        "last": "Shmuelof",
+                        "suffix": ""
+                    },
+                    {
+                        "first": "J",
+                        "middle": [
+                            "W"
+                        ],
+                        "last": "Krakauer",
+                        "suffix": ""
+                    },
+                    {
+                        "first": "P",
+                        "middle": [],
+                        "last": "Mazzoni",
+                        "suffix": ""
+                    }
+                ],
+                "year": 2012,
+                "venue": "J. Neurophysiol",
+                "volume": "108",
+                "issue": "",
+                "pages": "578--594",
+                "other_ids": {},
+                "num": null,
+                "urls": [],
+                "raw_text": "Shmuelof, L., Krakauer, J. W. & Mazzoni, P. How is a motor skill learned? Change and invariance at the levels of task success and trajectory control. J. Neurophysiol. 108, 578-594 (2012).",
+                "links": null
+            },
+            "BIBREF16": {
+                "ref_id": "b16",
+                "title": "Decomposi$on of variability in the execu$on of goal-oriented tasks: three components of skill improvement",
+                "authors": [
+                    {
+                        "first": "H",
+                        "middle": [],
+                        "last": "Muller",
+                        "suffix": ""
+                    },
+                    {
+                        "first": "D",
+                        "middle": [],
+                        "last": "Sternad",
+                        "suffix": ""
+                    }
+                ],
+                "year": 2004,
+                "venue": "J. Exp. Psychol. Hum. Percept. Perform",
+                "volume": "30",
+                "issue": "",
+                "pages": "212--233",
+                "other_ids": {},
+                "num": null,
+                "urls": [],
+                "raw_text": "Muller, H. & Sternad, D. Decomposi$on of variability in the execu$on of goal-oriented tasks: three components of skill improvement. J. Exp. Psychol. Hum. Percept. Perform. 30, 212-233 (2004).",
+                "links": null
+            },
+            "BIBREF17": {
+                "ref_id": "b17",
+                "title": "Acquisi$on of Novel and Complex Motor Skills: Stable Solu$ons Where Intrinsic Noise MaGers Less",
+                "authors": [
+                    {
+                        "first": "D",
+                        "middle": [],
+                        "last": "Sternad",
+                        "suffix": ""
+                    },
+                    {
+                        "first": "M",
+                        "middle": [
+                            "E"
+                        ],
+                        "last": "Huber",
+                        "suffix": ""
+                    },
+                    {
+                        "first": "N",
+                        "middle": [],
+                        "last": "Kuznetsov",
+                        "suffix": ""
+                    }
+                ],
+                "year": 2014,
+                "venue": "Progress in Motor Control",
+                "volume": "101",
+                "issue": "",
+                "pages": "",
+                "other_ids": {
+                    "DOI": [
+                        "10.1007/978-1-4939-1338-1_8"
+                    ]
+                },
+                "num": null,
+                "urls": [],
+                "raw_text": "Sternad, D., Huber, M. E. & Kuznetsov, N. Acquisi$on of Novel and Complex Motor Skills: Stable Solu$ons Where Intrinsic Noise MaGers Less. in Progress in Motor Control (ed. Levin, M. F.) 101- 124 (Springer, New York, NY, 2014). doi:10.1007/978-1-4939-1338-1_8.",
+                "links": null
+            },
+            "BIBREF18": {
+                "ref_id": "b18",
+                "title": "Variability in motor learning: reloca$ng, channeling and reducing noise",
+                "authors": [
+                    {
+                        "first": "R",
+                        "middle": [
+                            "G"
+                        ],
+                        "last": "Cohen",
+                        "suffix": ""
+                    },
+                    {
+                        "first": "D",
+                        "middle": [],
+                        "last": "Sternad",
+                        "suffix": ""
+                    }
+                ],
+                "year": 2009,
+                "venue": "Exp. Brain Res",
+                "volume": "193",
+                "issue": "",
+                "pages": "69--83",
+                "other_ids": {},
+                "num": null,
+                "urls": [],
+                "raw_text": "Cohen, R. G. & Sternad, D. Variability in motor learning: reloca$ng, channeling and reducing noise. Exp. Brain Res. 193, 69-83 (2009).",
+                "links": null
+            },
+            "BIBREF19": {
+                "ref_id": "b19",
+                "title": "De novo motor learning of a bimanual control task over mul$ple days of prac$ce",
+                "authors": [
+                    {
+                        "first": "A",
+                        "middle": [
+                            "M"
+                        ],
+                        "last": "Haith",
+                        "suffix": ""
+                    },
+                    {
+                        "first": "C",
+                        "middle": [
+                            "S"
+                        ],
+                        "last": "Yang",
+                        "suffix": ""
+                    },
+                    {
+                        "first": "J",
+                        "middle": [],
+                        "last": "Pakpoor",
+                        "suffix": ""
+                    },
+                    {
+                        "first": "K",
+                        "middle": [],
+                        "last": "Kita",
+                        "suffix": ""
+                    }
+                ],
+                "year": 2022,
+                "venue": "J. Neurophysiol",
+                "volume": "128",
+                "issue": "",
+                "pages": "982--993",
+                "other_ids": {},
+                "num": null,
+                "urls": [],
+                "raw_text": "Haith, A. M., Yang, C. S., Pakpoor, J. & Kita, K. De novo motor learning of a bimanual control task over mul$ple days of prac$ce. J. Neurophysiol. 128, 982-993 (2022).",
+                "links": null
+            },
+            "BIBREF20": {
+                "ref_id": "b20",
+                "title": "A computa$onal theory for the produc$on of limb movements",
+                "authors": [
+                    {
+                        "first": "E",
+                        "middle": [],
+                        "last": "Guigon",
+                        "suffix": ""
+                    }
+                ],
+                "year": 2023,
+                "venue": "Psychol. Rev",
+                "volume": "130",
+                "issue": "",
+                "pages": "23--51",
+                "other_ids": {},
+                "num": null,
+                "urls": [],
+                "raw_text": "Guigon, E. A computa$onal theory for the produc$on of limb movements. Psychol. Rev. 130, 23- 51 (2023).",
+                "links": null
+            },
+            "BIBREF21": {
+                "ref_id": "b21",
+                "title": "The effects of reward and punishment on motor skill learning",
+                "authors": [
+                    {
+                        "first": "X",
+                        "middle": [],
+                        "last": "Chen",
+                        "suffix": ""
+                    },
+                    {
+                        "first": "P",
+                        "middle": [],
+                        "last": "Holland",
+                        "suffix": ""
+                    },
+                    {
+                        "first": "J",
+                        "middle": [
+                            "M"
+                        ],
+                        "last": "Galea",
+                        "suffix": ""
+                    }
+                ],
+                "year": 2018,
+                "venue": "Curr. Opin. Behav. Sci",
+                "volume": "20",
+                "issue": "",
+                "pages": "83--88",
+                "other_ids": {},
+                "num": null,
+                "urls": [],
+                "raw_text": "Chen, X., Holland, P. & Galea, J. M. The effects of reward and punishment on motor skill learning. Curr. Opin. Behav. Sci. 20, 83-88 (2018).",
+                "links": null
+            },
+            "BIBREF22": {
+                "ref_id": "b22",
+                "title": "Temporal structure of motor variability is dynamically regulated and predicts motor learning ability",
+                "authors": [
+                    {
+                        "first": "H",
+                        "middle": [
+                            "G"
+                        ],
+                        "last": "Wu",
+                        "suffix": ""
+                    },
+                    {
+                        "first": "Y",
+                        "middle": [
+                            "R"
+                        ],
+                        "last": "Miyamoto",
+                        "suffix": ""
+                    },
+                    {
+                        "first": "L",
+                        "middle": [
+                            "N G"
+                        ],
+                        "last": "Castro",
+                        "suffix": ""
+                    },
+                    {
+                        "first": "B",
+                        "middle": [
+                            "P"
+                        ],
+                        "last": "\u00d6lveczky",
+                        "suffix": ""
+                    },
+                    {
+                        "first": "M",
+                        "middle": [
+                            "A"
+                        ],
+                        "last": "Smith",
+                        "suffix": ""
+                    }
+                ],
+                "year": 2014,
+                "venue": "Nat. Neurosci",
+                "volume": "17",
+                "issue": "",
+                "pages": "312--321",
+                "other_ids": {},
+                "num": null,
+                "urls": [],
+                "raw_text": "Wu, H. G., Miyamoto, Y. R., Castro, L. N. G., \u00d6lveczky, B. P. & Smith, M. A. Temporal structure of motor variability is dynamically regulated and predicts motor learning ability. Nat. Neurosci. 17, 312-321 (2014).",
+                "links": null
+            },
+            "BIBREF23": {
+                "ref_id": "b23",
+                "title": "Adap$ve Regula$on of Motor Variability",
+                "authors": [
+                    {
+                        "first": "A",
+                        "middle": [
+                            "K"
+                        ],
+                        "last": "Dhawale",
+                        "suffix": ""
+                    },
+                    {
+                        "first": "Y",
+                        "middle": [
+                            "R"
+                        ],
+                        "last": "Miyamoto",
+                        "suffix": ""
+                    },
+                    {
+                        "first": "M",
+                        "middle": [
+                            "A"
+                        ],
+                        "last": "Smith",
+                        "suffix": ""
+                    },
+                    {
+                        "first": "B",
+                        "middle": [
+                            "P"
+                        ],
+                        "last": "\u00d6lveczky",
+                        "suffix": ""
+                    }
+                ],
+                "year": 2019,
+                "venue": "Curr. Biol",
+                "volume": "29",
+                "issue": "",
+                "pages": "3551--3562",
+                "other_ids": {},
+                "num": null,
+                "urls": [],
+                "raw_text": "Dhawale, A. K., Miyamoto, Y. R., Smith, M. A. & \u00d6lveczky, B. P. Adap$ve Regula$on of Motor Variability. Curr. Biol. 29, 3551-3562.e7 (2019).",
+                "links": null
+            },
+            "BIBREF24": {
+                "ref_id": "b24",
+                "title": "Dissocia$ng error-based and reinforcement-based loss func$ons during sensorimotor learning",
+                "authors": [
+                    {
+                        "first": "J",
+                        "middle": [
+                            "G A"
+                        ],
+                        "last": "Cashaback",
+                        "suffix": ""
+                    },
+                    {
+                        "first": "H",
+                        "middle": [
+                            "R"
+                        ],
+                        "last": "Mcgregor",
+                        "suffix": ""
+                    },
+                    {
+                        "first": "A",
+                        "middle": [],
+                        "last": "Mohatarem",
+                        "suffix": ""
+                    },
+                    {
+                        "first": "P",
+                        "middle": [
+                            "L"
+                        ],
+                        "last": "Gribble",
+                        "suffix": ""
+                    }
+                ],
+                "year": 2017,
+                "venue": "PLOS Comput. Biol",
+                "volume": "13",
+                "issue": "",
+                "pages": "",
+                "other_ids": {},
+                "num": null,
+                "urls": [],
+                "raw_text": "Cashaback, J. G. A., McGregor, H. R., Mohatarem, A. & Gribble, P. L. Dissocia$ng error-based and reinforcement-based loss func$ons during sensorimotor learning. PLOS Comput. Biol. 13, e1005623 (2017).",
+                "links": null
+            },
+            "BIBREF25": {
+                "ref_id": "b25",
+                "title": "Increasing Motor Noise Impairs Reinforcement Learning in Healthy Individuals",
+                "authors": [
+                    {
+                        "first": "A",
+                        "middle": [
+                            "S"
+                        ],
+                        "last": "Therrien",
+                        "suffix": ""
+                    },
+                    {
+                        "first": "D",
+                        "middle": [
+                            "M"
+                        ],
+                        "last": "Wolpert",
+                        "suffix": ""
+                    },
+                    {
+                        "first": "A",
+                        "middle": [
+                            "J"
+                        ],
+                        "last": "Bas$an",
+                        "suffix": ""
+                    }
+                ],
+                "year": 2018,
+                "venue": "",
+                "volume": "5",
+                "issue": "",
+                "pages": "",
+                "other_ids": {},
+                "num": null,
+                "urls": [],
+                "raw_text": "Therrien, A. S., Wolpert, D. M. & Bas$an, A. J. Increasing Motor Noise Impairs Reinforcement Learning in Healthy Individuals. eNeuro 5, ENEURO.0050-18.2018 (2018).",
+                "links": null
+            },
+            "BIBREF26": {
+                "ref_id": "b26",
+                "title": "Learning from Sensory and Reward Predic$on Errors during Motor Adapta$on",
+                "authors": [
+                    {
+                        "first": "J",
+                        "middle": [],
+                        "last": "Izawa",
+                        "suffix": ""
+                    },
+                    {
+                        "first": "R",
+                        "middle": [],
+                        "last": "Shadmehr",
+                        "suffix": ""
+                    }
+                ],
+                "year": 2011,
+                "venue": "PLOS Comput. Biol",
+                "volume": "7",
+                "issue": "",
+                "pages": "",
+                "other_ids": {},
+                "num": null,
+                "urls": [],
+                "raw_text": "Izawa, J. & Shadmehr, R. Learning from Sensory and Reward Predic$on Errors during Motor Adapta$on. PLOS Comput. Biol. 7, e1002012 (2011).",
+                "links": null
+            },
+            "BIBREF27": {
+                "ref_id": "b27",
+                "title": "Explora$on-based learning of a stabilizing controller predicts locomotor adapta$on",
+                "authors": [
+                    {
+                        "first": "N",
+                        "middle": [],
+                        "last": "Seethapathi",
+                        "suffix": ""
+                    },
+                    {
+                        "first": "B",
+                        "middle": [
+                            "C"
+                        ],
+                        "last": "Clark",
+                        "suffix": ""
+                    },
+                    {
+                        "first": "M",
+                        "middle": [],
+                        "last": "Srinivasan",
+                        "suffix": ""
+                    }
+                ],
+                "year": 2024,
+                "venue": "Nat. Commun",
+                "volume": "15",
+                "issue": "",
+                "pages": "",
+                "other_ids": {},
+                "num": null,
+                "urls": [],
+                "raw_text": "Seethapathi, N., Clark, B. C. & Srinivasan, M. Explora$on-based learning of a stabilizing controller predicts locomotor adapta$on. Nat. Commun. 15, 9498 (2024).",
+                "links": null
+            },
+            "BIBREF28": {
+                "ref_id": "b28",
+                "title": "Interference and Shaping in Sensorimotor Adapta$ons with Rewards",
+                "authors": [
+                    {
+                        "first": "R",
+                        "middle": [],
+                        "last": "Darshan",
+                        "suffix": ""
+                    },
+                    {
+                        "first": "A",
+                        "middle": [],
+                        "last": "Leblois",
+                        "suffix": ""
+                    },
+                    {
+                        "first": "D",
+                        "middle": [],
+                        "last": "Hansel",
+                        "suffix": ""
+                    }
+                ],
+                "year": 2014,
+                "venue": "PLoS Comput. Biol",
+                "volume": "10",
+                "issue": "",
+                "pages": "",
+                "other_ids": {},
+                "num": null,
+                "urls": [],
+                "raw_text": "Darshan, R., Leblois, A. & Hansel, D. Interference and Shaping in Sensorimotor Adapta$ons with Rewards. PLoS Comput. Biol. 10, (2014).",
+                "links": null
+            },
+            "BIBREF29": {
+                "ref_id": "b29",
+                "title": "Learning a reach trajectory based on binary reward feedback",
+                "authors": [
+                    {
+                        "first": "K",
+                        "middle": [],
+                        "last": "Van Der Kooij",
+                        "suffix": ""
+                    },
+                    {
+                        "first": "N",
+                        "middle": [
+                            "M"
+                        ],
+                        "last": "Van Mastrigt",
+                        "suffix": ""
+                    },
+                    {
+                        "first": "E",
+                        "middle": [
+                            "M"
+                        ],
+                        "last": "Crowe",
+                        "suffix": ""
+                    },
+                    {
+                        "first": "J",
+                        "middle": [
+                            "B J"
+                        ],
+                        "last": "Smeets",
+                        "suffix": ""
+                    }
+                ],
+                "year": 2021,
+                "venue": "Sci. Rep",
+                "volume": "11",
+                "issue": "",
+                "pages": "",
+                "other_ids": {},
+                "num": null,
+                "urls": [],
+                "raw_text": "van der Kooij, K., van Mastrigt, N. M., Crowe, E. M. & Smeets, J. B. J. Learning a reach trajectory based on binary reward feedback. Sci. Rep. 11, 2667 (2021).",
+                "links": null
+            },
+            "BIBREF30": {
+                "ref_id": "b30",
+                "title": "Reward boosts reinforcement-based motor learning",
+                "authors": [
+                    {
+                        "first": "P",
+                        "middle": [],
+                        "last": "Vassiliadis",
+                        "suffix": ""
+                    }
+                ],
+                "year": 2021,
+                "venue": "iScience",
+                "volume": "24",
+                "issue": "",
+                "pages": "",
+                "other_ids": {},
+                "num": null,
+                "urls": [],
+                "raw_text": "Vassiliadis, P. et al. Reward boosts reinforcement-based motor learning. iScience 24, (2021).",
+                "links": null
+            },
+            "BIBREF31": {
+                "ref_id": "b31",
+                "title": "Reward improves long-term reten$on of a motor memory through induc$on of offline memory gains",
+                "authors": [
+                    {
+                        "first": "M",
+                        "middle": [],
+                        "last": "Abe",
+                        "suffix": ""
+                    }
+                ],
+                "year": 2011,
+                "venue": "Curr. Biol. CB",
+                "volume": "21",
+                "issue": "",
+                "pages": "557--562",
+                "other_ids": {},
+                "num": null,
+                "urls": [],
+                "raw_text": "Abe, M. et al. Reward improves long-term reten$on of a motor memory through induc$on of offline memory gains. Curr. Biol. CB 21, 557-562 (2011).",
+                "links": null
+            },
+            "BIBREF32": {
+                "ref_id": "b32",
+                "title": "The dissociable effects of punishment and reward on motor learning",
+                "authors": [
+                    {
+                        "first": "J",
+                        "middle": [
+                            "M"
+                        ],
+                        "last": "Galea",
+                        "suffix": ""
+                    },
+                    {
+                        "first": "E",
+                        "middle": [],
+                        "last": "Mallia",
+                        "suffix": ""
+                    },
+                    {
+                        "first": "J",
+                        "middle": [],
+                        "last": "Rothwell",
+                        "suffix": ""
+                    },
+                    {
+                        "first": "J",
+                        "middle": [],
+                        "last": "Diedrichsen",
+                        "suffix": ""
+                    }
+                ],
+                "year": 2015,
+                "venue": "Nat Neurosci",
+                "volume": "",
+                "issue": "",
+                "pages": "",
+                "other_ids": {},
+                "num": null,
+                "urls": [],
+                "raw_text": "Galea, J. M., Mallia, E., Rothwell, J. & Diedrichsen, J. The dissociable effects of punishment and reward on motor learning. Nat Neurosci (2015).",
+                "links": null
+            },
+            "BIBREF33": {
+                "ref_id": "b33",
+                "title": "Reinforcement-based processes ac$vely regulate motor explora$on along redundant solu$on manifolds",
+                "authors": [
+                    {
+                        "first": "A",
+                        "middle": [
+                            "M"
+                        ],
+                        "last": "Roth",
+                        "suffix": ""
+                    }
+                ],
+                "year": 2023,
+                "venue": "Proc. R. Soc. B Biol. Sci",
+                "volume": "290",
+                "issue": "",
+                "pages": "",
+                "other_ids": {},
+                "num": null,
+                "urls": [],
+                "raw_text": "Roth, A. M. et al. Reinforcement-based processes ac$vely regulate motor explora$on along redundant solu$on manifolds. Proc. R. Soc. B Biol. Sci. 290, 20231475 (2023).",
+                "links": null
+            },
+            "BIBREF34": {
+                "ref_id": "b34",
+                "title": "Reward-Dependent Modula$on of Movement Variability",
+                "authors": [
+                    {
+                        "first": "S",
+                        "middle": [
+                            "E"
+                        ],
+                        "last": "Pekny",
+                        "suffix": ""
+                    },
+                    {
+                        "first": "J",
+                        "middle": [],
+                        "last": "Izawa",
+                        "suffix": ""
+                    },
+                    {
+                        "first": "R",
+                        "middle": [],
+                        "last": "Shadmehr",
+                        "suffix": ""
+                    }
+                ],
+                "year": 2015,
+                "venue": "J. Neurosci",
+                "volume": "35",
+                "issue": "",
+                "pages": "4015--4024",
+                "other_ids": {},
+                "num": null,
+                "urls": [],
+                "raw_text": "Pekny, S. E., Izawa, J. & Shadmehr, R. Reward-Dependent Modula$on of Movement Variability. J. Neurosci. 35, 4015-4024 (2015).",
+                "links": null
+            },
+            "BIBREF35": {
+                "ref_id": "b35",
+                "title": "Comprehensive Physiology",
+                "authors": [
+                    {
+                        "first": "J",
+                        "middle": [
+                            "W"
+                        ],
+                        "last": "Krakauer",
+                        "suffix": ""
+                    },
+                    {
+                        "first": "A",
+                        "middle": [
+                            "M"
+                        ],
+                        "last": "Hadjiosif",
+                        "suffix": ""
+                    },
+                    {
+                        "first": "J",
+                        "middle": [],
+                        "last": "Xu",
+                        "suffix": ""
+                    },
+                    {
+                        "first": "A",
+                        "middle": [
+                            "L"
+                        ],
+                        "last": "Wong",
+                        "suffix": ""
+                    },
+                    {
+                        "first": "A",
+                        "middle": [
+                            "M"
+                        ],
+                        "last": "Haith",
+                        "suffix": ""
+                    },
+                    {
+                        "first": "",
+                        "middle": [],
+                        "last": "Motor",
+                        "suffix": ""
+                    },
+                    {
+                        "first": "",
+                        "middle": [],
+                        "last": "Learning",
+                        "suffix": ""
+                    }
+                ],
+                "year": 2019,
+                "venue": "",
+                "volume": "",
+                "issue": "",
+                "pages": "613--663",
+                "other_ids": {
+                    "DOI": [
+                        "10.1002/cphy.c170043"
+                    ]
+                },
+                "num": null,
+                "urls": [],
+                "raw_text": "Krakauer, J. W., Hadjiosif, A. M., Xu, J., Wong, A. L. & Haith, A. M. Motor Learning. in Comprehensive Physiology 613-663 (American Cancer Society, 2019). doi:10.1002/cphy.c170043.",
+                "links": null
+            },
+            "BIBREF36": {
+                "ref_id": "b36",
+                "title": "The role of strategies in motor learning",
+                "authors": [
+                    {
+                        "first": "J",
+                        "middle": [
+                            "A"
+                        ],
+                        "last": "Taylor",
+                        "suffix": ""
+                    },
+                    {
+                        "first": "R",
+                        "middle": [
+                            "B"
+                        ],
+                        "last": "Ivry",
+                        "suffix": ""
+                    }
+                ],
+                "year": 2012,
+                "venue": "Ann. N. Y. Acad. Sci",
+                "volume": "1251",
+                "issue": "",
+                "pages": "1--12",
+                "other_ids": {},
+                "num": null,
+                "urls": [],
+                "raw_text": "Taylor, J. A. & Ivry, R. B. The role of strategies in motor learning. Ann. N. Y. Acad. Sci. 1251, 1-12 (2012).",
+                "links": null
+            },
+            "BIBREF37": {
+                "ref_id": "b37",
+                "title": "Cogni$ve Effort and Motor Learning",
+                "authors": [
+                    {
+                        "first": "T",
+                        "middle": [
+                            "D"
+                        ],
+                        "last": "Lee",
+                        "suffix": ""
+                    },
+                    {
+                        "first": "S",
+                        "middle": [
+                            "P"
+                        ],
+                        "last": "Swinnen",
+                        "suffix": ""
+                    },
+                    {
+                        "first": "D",
+                        "middle": [
+                            "J"
+                        ],
+                        "last": "Serrien",
+                        "suffix": ""
+                    }
+                ],
+                "year": 1994,
+                "venue": "",
+                "volume": "46",
+                "issue": "",
+                "pages": "328--344",
+                "other_ids": {},
+                "num": null,
+                "urls": [],
+                "raw_text": "Lee, T. D., Swinnen, S. P. & Serrien, D. J. Cogni$ve Effort and Motor Learning. Quest 46, 328-344 (1994).",
+                "links": null
+            },
+            "BIBREF38": {
+                "ref_id": "b38",
+                "title": "The rela$onship between habits and motor skills in humans",
+                "authors": [
+                    {
+                        "first": "Y",
+                        "middle": [],
+                        "last": "Du",
+                        "suffix": ""
+                    },
+                    {
+                        "first": "J",
+                        "middle": [
+                            "W"
+                        ],
+                        "last": "Krakauer",
+                        "suffix": ""
+                    },
+                    {
+                        "first": "A",
+                        "middle": [
+                            "M"
+                        ],
+                        "last": "Haith",
+                        "suffix": ""
+                    }
+                ],
+                "year": 2022,
+                "venue": "Trends Cogn. Sci",
+                "volume": "26",
+                "issue": "",
+                "pages": "371--387",
+                "other_ids": {},
+                "num": null,
+                "urls": [],
+                "raw_text": "Du, Y., Krakauer, J. W. & Haith, A. M. The rela$onship between habits and motor skills in humans. Trends Cogn. Sci. 26, 371-387 (2022).",
+                "links": null
+            },
+            "BIBREF39": {
+                "ref_id": "b39",
+                "title": "Fundamental processes in sensorimotor learning: Reasoning, Refinement, and Retrieval",
+                "authors": [
+                    {
+                        "first": "J",
+                        "middle": [
+                            "S"
+                        ],
+                        "last": "Tsay",
+                        "suffix": ""
+                    }
+                ],
+                "year": 2024,
+                "venue": "",
+                "volume": "",
+                "issue": "",
+                "pages": "",
+                "other_ids": {
+                    "DOI": [
+                        "10.31234/osf.io/x4652"
+                    ]
+                },
+                "num": null,
+                "urls": [],
+                "raw_text": "Tsay, J. S. et al. Fundamental processes in sensorimotor learning: Reasoning, Refinement, and Retrieval. hGps://doi.org/10.31234/osf.io/x4652 (2024) doi:10.31234/osf.io/x4652.",
+                "links": null
+            },
+            "BIBREF40": {
+                "ref_id": "b40",
+                "title": "The role of deliberate prac$ce in the acquisi$on of expert performance",
+                "authors": [
+                    {
+                        "first": "K",
+                        "middle": [],
+                        "last": "Ericsson",
+                        "suffix": ""
+                    },
+                    {
+                        "first": "R",
+                        "middle": [],
+                        "last": "Krampe",
+                        "suffix": ""
+                    },
+                    {
+                        "first": "C",
+                        "middle": [],
+                        "last": "Tesch-Roemer",
+                        "suffix": ""
+                    }
+                ],
+                "year": 1993,
+                "venue": "Psychol. Rev",
+                "volume": "100",
+                "issue": "",
+                "pages": "363--406",
+                "other_ids": {},
+                "num": null,
+                "urls": [],
+                "raw_text": "Ericsson, K., Krampe, R. & Tesch-Roemer, C. The role of deliberate prac$ce in the acquisi$on of expert performance. Psychol. Rev. 100, 363-406 (1993).",
+                "links": null
+            },
+            "BIBREF41": {
+                "ref_id": "b41",
+                "title": "The road to excellence: deliberate prac$ce and the development of exper$se",
+                "authors": [
+                    {
+                        "first": "P",
+                        "middle": [],
+                        "last": "Ward",
+                        "suffix": ""
+                    },
+                    {
+                        "first": "N",
+                        "middle": [
+                            "J"
+                        ],
+                        "last": "Hodges",
+                        "suffix": ""
+                    },
+                    {
+                        "first": "J",
+                        "middle": [
+                            "L"
+                        ],
+                        "last": "Starkes",
+                        "suffix": ""
+                    },
+                    {
+                        "first": "M",
+                        "middle": [
+                            "A"
+                        ],
+                        "last": "Williams",
+                        "suffix": ""
+                    }
+                ],
+                "year": 2007,
+                "venue": "High Abil. Stud",
+                "volume": "18",
+                "issue": "",
+                "pages": "119--153",
+                "other_ids": {},
+                "num": null,
+                "urls": [],
+                "raw_text": "Ward, P., Hodges, N. J., Starkes, J. L. & Williams, M. A. The road to excellence: deliberate prac$ce and the development of exper$se. High Abil. Stud. 18, 119-153 (2007).",
+                "links": null
+            },
+            "BIBREF42": {
+                "ref_id": "b42",
+                "title": "Where Do Rewards Come From?",
+                "authors": [
+                    {
+                        "first": "S",
+                        "middle": [],
+                        "last": "Singh",
+                        "suffix": ""
+                    },
+                    {
+                        "first": "R",
+                        "middle": [
+                            "L"
+                        ],
+                        "last": "Lewis",
+                        "suffix": ""
+                    },
+                    {
+                        "first": "A",
+                        "middle": [
+                            "G"
+                        ],
+                        "last": "Barto",
+                        "suffix": ""
+                    }
+                ],
+                "year": null,
+                "venue": "",
+                "volume": "",
+                "issue": "",
+                "pages": "",
+                "other_ids": {},
+                "num": null,
+                "urls": [],
+                "raw_text": "Singh, S., Lewis, R. L. & Barto, A. G. Where Do Rewards Come From?",
+                "links": null
+            },
+            "BIBREF43": {
+                "ref_id": "b43",
+                "title": "The interocep$ve origin of reinforcement learning",
+                "authors": [
+                    {
+                        "first": "L",
+                        "middle": [
+                            "A"
+                        ],
+                        "last": "Weber",
+                        "suffix": ""
+                    },
+                    {
+                        "first": "D",
+                        "middle": [
+                            "M"
+                        ],
+                        "last": "Yee",
+                        "suffix": ""
+                    },
+                    {
+                        "first": "D",
+                        "middle": [
+                            "M"
+                        ],
+                        "last": "Small",
+                        "suffix": ""
+                    },
+                    {
+                        "first": "F",
+                        "middle": [
+                            "H"
+                        ],
+                        "last": "Petzschner",
+                        "suffix": ""
+                    }
+                ],
+                "year": 2025,
+                "venue": "Trends Cogn. Sci",
+                "volume": "29",
+                "issue": "",
+                "pages": "840--854",
+                "other_ids": {},
+                "num": null,
+                "urls": [],
+                "raw_text": "Weber, L. A., Yee, D. M., Small, D. M. & Petzschner, F. H. The interocep$ve origin of reinforcement learning. Trends Cogn. Sci. 29, 840-854 (2025).",
+                "links": null
+            },
+            "BIBREF44": {
+                "ref_id": "b44",
+                "title": "Learning Curriculum Policies for Reinforcement Learning",
+                "authors": [
+                    {
+                        "first": "S",
+                        "middle": [],
+                        "last": "Narvekar",
+                        "suffix": ""
+                    },
+                    {
+                        "first": "P",
+                        "middle": [],
+                        "last": "Stone",
+                        "suffix": ""
+                    }
+                ],
+                "year": 2018,
+                "venue": "",
+                "volume": "",
+                "issue": "",
+                "pages": "",
+                "other_ids": {},
+                "num": null,
+                "urls": [],
+                "raw_text": "Narvekar, S. & Stone, P. Learning Curriculum Policies for Reinforcement Learning. ArXiv181200285 Cs Stat hGp://arxiv.org/abs/1812.00285 (2018).",
+                "links": null
+            },
+            "BIBREF45": {
+                "ref_id": "b45",
+                "title": "A Tutorial on Meta-Reinforcement Learning",
+                "authors": [
+                    {
+                        "first": "J",
+                        "middle": [],
+                        "last": "Beck",
+                        "suffix": ""
+                    }
+                ],
+                "year": 2025,
+                "venue": "Found. Trends\u00ae Mach. Learn",
+                "volume": "18",
+                "issue": "",
+                "pages": "224--384",
+                "other_ids": {},
+                "num": null,
+                "urls": [],
+                "raw_text": "Beck, J. et al. A Tutorial on Meta-Reinforcement Learning. Found. Trends\u00ae Mach. Learn. 18, 224- 384 (2025).",
+                "links": null
+            },
+            "BIBREF46": {
+                "ref_id": "b46",
+                "title": "Reward signals in the motor cortex: from biology to neurotechnology",
+                "authors": [
+                    {
+                        "first": "G",
+                        "middle": [],
+                        "last": "Derosiere",
+                        "suffix": ""
+                    },
+                    {
+                        "first": "S",
+                        "middle": [],
+                        "last": "Shokur",
+                        "suffix": ""
+                    },
+                    {
+                        "first": "P",
+                        "middle": [],
+                        "last": "Vassiliadis",
+                        "suffix": ""
+                    }
+                ],
+                "year": 2025,
+                "venue": "Nat. Commun",
+                "volume": "16",
+                "issue": "",
+                "pages": "",
+                "other_ids": {},
+                "num": null,
+                "urls": [],
+                "raw_text": "Derosiere, G., Shokur, S. & Vassiliadis, P. Reward signals in the motor cortex: from biology to neurotechnology. Nat. Commun. 16, 1307 (2025).",
+                "links": null
+            },
+            "BIBREF47": {
+                "ref_id": "b47",
+                "title": "Dopaminergic meso-cor$cal projec$ons to M1: role in motor learning and motor cortex plas$city",
+                "authors": [
+                    {
+                        "first": "J",
+                        "middle": [
+                            "A"
+                        ],
+                        "last": "Hosp",
+                        "suffix": ""
+                    },
+                    {
+                        "first": "A",
+                        "middle": [
+                            "R"
+                        ],
+                        "last": "Luq",
+                        "suffix": ""
+                    }
+                ],
+                "year": 2013,
+                "venue": "Mov. Disord",
+                "volume": "4",
+                "issue": "",
+                "pages": "",
+                "other_ids": {},
+                "num": null,
+                "urls": [],
+                "raw_text": "Hosp, J. A. & LuQ, A. R. Dopaminergic meso-cor$cal projec$ons to M1: role in motor learning and motor cortex plas$city. Mov. Disord. 4, 145 (2013).",
+                "links": null
+            },
+            "BIBREF48": {
+                "ref_id": "b48",
+                "title": "Dopamine in Motor Cortex Is Necessary for Skill Learning and Synap$c Plas$city",
+                "authors": [
+                    {
+                        "first": "K",
+                        "middle": [],
+                        "last": "Molina-Luna",
+                        "suffix": ""
+                    }
+                ],
+                "year": 2009,
+                "venue": "PLOS ONE",
+                "volume": "4",
+                "issue": "",
+                "pages": "",
+                "other_ids": {},
+                "num": null,
+                "urls": [],
+                "raw_text": "Molina-Luna, K. et al. Dopamine in Motor Cortex Is Necessary for Skill Learning and Synap$c Plas$city. PLOS ONE 4, e7082 (2009).",
+                "links": null
+            },
+            "BIBREF49": {
+                "ref_id": "b49",
+                "title": "VTA projec$ons to M1 are essen$al for reorganiza$on of layer 2-3 network dynamics underlying motor learning",
+                "authors": [
+                    {
+                        "first": "A",
+                        "middle": [],
+                        "last": "Ghanayim",
+                        "suffix": ""
+                    }
+                ],
+                "year": 2025,
+                "venue": "Nat. Commun",
+                "volume": "16",
+                "issue": "",
+                "pages": "",
+                "other_ids": {},
+                "num": null,
+                "urls": [],
+                "raw_text": "Ghanayim, A. et al. VTA projec$ons to M1 are essen$al for reorganiza$on of layer 2-3 network dynamics underlying motor learning. Nat. Commun. 16, 200 (2025).",
+                "links": null
+            },
+            "BIBREF50": {
+                "ref_id": "b50",
+                "title": "Proximal Policy Op$miza$on Algorithms",
+                "authors": [
+                    {
+                        "first": "J",
+                        "middle": [],
+                        "last": "Schulman",
+                        "suffix": ""
+                    },
+                    {
+                        "first": "F",
+                        "middle": [],
+                        "last": "Wolski",
+                        "suffix": ""
+                    },
+                    {
+                        "first": "P",
+                        "middle": [],
+                        "last": "Dhariwal",
+                        "suffix": ""
+                    },
+                    {
+                        "first": "A",
+                        "middle": [],
+                        "last": "Radford",
+                        "suffix": ""
+                    },
+                    {
+                        "first": "O",
+                        "middle": [],
+                        "last": "Klimov",
+                        "suffix": ""
+                    }
+                ],
+                "year": 2017,
+                "venue": "",
+                "volume": "",
+                "issue": "",
+                "pages": "",
+                "other_ids": {
+                    "DOI": [
+                        "10.48550/arXiv.1707.06347"
+                    ]
+                },
+                "num": null,
+                "urls": [],
+                "raw_text": "Schulman, J., Wolski, F., Dhariwal, P., Radford, A. & Klimov, O. Proximal Policy Op$miza$on Algorithms. Preprint at hGps://doi.org/10.48550/arXiv.1707.06347 (2017).",
+                "links": null
+            },
+            "BIBREF51": {
+                "ref_id": "b51",
+                "title": "Deep reinforcement learning for modeling human locomo$on control in neuromechanical simula$on",
+                "authors": [
+                    {
+                        "first": "S",
+                        "middle": [],
+                        "last": "Song",
+                        "suffix": ""
+                    }
+                ],
+                "year": 2021,
+                "venue": "J. NeuroEngineering Rehabil",
+                "volume": "18",
+                "issue": "",
+                "pages": "",
+                "other_ids": {},
+                "num": null,
+                "urls": [],
+                "raw_text": "Song, S. et al. Deep reinforcement learning for modeling human locomo$on control in neuromechanical simula$on. J. NeuroEngineering Rehabil. 18, 126 (2021).",
+                "links": null
+            }
+        },
+        "ref_entries": {
+            "FIGREF1": {
+                "num": null,
+                "text": "Figure 2. Policy-gradient RL model of a throwing task. A) In Sternad and colleagues' virtual skiKles task 17,18 , par>cipants swivel a paddle and press a buKon to release a ball, aiming to topple a skiKle while avoiding a central post. The ball's movement is guided by an elas>c force ac>ng towards the central post, and is fully determined by the ini>al release angle and velocity. The task error is taken as the minimum distance of the balls trajectory to the center of the skiKle. B) Example human performance in this task: Heatmap shows task error given release angle and velocity, adapted from 18 . Yellow dots show example data from a human par>cipant on their first day performing the task. Green dots show data from the same par>cipant aQer 11 prac>ce sessions (~2,000 trials). C) Example performance of the policy gradient algorithm trained on the same task. Ellipses show 90% confidence regions for the policy at different stages of learning. D) Illustra>on of the TNC-Cost decomposi>on used to compare human and model behavior. Based on ac>ons taken over a block of 60 trials, the Tolerance Cost (T-Cost) es>mates poten>al performance gains achievable over the current policy by transla>ng the policy in ac>on space. The Noise-Amplitude Cost (N-Cost) es>mates poten>al performance gains achievable by uniformly scaling the noise. The Noise-Covariance Cost (C-Cost) es>mates poten>al performance gains achievable by op>mizing the policy covariance. E) TNC-Cost decomposi>on 19 for 9 par>cipants, adapted from 18 . F) TNC-Cost decomposi>on for simulated learning of the policy-gradient RL model.",
+                "uris": null,
+                "type_str": "figure",
+                "fig_num": "2"
+            },
+            "FIGREF2": {
+                "num": null,
+                "text": "Figure 3. Policy-Gradient RL model of learning a cursor-control task.A) In the bimanual cursor control task, par>cipants must learn to control a cursor using a non-intui>ve mapping from the posi>ons of their leQ and right hands to an on-screen cursor. Forward-backward movement of the leQ hand leads to leQ-right movement of the cursor, and leQ-right movement of the right hand leads to forward-backward movement of the cursor. B) Learning of a policy-gradient reinforcement learning model for this task. Large circles represent different target loca>ons, to be reached by the cursor from a central star>ng loca>on. Each dot represents a trial endpoint, with color indica>ng the associated target for that trial. The three panels illustrate the policy at the outset of training, aQer 1,000 training trials, and aQer 2,500 training trials. C) Human performance in this task. Each curve shows average absolute direc>onal error across blocks of 60 trials, averaged across N=13 par>cipants. Shaded region indicates +/-standard error in the mean across par>cipants. D) Average performance of the policy-gradient RL models with policies ini>alized to match ini>al behavior of human par>cipants. E) Bias-variance decomposi>on for human performance over trials, averaged across par>cipants. Most prac>ce-based improvement is aKributable to reduc>ons in variability. F) Averaged bias-variance decomposi>on for policy-gradient RL models with policies ini>alized to match ini>al behavior of human par>cipants. Shaded regions indicate +/-sem across par>cipants (E) or across models ini>alized to different par>cipants (F).",
+                "uris": null,
+                "type_str": "figure",
+                "fig_num": "3"
+            },
+            "FIGREF4": {
+                "num": null,
+                "text": "Figure 4. Policy-gradient model of learning to generate precise movements. A) Precision execu>on task, adapted from16 . Par>cipants used movements of their wrist to rapidly guide a cursor through an arc-shaped path from leQ to right with the goal of not leaving the channel. Ini>ally, par>cipants' paths were highly variable and most trials were unsuccessful. AQer 8 sessions of prac>ce (~1,000 trials), par>cipants' movement variability was reduced, and the rate of successful movements increased. B) Frac>on of trials successfully remaining within the channel throughout across 8 blocks of prac>ce (120 trials per block), averaged across human par>cipants. Panels A) and B), reproduced from16 . C) Policy-gradient RL model of motor acuity learning. Ini>al policy was set to approximately match ini>al human performance. AQer 1,000 training trials, performance of the model was substan>ally improved. Red dots indicate intermediate goal loca>ons used to model genera>on of the movement trajectories. The parameters of the policy were the 2-D loca>on of the 6 goal loca>ons, along with variance of their loca>ons across trials. D) Frac>on of trials staying within the channel, averaged across 100 simulated experiments.",
+                "uris": null,
+                "type_str": "figure",
+                "fig_num": "4"
+            },
+            "FIGREF5": {
+                "num": null,
+                "text": "Figure 4. Policy-gradient model of learning to generate precise movements. A) Precision execu>on task, adapted from16 . Par>cipants used movements of their wrist to rapidly guide a cursor through an arc-shaped path from leQ to right with the goal of not leaving the channel. Ini>ally, par>cipants' paths were highly variable and most trials were unsuccessful. AQer 8 sessions of prac>ce (~1,000 trials), par>cipants' movement variability was reduced, and the rate of successful movements increased. B) Frac>on of trials successfully remaining within the channel throughout across 8 blocks of prac>ce (120 trials per block), averaged across human par>cipants. Panels A) and B), reproduced from16 . C) Policy-gradient RL model of motor acuity learning. Ini>al policy was set to approximately match ini>al human performance. AQer 1,000 training trials, performance of the model was substan>ally improved. Red dots indicate intermediate goal loca>ons used to model genera>on of the movement trajectories. The parameters of the policy were the 2-D loca>on of the 6 goal loca>ons, along with variance of their loca>ons across trials. D) Frac>on of trials staying within the channel, averaged across 100 simulated experiments.",
+                "uris": null,
+                "type_str": "figure",
+                "fig_num": null
+            },
+            "FIGREF6": {
+                "num": null,
+                "text": "",
+                "uris": null,
+                "type_str": "figure",
+                "fig_num": "6"
+            }
+        }
+    }
+}
