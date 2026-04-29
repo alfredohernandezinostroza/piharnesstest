@@ -9,11 +9,9 @@ version = "0.1.0"
 install-cco = { cmd = """
     git clone https://github.com/nikvdp/cco.git .cco 2>/dev/null || git -C .cco pull origin master &&
     chmod +x .cco/cco &&
-    mkdir -p .bin &&
-    ln -sf $PIXI_PROJECT_ROOT/.cco/cco $PIXI_PROJECT_ROOT/.bin/cco
 """ }
 
-pi = { cmd = ".bin/cco --command 'npx pi'"}
+pi = { cmd = ".cco/cco --command 'npx pi'"}
 
 [dependencies]
 nodejs = ">=20,<21"
