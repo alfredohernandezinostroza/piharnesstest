@@ -4,6 +4,7 @@ import os
 import sys
 from utils import print_response
 import ollama
+from openai import OpenAI
 
 parser = argparse.ArgumentParser()
 
@@ -29,12 +30,14 @@ output_dir = args.output_dir
 model_name = args.model_name
 temperature = args.temperature
 
-# Connect to Ollama
-if not ollama.list(model_name):
-    print(f"[WARNING] Model '{model_name}' not found locally. Pulling from Ollama server...")
-    ollama.pull(model_name)
+# Configure OpenAI client for remote Ollama
+OLLAMA_BASE_URL = os.environ.get('OLLAMA_BASE_URL', 'http://localhost:11435/v1')
+ollama_client = OpenAI(
+    base_url=OLLAMA_BASE_URL,
+    api_key='ollama'
+)
 
-sampling_params = {'temperature': temperature, 'options': {'max_tokens': 131072}}
+sampling_params = {'temperature': temperature, 'max_tokens': 131072}
 
 if paper_format == "JSON":
     with open(f'{pdf_json_path}') as f:
@@ -224,13 +227,13 @@ training:
 
 
 def run_llm(messages):
-    # Ollama API
-    response = ollama.chat(
+    # Ollama remote (OpenAI-compatible API)
+    response = ollama_client.chat.completions.create(
         model=model_name,
         messages=messages,
-        options=sampling_params
+        **sampling_params
     )
-    return response['message']['content'] 
+    return response.choices[0].message.content 
 
 responses = []
 trajectories = []

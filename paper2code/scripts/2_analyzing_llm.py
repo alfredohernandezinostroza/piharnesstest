@@ -5,6 +5,9 @@ from utils import extract_planning, content_to_json, print_response
 import copy
 import sys
 import ollama
+from openai import OpenAI
+
+
 parser = argparse.ArgumentParser()
 
 parser.add_argument('--paper_name',type=str)
@@ -138,21 +141,24 @@ You DON'T need to provide the actual code yet; focus on a thorough, clear analys
 
 
 
-# Connect to Ollama
-if not ollama.list(model_name):
-    print(f"[WARNING] Model '{model_name}' not found locally. Pulling from Ollama server...")
-    ollama.pull(model_name)
+# Configure OpenAI client for remote Ollama
+OLLAMA_BASE_URL = os.environ.get('OLLAMA_BASE_URL', 'http://localhost:11435/v1')
+ollama_client = OpenAI(
+    base_url=OLLAMA_BASE_URL,
+    api_key='ollama'
+)
 
-sampling_params = {'temperature': temperature, 'options': {'max_tokens': 131072}}
+sampling_params = {'temperature': temperature, 'max_tokens': 131072}
 
 def run_llm(messages):
-    # Ollama API
-    response = ollama.chat(
+    # Ollama remote (OpenAI-compatible API)
+    response = ollama_client.chat.completions.create(
         model=model_name,
         messages=messages,
-        options=sampling_params
+        **sampling_params
     )
-    return response['message']['content']
+    return response.choices[0].message.content
+
 
 artifact_output_dir=f'{output_dir}/analyzing_artifacts'
 os.makedirs(artifact_output_dir, exist_ok=True)

@@ -5,6 +5,7 @@ import sys
 import copy
 from utils import extract_planning, content_to_json, extract_code_from_content,extract_code_from_content2, print_response, print_log_cost, load_accumulated_cost, save_accumulated_cost
 import ollama
+from openai import OpenAI
 
 import argparse
 
@@ -149,23 +150,25 @@ Next, you must write only the "{todo_file_name}".
 ## Code: {todo_file_name}"""}]
     return write_msg
 
-# Connect to Ollama
-if not ollama.list(model_name):
-    print(f"[WARNING] Model '{model_name}' not found locally. Pulling from Ollama server...")
-    ollama.pull(model_name)
+# Configure OpenAI client for remote Ollama
+OLLAMA_BASE_URL = os.environ.get('OLLAMA_BASE_URL', 'http://localhost:11435/v1')
+ollama_client = OpenAI(
+    base_url=OLLAMA_BASE_URL,
+    api_key='ollama'
+)
 
-sampling_params = {'temperature': temperature, 'options': {'max_tokens': 131072}}
+sampling_params = {'temperature': temperature, 'max_tokens': 131072}
 
 
 def run_llm(messages):
-    # Ollama API
-    response = ollama.chat(
+    # Ollama remote (OpenAI-compatible API)
+    response = ollama_client.chat.completions.create(
         model=model_name,
         messages=messages,
-        options=sampling_params
+        **sampling_params
     )
-    return response['message']['content'] 
-    
+    return response.choices[0].message.content
+
 
 # testing for checking
 detailed_logic_analysis_dict = {}
