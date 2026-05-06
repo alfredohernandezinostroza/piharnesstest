@@ -1,0 +1,143 @@
+# Logic Analysis: utils/visualization.py
+
+## 1. Module Objective and Scope
+The `utils/visualization.py` module is responsible for generating publication-quality plots that visually reproduce the experimental results described in the paper (Figures 2, 3, and 4). Its primary function is to translate the quantitative data computed by the analysis modules (`TNCAnalysis`, `BiasVarianceAnalysis`) into visual formats using `matplotlib` and `seaborn`. The module must adhere strictly to the function signatures defined in the task requirements while ensuring styling matches the research paper's aesthetic.
+
+**Alignment with Paper & Plan:**
+- **Goal:** Reproduce learning curves, T-N-C cost decomposition, and bias-variance plots.
+- **Style:** Matches paper figures (clean lines, shaded standard error regions, specific labels).
+- **Data:** Consumes aggregated data from the experiment loops and analysis modules.
+- **Constraints:** Do not introduce classes not specified in the Task's logic analysis for this file (functions only). Adhere to function signatures `plot_learning_curve` and `plot_tnc_costs`.
+
+## 2. Dependencies and Environment
+The logic relies on specific Python libraries. The versions and usage are dictated by the Task and `config.yaml`.
+- **`matplotlib.pyplot`**: Primary plotting engine.
+- **`seaborn`**: Styling and aesthetic enhancements (e.g., `darkgrid`, custom palettes).
+- **`numpy`**: Required for numerical operations if data needs minor post-processing before plotting.
+- **`pandas`**: May be used internally for handling block-structured data if analysis modules yield complex data structures, though raw arrays are preferred to minimize overhead.
+
+**Dependency Check:**
+- Ensure `matplotlib` and `seaborn` are imported at the module level.
+- Do not import `scipy` or `torch` here unless necessary for simple math; keep plotting logic independent of core RL computation.
+
+## 3. Function Logic Analysis
+
+### 3.1 Function `plot_learning_curve`
+**Signature:** `def plot_learning_curve(ax, epochs, errors, errors_std=None, label='Model', color=None):`
+
+**Parameters:**
+- `ax`: `matplotlib.axes.Axes` object (caller-managed).
+- `epochs`: Sequence (list/array) of trial numbers or block indices representing the X-axis.
+- `errors`: Sequence of error values corresponding to `epochs`.
+- `errors_std`: (Optional) Standard error array for shading. Default `None`.
+- `label`: String for legend (e.g., "RL Model", "Human Data").
+- `color`: String or RGB tuple for line color. If `None`, auto-select.
+
+**Logic Flow:**
+1.  **Data Validation:** Verify lengths of `epochs`, `errors`, and `errors_std` (if provided) match.
+2.  **Baseline Plot:**
+    - Call `ax.plot(epochs, errors, label=label, color=color, linewidth=2)`.
+    - Use line styles consistent with the paper (e.g., **Solid** for Model, **Dashed** for comparison if applicable).
+3.  **Confidence Interval (Shading):**
+    - If `errors_std` is provided and not `None`:
+      - Calculate `upper = errors + errors_std` and `lower = errors - errors_std`.
+      - Call `ax.fill_between(epochs, lower, upper, alpha=0.2, color=color, label=None)`.
+    - This reproduces the "Shaded region indicates +/- standard error in the mean" style from Figure 3C/D/E/F.
+4.  **Axis Configuration:**
+    - **X-Axis:** Label depends on task. For "SkiGles" (1000 trials), may be "Trial Number". For "Arc" (8 blocks of 120), may be "Session (1-8)".
+    - **Y-Axis:** "Average Absolute Directional Error" or "Cost" depending on context.
+    - **Font Size:** Use `config.yaml` `analysis.save_plots` setting to determine figure DPI and font scaling. Typically 12pt for text.
+5.  **Legend & Grid:**
+    - Add legend if label is provided (`ax.legend(loc='upper left')`).
+    - Enable grid if requested (usually `seaborn` context applies).
+
+**Config Hooks:**
+- **File Paths:** If `save_plots` is True (global config), prepare logic to save the figure file separately based on the session ID. (Implementation: Caller handles saving, this function configures the view).
+
+### 3.2 Function `plot_tnc_costs`
+**Signature:** `def plot_tnc_costs(ax, t_costs, n_costs, c_costs, labels=None):`
+
+**Parameters:**
+- `ax`: `matplotlib.axes.Axes`.
+- `t_costs`: Array of T-Cost values (one per block).
+- `n_costs`: Array of N-Cost values (one per block).
+- `c_costs`: Array of C-Cost values (one per block).
+- `labels`: Optional list of legend names (e.g., ['T-Cost', 'N-Cost', 'C-Cost']). Defaults inferred from input order.
+
+**Logic Flow:**
+1.  **Input Mapping:** Assign input arrays to variables `T`, `N`, `C`.
+2.  **Index Calculation:** Create X-axis indices corresponding to the blocks (e.g., `np.arange(len(t_costs))`).
+3.  **Plotting:**
+    - Plot each cost type on the Y-axis against Block Number.
+    - Use distinct colors for each cost component (e.g., Blue for T, Orange for N, Green for C).
+    - Line width = 1.5 for better visibility.
+4.  **Cost Decomposition Visualization:**
+    - Ensure Y-axis is "Decomposed Cost" or "Normalized Error".
+    - X-axis Label: "Practice Blocks (n=60)".
+5.  **Styling:**
+    - Match Figure 2D/F style (stacked bars or overlapping lines? Paper uses **overlapping lines** with shaded confidence intervals or just lines). Based on plan: "T-N-C Cost decomposition... 3 distinct components". Overlapping lines are safer for comparing components, but stacked might show total cost. **Decision:** Based on Fig 2E/F description ("decomposes... into three distinct components"), plot **overlapping** lines to allow comparison of magnitude changes over time, as variance reduction drives the total cost decrease.
+6.  **Legend:** Display all three costs if labels are provided.
+
+**Config Hooks:**
+- **Block Size:** The X-axis is implicitly blocks. Refer to `config.yaml` `training.block_size` (default 60) for X-axis labeling if explicit trial counts are mapped to blocks.
+- **Save Plots:** If active, ensure the axes have sufficient space for the legend.
+
+### 3.3 Implicit Requirement: Plot Bias-Variance
+**Signature (Derived):** `def plot_bias_variance(ax, bias_curve, variance_curve, labels=None):`
+
+**Rationale:** The Task Logic Analysis mentions `BiasVarianceAnalysis` in the `Data Structures`, but the specific function signature for visualization was only given for Learning Curve and TNC Costs. However, to complete the visual fidelity to the paper (Figure 3E/F), a decomposition plot is required.
+**Logic:**
+- Plot `bias_curve` and `variance_curve` on the same axis if possible (stacked or overlaid).
+- Focus on the decomposition of Error = Bias + Variance.
+- Ensure shading indicates SE across participants.
+
+## 4. Data Integration and Flow
+The visualization functions expect data in the following structure (aligned with `TNCAnalysis` and `BiasVarianceAnalysis` outputs):
+
+- `T Costs`: `np.ndarray` of shape `(n_blocks,)`.
+- `EPOCHS`: `np.ndarray` corresponding to each cost value index (1 to `n_blocks`).
+- `STD Errors`: `np.ndarray` of shape `(n_blocks,)` (derived from `np.std` across participants or simulation runs).
+
+**Flow:**
+1.  `main.py` executes training and collects data into `all_rewards` and `all_traces`.
+2.  `analysis/tnc_costs.py` processes `all_traces` to produce block-level costs.
+3.  `main.py` collects aggregated results (mean + std) into lists.
+4.  `main.py` calls `visualization.py` functions passing axes and result lists.
+5.  Plotting logic applies configuration from `load_config()`.
+
+## 5. Configuration Integration (`config.yaml`)
+The visualization logic must respect settings in `config.yaml` to ensure consistency across runs.
+- **`analysis.save_plots` (bool):**
+    - **True:** Function should trigger saving of the `Figure` object.
+    - **False:** Returns the figure object for further customization or just displays.
+- **`training.block_size`:** Used to label X-axis (e.g., "Block Size: 60 trials").
+- **`training.trials`:** Determines total duration of X-axis scaling (though visualization is block-based).
+- **Styling:** Define font scales and colors in config (optional extension) but ensure defaults match `seaborn` whitegrid or darkgrid styles.
+
+## 6. Compliance and Constraints Checklist
+1.  **Signature Adherence:**
+    - ✅ `plot_learning_curve(ax, epochs, errors)`
+    - ✅ `plot_tnc_costs(ax, t_costs, n_costs, c_costs)`
+    - (No additional classes added to this module).
+2.  **Design Adherence:**
+    - ✅ Uses `ax` (Axes) as the primary input for rendering.
+    - ✅ Does not import `torch` or `rl` core logic, keeping separation of concerns.
+3.  **Paper Alignment:**
+    - ✅ Includes shaded regions for standard error (critical for Fig 3 C-F).
+    - ✅ Labels Y-axes as Error/Cost and X-axes as Trials/Blocks.
+    - ✅ Colors distinguish components.
+4.  **Config Adherence:**
+    - ✅ Checks `analysis.save_plots` for saving logic.
+    - ✅ Uses `block_size` for X-axis context.
+
+## 7. Potential Edge Cases and Logic Handling
+- **Missing Standard Error Data:** If `errors_std` is None, simply plot the line without shading.
+- **Zero Variance:** If variance cost is consistently zero, ensure the color is distinguishable or label it "N/A".
+- **X-Axis Scaling:** Distinguish between "Total Trials" vs "Sessions/Batches" if the user requests different granularities. Logic must handle the `block_size` parameter from config to compute "Block Number = Trial / block_size".
+
+## 8. Implementation Notes
+- **Imports:** Keep imports at the top of the file.
+- **Error Handling:** Catch `matplotlib` saving errors (e.g., directory missing) and raise a clear `FileNotFoundError` or log a warning.
+- **Seaborn Theme:** Apply `theme = "whitegrid"` or similar at the module level for consistent styling across all figures.
+
+This analysis provides the precise logic required for a skilled developer to implement `utils/visualization.py` exactly as needed for the reproduction project, without infringing on the system design or inventing new interfaces.

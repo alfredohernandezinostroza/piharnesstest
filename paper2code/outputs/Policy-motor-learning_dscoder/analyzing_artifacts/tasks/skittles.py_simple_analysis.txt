@@ -1,0 +1,591 @@
+# Logic Analysis: tasks/skittles.py
+
+## 1. Class Overview and Interface Compliance
+
+### 1.1 Design Alignment Verification
+The `SkittlesSimulation` class must adhere strictly to the following interface as specified in the Design document:
+
+```
+class SkittlesSimulation {
+    +__init__(physics_params: dict): None
+    +step(velocity: float, angle: float) -> float
+    +compute_reward() -> float
+    +get_trajectory() -> Trajectory
+}
+```
+
+**Critical Constraint**: I must NOT add any public member functions that are not listed above. All internal helper methods must be prefixed with ` _private_` or kept as private methods.
+
+### 1.2 Responsibility Mapping
+| Responsibility | Implementation Location | Reference |
+|----------------|------------------------|-----------|
+| Physics initialization | `__init__` | config.yaml |
+| Ball trajectory simulation | `step` | Paper Eq. in SkiGles task model |
+| Reward computation | `compute_reward` | Paper SkiGles task model |
+| Trajectory storage for analysis | `get_trajectory` | TNC-Cost analysis requirements |
+
+---
+
+## 2. Constructor Logic: `__init__(physics_params)`
+
+### 2.1 Parameter Extraction from config.yaml
+The constructor must extract physics parameters from the `physics_params` dict that follows the structure in `config.yaml`:
+
+```yaml
+tasks:
+  skittles:
+    physics_params:
+      paddle_length: 0.4  # meters
+      ball_mass: 0.1      # kg
+      spring_stiffness: 1.0  # N/m
+      skittle_offset_x: 0.25  # meters
+      skittle_offset_y: 1.2   # meters
+```
+
+### 2.2 Initialization Logic Flow
+
+```
+IF physics_params exists:
+    IF paddle_length in physics_params:
+        self.l = physics_params['paddle_length']
+    ELSE IF paddle_length in config:
+        self.l = config['tasks']['skittles']['physics_params']['paddle_length']
+    ELSE:
+        raise ValueError("paddle_length required but not provided")
+        
+    IF ball_mass in physics_params:
+        self.m = physics_params['ball_mass']
+    ELSE:
+        raise ValueError("ball_mass required but not provided")
+        
+    IF spring_stiffness in physics_params:
+        self.k = physics_params['spring_stiffness']
+    ELSE:
+        raise ValueError("spring_stiffness required but not provided")
+        
+    IF skittle_offset_x in physics_params:
+        self.skittle_offset_x = physics_params['skittle_offset_x']
+    ELSE:
+        raise ValueError("skittle_offset_x required but not provided")
+        
+    IF skittle_offset_y in physics_params:
+        self.skittle_offset_y = physics_params['skittle_offset_y']
+    ELSE:
+        raise ValueError("skittle_offset_y required but not provided")
+ELSE:
+    raise ValueError("physics_params dictionary required")
+```
+
+### 2.3 Internal State Variables (Private)
+These are NOT exposed in the public interface but are required for operation:
+
+```python
+self._omega = 0  # angular frequency, computed from k and m
+self._trajectory_history = []  # stores trajectory data for analysis
+self._last_trajectory = None  # stores most recent trajectory for compute_reward()
+self._initialized = False
+```
+
+### 2.4 Computed Properties from Paper Physics
+According to the paper:
+- `ω = sqrt(k/m)` determines the oscillation frequency
+- Spring-like force acts toward the central obstacle (origin)
+- These values are derived, not directly specified
+
+```
+Compute ω after all physics parameters are loaded:
+ω = sqrt(spring_stiffness / ball_mass)
+ω ≈ sqrt(1.0 / 0.1) = sqrt(10) ≈ 3.16 rad/s
+```
+
+---
+
+## 3. Method Logic: `step(velocity, angle)`
+
+### 3.1 Input Validation and Normalization
+From the paper:
+- Action `a = [v, φ]` where `v` is release velocity, `φ` is launch angle
+- **CRITICAL**: Paper mentions normalized coordinates are used for mean tracking
+
+```
+Input Processing:
+1. Validate velocity is a float (or int convertible to float)
+2. Validate angle is a float/radians (or convertible)
+3. If self._init_params exists from Policy Gradient learning:
+   - Denormalize the action using initial mean and std
+   - Otherwise use raw velocity and angle directly
+```
+
+### 3.2 Trajectory Calculation (Paper Equation Implementation)
+
+According to the paper, the ball's initial release position and velocity are:
+
+```python
+x0 = l * cos(φ) - l * sin(φ)
+```
+
+Wait, the paper equations appear corrupted (OCR issues). Let me reconstruct from context:
+
+From paper SkiGles task model section:
+```
+x̃₀ = [l·cos(φ), l·sin(φ)] - ball initial position on paddle
+v₀ = v·[sin(φ), -cos(φ)] - initial velocity vector
+```
+
+Full trajectory:
+```
+x(t) = x₀·cos(ωt) + v₀/ω·sin(ωt)
+y(t) = y₀·cos(ωt) + vᵧ₀/ω·sin(ωt)
+```
+
+### 3.3 Step Method Execution Flow
+
+```
+INPUT CHECK:
+    IF velocity is None or angle is None:
+        raise ValueError("Both velocity and angle required")
+    
+    # Store this trial for trajectory tracking
+    self._current_trials.append({
+        'velocity': velocity,
+        'angle': angle,
+        'trial_index': len(self._current_trials)
+    })
+    
+TRAJECTORY COMPUTATION:
+    # Initial conditions at t=0
+    angle_rad = angle  # assume radians
+    paddle_x = self.l * cos(angle_rad)
+    paddle_y = self.l * sin(angle_rad)  # or negative sin depending on coordinate system
+    
+    # Ball release position (subtract paddle offset from origin)
+    init_pos = [paddle_x, paddle_y]
+    
+    # Initial velocity based on launch velocity v and angle φ
+    # From paper: launch direction depends on angle
+    init_vel = [velocity * sin(angle_rad), -velocity * cos(angle_rad)]
+    
+    # Compute time-varying trajectory
+    self._current_trajectory = []
+    current_time = 0.0
+    time_step = 0.01  # 10ms simulation step
+    max_time = 2.0   # sufficient for simulation (ball should return if not hit skittle)
+    
+    WHILE current_time < max_time:
+        pos = self._compute_position(init_pos, init_vel, current_time)
+        self._current_trajectory.append({
+            'time': current_time,
+            'position': pos
+        })
+        current_time += time_step
+    
+    # Store trajectory for reward computation
+    self._last_trajectory = self._current_trajectory.copy()
+```
+
+### 3.4 Internal Helper: Position Computation
+
+```
+COMPUTE_POSITION(init_pos, init_vel, t):
+    # From paper: x(t) = x₀·cos(ωt) + v₀·sin(ωt)/ω
+    x_t = init_pos[0] * cos(ω*t) + (init_vel[0]/ω) * sin(ω*t)
+    y_t = init_pos[1] * cos(ω*t) + (init_vel[1]/ω) * sin(ω*t)
+    return [x_t, y_t]
+```
+
+---
+
+## 4. Method Logic: `compute_reward()`
+
+### 4.1 Reward Definition from Paper
+The paper explicitly states:
+```
+Reward = - minimum_distance(ball_trajectory, skittle)
+         (negative so higher is better)
+```
+```python
+R(v, φ) = - min_t || ball(t) - skittle(t) ||
+```
+
+### 4.2 Skittle Position Configuration
+From config.yaml:
+```yaml
+skittle_offset_x: 0.25  # meters right
+skittle_offset_y: 1.2   # meters up from center
+```
+
+```
+SKITTLE_POSITION = [skittle_offset_x, skittle_offset_y + l]
+# Skittle is elevated above the paddle position
+```
+
+### 4.3 Reward Computation Algorithm
+
+```
+REWARD COMPUTATION:
+1. Calculate skittle position:
+   skittle_pos = [0.25, 1.2 + self.l]
+   
+2. Find minimum distance across all time points:
+   min_distance = infinity
+   FOR each point in self._last_trajectory:
+       pos = point['position']
+       dist = EuclideanDistance(pos, skittle_pos)
+       IF dist < min_distance:
+           min_distance = dist
+           
+3. Apply negative sign for maximization:
+   reward = -min_distance
+   
+4. Store reward for baseline tracking:
+   self._rewards.append(reward)
+   self._current_reward = reward
+   RETURN reward
+```
+
+### 4.4 Edge Cases and Numerical Stability
+
+```
+HANDLE:
+- IF min_distance = 0 (hit skittle exactly):
+    reward = 0  # best possible outcome
+  
+- IF ball doesn't get close (large distance):
+    penalty applies, reward becomes very negative
+  
+- Ensure trajectory has points before computing:
+    IF len(self._current_trajectory) == 0:
+        raise ValueError("Trajectory not computed, call step() first")
+```
+
+---
+
+## 5. Method Logic: `get_trajectory()`
+
+### 5.1 Return Format Specification
+
+The interface specifies return type as `Trajectory` which should contain:
+- Time-stamped position points
+- Original action parameters
+- Any computed metrics
+
+### 5.2 Trajectory Return Logic
+
+```
+GET_TRAJECTORY:
+# Return a copy for read-only access
+IF self._last_trajectory is None:
+    raise ValueError("No trajectory available, call step() first")
+    
+RETURN Trajectory objects with:
+    {
+        'points': self._last_trajectory,
+        'action': {'velocity': self._last_action_velocity, 
+                   'angle': self._last_action_angle},
+        'reward': self._current_reward,
+        'trial_count': len(self._current_trials)
+    }
+```
+
+---
+
+## 6. Data Structures for Storage
+
+### 6.1 Required Internal State
+
+| Variable | Type | Purpose | Visibility |
+|----------|------|---------|------------|
+| `self._trajectory_history` | List | Store all trajectories across trials | Private |
+| `self._last_trajectory` | List | Most recent trajectory for reward computation | Private |
+| `self._current_trials` | List | Store action parameters per trial | Private |
+| `self._rewards` | List | Store rewards for analysis | Private |
+| `self._omega` | Float | Angular frequency = √(k/m) | Private |
+
+### 6.2 External Analysis Compatibility
+
+For TNC-Cost analysis, these structures must be accessible during evaluation:
+
+```
+ANALYSIS ACCESS REQUIREMENTS:
+- Trial-by-trial data must be preserved
+- Action parameters (velocity, angle) must be stored
+- Reward values must be trackable
+- Trajectories must support cost decomposition computation
+```
+
+---
+
+## 7. Hyperparameter Alignment with Config
+
+### 7.1 Learning Rate Reference
+
+```python
+# From config.yaml training.learning_rates.skittles = 0.07
+# This α value is NOT used in SkittlesSimulation itself
+# But is referenced by the PolicyGradientPolicy for updates
+# The simulation provides reward signals to policy updates
+```
+
+### 7.2 Physics Constants Reference
+
+The physics parameters from config.yaml MUST be used exactly as specified:
+
+```yaml
+paddle_length: 0.4
+ball_mass: 0.1
+spring_stiffness: 1.0
+skittle_offset_x: 0.25
+skittle_offset_y: 1.2
+```
+
+**DO NOT modify these values**; they are experimental constants that must match the paper.
+
+---
+
+## 8. Numerical Computation Requirements
+
+### 8.1 Mathematical Functions Available
+
+```
+REQUIREMENTS:
+- numpy.sin(), numpy.cos() - trigonometric functions
+- numpy.sqrt() - for ω computation
+- numpy.linalg.norm() - for Euclidean distance calculation
+- numpy.array() - for position/trajectory storage
+```
+
+### 8.2 Computation Order
+
+```
+1. __init__ computes ω from physics constants
+2. step() computes trajectory based on ω and physics
+3. compute_reward() uses trajectory from step()
+4. get_trajectory() returns trajectory with metadata
+```
+
+### 8.3 Floating Point Precision
+
+```
+USE:
+- Python float (double precision) for all physics calculations
+- No artificial precision reduction
+- Standard numpy floating point operations
+```
+
+---
+
+## 9. Error Handling Strategy
+
+### 9.1 Validation Checkpoints
+
+| Checkpoint | What to Validate | Action |
+|------------|------------------|--------|
+| Constructor | physics_params keys exist | Raise ValueError if missing |
+| step() | velocity and angle not None | Raise ValueError if invalid |
+| compute_reward() | trajectory has points | Check existence before processing |
+| get_trajectory() | last_trajectory exists | Check before returning |
+
+### 9.2 Error Messages Format
+
+```
+All errors should have descriptive messages:
+- "physics_params dictionary required"
+- "paddle_length key missing from physics_params"
+- "Cannot compute reward before step() is called"
+```
+
+---
+
+## 10. Integration with Policy Gradient Framework
+
+### 10.1 Policy Interface Compatibility
+
+```
+PolicyGradientPolicy → SkittlesSimulation:
+- policy.sample() → generates [v, φ]
+- simulation.step(v, φ) → returns reward
+- simulation.compute_reward() → provides R = -min_distance
+```
+
+### 10.2 Batch Size Consideration
+
+From config.yaml:
+```yaml
+training:
+  batch_size: 1  # Online learning, single trial updates
+```
+
+This means each `step()` call is an independent trial with no batch processing required.
+
+---
+
+## 11. Trial Count and Learning Timescale
+
+### 11.1 Experiment Duration
+
+From config.yaml:
+```yaml
+trials:
+  skittles: 2000
+```
+
+The simulation must support running 2000 trials over the course of the experiment, storing sufficient data for analysis.
+
+### 11.2 Performance Expectations
+
+```
+BEHAVIOR EXPECTATIONS:
+- Initial trials: High variance, low rewards
+- Middle trials: Mean shifts towards successful actions
+- Late trials: Variance reduces, performance improves
+- Learning timescale: Should match human learning within 20%
+```
+
+---
+
+## 12. Testing and Validation Requirements
+
+### 12.1 Unit Test Scenarios
+
+1. **Constructor validation**: Test with valid, invalid, and missing params
+2. **Single trial**: Verify trajectory computed correctly for known inputs
+3. **Reward boundary**: Test minimum distance calculation
+4. **Multiple trials**: Verify trajectory history accumulation
+5. **Edge case**: Test when skittle is directly on trajectory
+
+### 12.2 Integration Test Scenarios
+
+1. **With policy**: Verify policyGradientPolicy produces actions that simulate
+2. **Baseline tracking**: Verify reward values are accessible for baseline computation
+3. **Data persistence**: Verify trajectory data survives across method calls
+
+---
+
+## 13. Performance Considerations
+
+### 13.1 Computation Optimization
+
+```
+OPTIMIZATION:
+- Precompute ω once in constructor, not on every step
+- Avoid recreating trajectory data structures unnecessarily
+- Use numpy vectorization where applicable for trajectory simulation
+```
+
+### 13.2 Memory Management
+
+```
+MEMORY CONSIDERATIONS:
+- Clear old trajectories after sufficient trials for analysis
+- Store only essential data for TNC-Cost analysis
+- Don't retain all trial data indefinitely
+```
+
+---
+
+## 14. Documentation Requirements
+
+### 14.1 Method Documentation
+
+```python
+"""
+SkittlesSimulation class models the skiGles task physics.
+
+This class implements the spring dynamics and ball trajectory simulation
+as described in the paper for the SkiGles-toppling task.
+
+Physics Parameters:
+- Paddle length (l): 0.4 m default
+- Ball mass (m): 0.1 kg default
+- Spring stiffness (k): 1.0 N/m default
+- Skittle offset: [0.25, 1.2] meters from center
+
+Rewards:
+- Negative minimum distance between ball and skittle
+- Lower minimum distance = higher reward (less negative)
+"""
+```
+
+### 14.2 Code Comments Required
+
+```
+Inline comments required for:
+- Physical meaning of ω computation
+- Trajectory equation implementation
+- Reward calculation logic
+- Coordinate system conventions
+```
+
+---
+
+## 15. Final Integration Points
+
+### 15.1 With Config System
+
+```
+CONFIG INTEGRATION:
+- Config values are loaded by Main class
+- SkittlesSimulation receives physics_params from config
+- No direct config.yaml reading in this class
+- Configuration is injected via constructor parameters
+```
+
+### 15.2 With Analysis Modules
+
+```
+ANALYSIS INTEGRATION:
+- TNCAnalysis requires access to trial actions and rewards
+- BiasVarianceAnalysis may need trajectory data
+- All data stored in _trajectory_history, _rewards, _current_trials
+- No direct modification of these by analysis modules
+```
+
+---
+
+## 16. Summary of Implementation Constraints
+
+| Constraint | Location | Implementation |
+|------------|----------|----------------|
+| Interface Compliance | Design Specification | Methods must match classDiagram exactly |
+| Configuration Alignment | config.yaml | Physics params must match config values exactly |
+| Paper Fidelity | Research Paper | Equations must implement paper methodology |
+| Numerical Stability | Shared Knowledge | Use double precision, avoid singularities |
+| Data Preservation | TNC-Cost Analysis | Trial data must be storable and accessible |
+| Performance | Efficiency Priority | Vectorized numpy operations where possible |
+| Error Handling | Best Practices | Clear error messages for debugging |
+| Documentation | Code Quality | Docstrings for all public methods |
+
+---
+
+## 17. Critical Dependencies Verification
+
+### 17.1 External Package Dependencies
+
+```
+numpy: ✓ Required for array operations, trigonometric functions, vector norm
+pytorch: ✗ Not required in this module (only for automatic differentiation in policy)
+```
+
+### 17.2 Internal Dependencies
+
+```
+- No imports from other tasks modules (maintain modularity)
+- Can import from utils/helpers.py for reusable constants
+- No imports from analysis modules (analysis is later stage)
+```
+
+---
+
+## 18. Summary of Logic for Implementation
+
+This file implements a physics-based simulation of the SkiGles-toppling task that:
+
+1. **Initializes** spring dynamics parameters exactly as specified in config.yaml and paper
+2. **Computes** ball trajectory using the oscillatory spring physics from the paper
+3. **Calculates** reward as negative minimum distance to skittle, enabling policy gradient learning
+4. **Stores** trial data for posterior TNC-Cost analysis and visual comparison to human data
+5. **Follows** all interface contracts from the design specification without adding unauthorized methods
+6. **Validates** all inputs and provides clear error messages for debugging
+7. **Preserves** experimental fidelity while supporting the policy gradient framework for learning
+
+The implementation must be precise enough that simulated learning curves match the qualitative behavior observed in human learners while supporting the trial-by-trial updates required for policy gradient RL.

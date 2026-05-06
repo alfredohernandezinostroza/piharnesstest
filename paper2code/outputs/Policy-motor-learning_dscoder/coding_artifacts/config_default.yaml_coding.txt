@@ -1,0 +1,115 @@
+```python
+## Code: config/default.yaml
+## Configuration file for Policy-Gradient RL Motor Skill Learning Reproduction
+## This file defines hyperparameters for all three tasks (Skittles, Cursor, Arc)
+## following the methodology described in "Policy-Gradient Reinforcement Learning as a General Theory of Practice-Based Motor Skill Learning".
+
+### Training Configuration
+training:
+  # Common settings across all tasks
+  # Baseline smoothing factor (beta) for reward prediction error calculation.
+  # From Plan: beta = 0.95. Reduces gradient variance via running average.
+  baseline_beta: 0.95
+  
+  # PPO-like constraint bound for stability.
+  # From Plan: epsilon = 0.1. Limits mean updates |Δμ| ≤ ε * std_dev.
+  ppo_epsilon: 0.1
+  
+  # Batch size for updates (default online/gradient-descent style per paper)
+  batch_size: 1
+  
+  # Task-specific learning rates (alpha parameter)
+  # Note: These match the Plan's specified hyperparameters for each task.
+  learning_rates:
+    skittles: 0.07      # Fixed for all parameters in Skittles task
+    cursor_mean: 0.1    # Mean update learning rate for Cursor task
+    cursor_variance: 0.02 # Slower update for variance in Cursor task (matches human timescale)
+    arc: 0.2            # Fixed for both mean and variance in Arc task
+
+  # Number of trials (epochs) for each dataset
+  # Matches the paper's experimental durations and Plan's requirements.
+  trials:
+    skittles: 2000      # Approx 2,000 trials for Skittles
+    cursor: 2500        # Approx 2,500 trials for Cursor
+    arc: 1000           # Approx 1,000 trials for Arc (8 blocks of 120)
+
+  # Block size for evaluation analysis (TNC-Cost, bias-variance)
+  # Default used for Skittles/Cursor; Arc overrides in task config.
+  block_size: 60        
+
+### Task Specific Configurations
+tasks:
+  skittles:
+    # Physics parameters defining the virtual Skittles throwing environment
+    physics_params:
+      paddle_length: 0.4      # meters
+      ball_mass: 0.1          # kg
+      spring_stiffness: 1.0   # N/m (k in the harmonic oscillator model)
+      skittle_offset_x: 0.25  # meters (x-position relative to center)
+      skittle_offset_y: 1.2   # meters (y-position relative to center)
+    action_space:
+      dim: 2                  # [velocity, angle]
+    policy_params:
+      init_variance: 1.0      # Identity initialization for covariance
+      norm: true              # Normalized coordinates used for mean/covariance
+      # Note: Normalized coordinates used to handle different scales (velocity vs angle)
+
+  cursor:
+    # State-dependent bimanual cursor control task
+    action_space:
+      dim: 4                  # [left_hand_x, left_hand_y, right_hand_x, right_hand_y]
+    basis_functions:
+      count: 31               # Von Mises basis functions (31 for circular coverage)
+      type: von_mises         # Kernel type for state-dependent mean
+      kappa: 5.0              # Concentration parameter (~25° width)
+    state_dependent: true     # Policy mean depends on target state (angle)
+    initial_policy:
+      fit_to_human: false     # Set to true for fitting to early human data; false for random
+      n_init_trials: 120      # Trials used to estimate initial policy if fitting
+      ridge_alpha: 1.0        # L2 regularization for initial fit
+      target_distance: 0.12   # 12 cm distance to target (meters)
+
+  arc:
+    # Precision execution task (arc channel) with optimal feedback control
+    movement_model:
+      submovements: 6         # Number of submovements per trial
+      submovement_duration: 130  # ms (130 ms period)
+      total_duration: 780     # ms (780 ms total)
+      control_horizon: 280    # ms (280 ms horizon for optimal control simulation)
+    physics_params:
+      inertia: 1.0            # kg*m^2
+      viscosity: 0.5          # Viscosity parameter
+    reward_weights:
+      arc_penalty: 1.0        # Weight for deviation from arc center
+      jerk_penalty: 1.0       # Weight for movement smoothness penalty
+      endpoint_cost: 1.0      # Weight for final target cost
+    evaluation_interval: 120  # trials per block (8 blocks total for 1,000 trials)
+
+### Analysis & Evaluation Settings
+analysis:
+  # Metrics to compute during/after training
+  metrics:
+    - tnc_costs   # T-Cost, N-Cost, C-Cost decomposition
+    - bias_variance # Bias-variance decomposition for error analysis
+  # Output settings
+  save_plots: true   # Enable visualization generation (matplotlib/seaborn)
+  plots_dir: "plots/figures" # Directory for generated figures
+  trials_per_block: 60  # Default block size for metrics calculation
+
+### Global Simulation Settings
+simulation:
+  # Number of random seeds for stochastic tasks (reliability)
+  n_seeds: 3
+  # Whether to save intermediate checkpoints
+  save_checkpoints: true
+  # Random seed for reproducibility (fixed default)
+  seed: 42
+  # Device for computation (cpu/gpu)
+  device: "cpu" # Default; can be overridden in main.py
+
+### Logging Configuration
+logging:
+  level: "INFO"        # Logging level for console output
+  file: "experiments.log" # Log file name
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+```

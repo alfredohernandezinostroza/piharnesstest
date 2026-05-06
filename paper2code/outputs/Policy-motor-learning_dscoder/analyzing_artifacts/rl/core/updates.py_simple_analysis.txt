@@ -1,0 +1,160 @@
+# LOGIC ANALYSIS: rl/core/updates.py
+
+## 1. Module Objective and Scope
+
+This module, `rl/core/updates.py`, implements the core mathematical logic for policy-gradient reinforcement learning updates as defined in the paper. It provides the low-level update rules for policy parameters (mean, variance, and covariance rotation) derived from the policy gradient theorem. This module is the computational engine that drives learning across all motor skill learning tasks (SkiGles, Cursor, Arc).
+
+The implementation strictly adheres to:
+- **Policy-Gradient Theorem**: Gradient is approximated via sampling actions and rewards.
+- **REINFORCE-like Algorithm**: Trial-by-trial online learning updates.
+- **Baseline Subtraction**: RPE (Reward Prediction Error) used to reduce variance.
+- **Numerical Stability**: Log-eigenvalue parametrization for covariance to ensure validity ($$\Sigma > 0$$).
+
+## 2. Configuration Integration
+
+The module relies heavily on hyperparameters defined in `config.yaml`. These must be injected during initialization to ensure consistency across all experiments.
+
+| Parameter | Source | Default Value | Role |
+|---|---|---|---|
+| `learning_rates` | `config.yaml` | Task-specific (`skittles: 0.07`, `cursor_mean: 0.1`, `arc: 0.2`) | The `α` parameter for gradient ascent. |
+| `baseline_beta` | `config.yaml` | `0.95` | Decay factor for reward baseline `r̄`. |
+| `ppo_epsilon` | `config.yaml` | `0.1` | Bound limit for mean update stability. |
+| `beta` | `config.yaml` | `0.95` | (Alias for `baseline_beta`) Update rate for running mean. |
+
+**Critical Note**: The implementation must retrieve these values dynamically (e.g., from a passed configuration object or singleton) to avoid hardcoding. The learning rate `α` for the mean may differ from the covariance/variance learning rate (e.g., `cursor_variance: 0.02` vs `cursor_mean: 0.1`), and the API must support parameter-specific learning rates.
+
+## 3. Core Update Functions
+
+### 3.1 Update Mean (`update_policy_gradient_mean`)
+
+**Mathematical Basis**:
+Matches Eq. (4) and Eq. (5.1) in the paper.
+$$ \mu_{i+1} = \mu_i + \alpha \cdot \Sigma^{-1} \cdot (a_i - \mu_i) \cdot (r_i - \bar{r}_i) $$
+Where:
+- `μ`: Policy mean vector
+- `Σ`: Covariance matrix (or its inverse approximation)
+- `a`: Sampled action
+- `r - r̄`: Reward Prediction Error (RPE)
+- `α`: Learning rate
+
+**Stability Constraint (PPO-like Bound)**:
+To prevent instability from single-sample updates, implement the bound described in the paper:
+$$ |\Delta \mu| \le \varepsilon \cdot \sigma $$
+Where:
+- `ε`: PPO epsilon (`0.1` from config)
+- `σ`: Current standard deviation of the policy (for each dimension)
+
+**Implementation Logic**:
+1. Calculate raw delta using the gradient term $\Sigma^{-1}(a - \mu)(r - \bar{r})$.
+2. Compute the PPO-like bound scale factor ($\varepsilon \cdot \sigma$).
+3. Clip the computed update step to respect the bound.
+4. Apply update to `policy.mu`.
+
+**Parameters**:
+- `policy`: Object containing current `mu` and `covariance`
+- `action`: Sampled action vector `a`
+- `rpe`: Reward Prediction Error (already computed, not raw reward)
+- `alpha`: Learning rate for mean (from config)
+
+### 3.2 Update Variance/Covariance (`update_policy_gradient_variance`)
+
+**Mathematical Basis**:
+Matches Eq. (5) in the paper for log-eigenvalues.
+The covariance matrix is parameterized diagonally via log-eigenvalues ($\nu$).
+$$ \nu_{i+1} = \nu_i + \alpha \cdot (a_i - \mu_i)^2 \cdot (r_i - \bar{r}_i) $$
+Where:
+- `ν`: Log-eigenvalues vector (equivalent to $\log(\sigma^2)$)
+- Other variables as defined above.
+
+**Stability & Validity**:
+Since `Σ` must remain a positive-definite covariance matrix, parameters are stored as log-eigenvalues. This ensures $e^\nu > 0$ always.
+- Input to update: `log_variance` or `log_eigenvalues` vector
+- Gradient: $(a - \mu)^2$ (element-wise squared)
+
+**Implementation Logic**:
+1. Extract current log-eigenvalues from policy covariance.
+2. Compute gradient term $(a - \mu)^2 \cdot (r - \bar{r})$.
+3. Apply learning rate `α` (variance-specific from config).
+4. Update log-eigenvalues vector.
+5. (Internal consistency) The corresponding `mu` update must use the current `Σ` inverse. Ensure `Σ` is reconstructed from updated log-eigenvalues if passed forward dependencies require it.
+
+**Parameters**:
+- `policy`: Object containing current `mu` and `log_variances`
+- `action`: Sampled action vector `a`
+- `rpe`: Reward Prediction Error
+- `alpha`: Learning rate for variance (from config)
+
+### 3.3 Update Rotation (if applicable, typically for 2D SkiGles)
+
+**Mathematical Basis**:
+Described in the `SkiGles task model` section of the paper for 2D rotation of covariance matrix.
+$$ \phi_{i+1} = \phi_i + \alpha \cdot \left( -Q^T z_i z_i^T \Lambda^{-1} Q \right) \cdot [r_i - \bar{r}_i] $$
+(This corresponds to the paper's Eq. involving rotation angle $\phi$)
+
+**Implementation Logic**:
+1. Only relevant for tasks with 2D or higher action spaces where covariance rotation is explicitly learned (e.g., SkiGles, Arc).
+2. Computes gradient of log-probability with respect to rotation angle.
+3. Applies bounded update similar to mean/pvariance.
+
+**Parameters**:
+- `policy`: Object with rotation parameter `phi`
+- `action`: Sampled action vector `a`
+- `rpe`: Reward Prediction Error
+- `alpha`: Learning rate for rotation (from config, typically same as mean)
+
+## 4. Input Validation and Errors
+
+Since this core module is used by the Trainer across multiple experiments, it must perform strict validation:
+
+1. **Dimensionality Checks**: Ensure `action` shape matches `policy.action_dim` or `policy.mu` shape.
+2. **Log-Eigenvalue Range**: The log-eigenvalues are generally unconstrained but should be monitored for underflow/overflow. If a parameter explodes, log a warning or clamp (safeguarding `e^nu` from exploding).
+3. **Numerical Stability**: Ensure inverse covariance matrix operations use numerically stable methods (e.g., eigenvalue decomposition rather than inversion if possible).
+
+## 5. Error Handling and Logging
+
+The updates are critical to the learning process. Failed updates can lead to divergence or NaN values.
+- **NaN Checks**: After every update step, check for NaN or Inf values in gradients or parameters. If detected, log an error and flag the episode as failed.
+- **Clamping**: Clip RPE values or gradients if they exceed reasonable bounds (e.g., ±100) to prevent extreme steps.
+
+## 6. Interface Specification and Dependency Management
+
+The logic must align exactly with the `PolicyGradientPolicy` and `RewardBaseline` interfaces defined in the design.
+
+### Dependency Graph
+- `update_policy_gradient_mean`: Depends on `policy.mu`, `policy.covariance_matrix`, `rpe`.
+- `update_policy_gradient_variance`: Depends on `policy.log_eigenvalues`, `policy.mu`, `rpe`.
+- Both depend on `config` for `alpha` and `epsilon`.
+
+### Signature Example
+
+```python
+def update_policy_gradient_mean(
+    policy: PolicyGradientPolicy,
+    action: Tensor,
+    rpe: float,
+    alpha: float,
+    epsilon: float
+) -> None:
+    """..."""
+
+def update_policy_gradient_variance(
+    policy: PolicyGradientPolicy,
+    action: Tensor,
+    rpe: float,
+    alpha: float
+) -> None:
+    """..."""
+```
+
+## 7. Summary of Design and Configuration
+
+- **Follow Design**: The provided logic strictly adheres to the `PolicyGradientPolicy` methods and interfaces defined in the design section. No new public methods (besides updates) are introduced on the `Policy` class via this module.
+- **Follow Config**: All hyperparameters (`alpha`, `beta`, `epsilon`) are pulled from the YAML configuration. No hardcoded values for experiment-specific parameters (like task-specific learning rates) are allowed.
+- **Follow Paper**: The update equations correspond exactly to the REINFORCE/Policy Gradient theorem variations described in the paper (Eq. 2, 4, 5), including the RPE baseline subtraction and stability constraints.
+
+## 8. Testing Strategy
+
+To ensure correctness of the logic:
+1. **Unit Tests**: Verify the shape of updates (e.g., delta is same shape as parameters) and basic behavior (positive RPE increases mean towards action).
+2. **Integration Test**: Run a simple 1D Gaussian policy with a known peak reward and verify convergence.
+3. **Numerical Stability Test**: Simulate a "rogue" large RPE and verify the PPO-like bound limits the step size.

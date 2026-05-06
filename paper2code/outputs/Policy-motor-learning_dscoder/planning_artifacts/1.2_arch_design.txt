@@ -1,0 +1,156 @@
+----------------------------------------
+[Implementation approach]
+We will implement a modular Python system using PyTorch for automatic differentiation. The system consists of a core policy-gradient RL framework that supports three motor learning tasks: SkiGles (throwing task), Cursor Control (bimanual learning), and Arc Task (precision execution). Each task has specific physics and reward functions but shares the same underlying learning algorithm with task-tuned hyperparameters. The architecture separates concerns into policy implementation, task simulation, training loop, and evaluation metrics to ensure maintainability and clarity.
+
+----------------------------------------
+[File list]
+- main.py
+- rl/core/policy.py
+- rl/core/updates.py
+- rl/core/baseline.py
+- tasks/skittles.py
+- tasks/cursor.py
+- tasks/arc.py
+- analysis/tnc_costs.py
+- analysis/bias_variance.py
+- utils/visualization.py
+- config/default.yaml
+
+----------------------------------------
+[Data structures and interfaces]
+classDiagramclass Main {
++__init__(config: dict): None
++run_experiment(task_name: str): dict
++run_skittles(): dict
++run_cursor(): dict
++run_arc(): dict
+}class PolicyGradientPolicy {
++__init__(action_dim: int, state_dependent: bool=False): None
++forward(state: Tensor=Tensor) -> Tuple[Tensor, Tensor]
++sample(n_samples: int, state: Tensor=Tensor) -> Tuple[Tensor, Tensor]
++get_parameters() -> dict
++update(params: dict): None
+}class RewardBaseline {
++__init__(beta: float=0.95, init_value: float=0.0): None
++update(reward: float) -> float
++get_baseline() -> float
++reset(): None
+}class TNCAnalysis {
++__init__(trials: List[Tuple[Tensor, float]], block_size: int=60): None
++compute_costs(): dict
++compute_t_cost(): float
++compute_n_cost(): float
++compute_c_cost(): float
+}class BiasVarianceAnalysis {
++__init__(trials: List[Tuple[Tensor, float, float]]): None
++decompose(): dict
++compute_bias(): float
++compute_variance(): float
+}class SkittlesSimulation {
++__init__(physics_params: dict): None
++step(velocity: float, angle: float) -> float
++compute_reward() -> float
+get_trajectory() -> Trajectory
+}class CursorSimulation {
++__init__(task_params: dict): None
++step(hand_displacements: Tensor, target_angle: float) -> float
+compute_reward() -> float
+get_cursor_position() -> Tensor
+}class ArcSimulation {
++__init__(physics_params: dict): None
++step(subgoals: Tensor): float
+compute_reward() -> float
+generate_trajectory() -> List[Tensor]
+evaluate_success() -> bool
+}class Trainer {
++__init__(policy: PolicyGradientPolicy, reward_baseline: RewardBaseline, config: dict): None
++train(trials: int, task: TaskInterface): dict
++update_policy(): None
++log_stats(): dict
+}Main --> PolicyGradientPolicy : creates
+PolicyGradientPolicy --> RewardBaseline : uses
+PolicyGradientPolicy --> SkittlesSimulation : task-specific
+typePolicyGradientPolicy --> CursorSimulation : task-specific
+PolicyGradientPolicy --> ArcSimulation : task-specific
+Main --> Trainer : creates
+Trainer --> PolicyGradientPolicy : learns
+Trainer --> RewardBaseline : learns
+Trainer --> TNCAnalysis : evaluates
+Trainer --> BiasVarianceAnalysis : evaluates
+TNCAnalysis --> TNCAnalysis : internal dependencies
+BiasVarianceAnalysis --> BiasVarianceAnalysis : internal dependencies
+PolicyGradientPolicy --> policy.get_parameters() : returns
+typePolicyGradientPolicy --> policy.forward() : forward pass
+TNCAnalysis --> compute_t_cost() : computes
+TNCAnalysis --> compute_n_cost() : computes
+TNCAnalysis --> compute_c_cost() : computes
+TNCAnalysis --> TCostComponent : analyzes
+TNCAnalysis --> NCostComponent : analyzes
+TNCAnalysis --> CCostComponent : analyzes
+
+
+----------------------------------------
+[Program call flow]
+sequenceDiagram
+    participant M as Main
+    participant P as PolicyGradientPolicy
+    participant RP as RewardBaseline
+    participant S as SkittlesSimulation
+    participant C as CursorSimulation
+    participant A as ArcSimulation
+    participant T as Trainer
+    participant TE as TNCAnalysis
+    participant BV as BiasVarianceAnalysis
+
+    M->>P: __init__(action_dim, state_dependent=False)
+    P-->>M: returns policy object
+    M->>RP: __init__(beta=0.95)
+    RP-->>M: returns baseline object
+    M->>T: __init__(policy, baseline, config)
+    T-->>M: returns trainer object
+    M->>RP: reset()
+    RP-->>M: baseline initialized to 0
+    M->>S: __init__(physics_params)
+    S-->>M: simulation ready
+
+    Note over M,T: Start Experiment Loop (2500 trials for Cursor, 1000 for Arc/Skittles)
+    loop for each trial
+        M->>P: sample(n_samples=1, state=target_angle)
+        P-->>M: returns action, log_prob
+        M->>S: step(velocity, angle)
+        S-->>M: returns minimum distance to target
+        M->>S: compute_reward()
+        S-->>M: returns reward value
+        M->>T: update(reward)
+        T->>P: forward(action, state)
+        P-->>T: returns log_prob
+        T->>RP: get_baseline()
+        RP-->>T: returns current baseline
+        T->>P: update_policy(rpe=reward-baseline)
+        P-->>T: parameters updated
+        T->>M: log_stats()
+        M->>RP: update(reward)
+        RP-->>M: baseline updated
+    end
+
+    M->>TE: __init__(trials, block_size=60)
+    TE->>TE: compute_t_cost()
+    TE-->>M: returns T-Cost value
+    TE->>TE: compute_n_cost()
+    TE-->>M: returns N-Cost value
+    TE->>TE: compute_c_cost()
+    TE-->>M: returns C-Cost value
+
+    M->>BV: __init__(trials)
+    BV->>BV: compute_bias()
+    BV-->>M: returns bias component
+    BV->>BV: compute_variance()
+    BV-->>M: returns variance component
+    M->>P: get_parameters()
+    P-->>M: returns final policy parameters
+
+
+----------------------------------------
+[Anything UNCLEAR]
+Several parameters and interfaces need clarification: 1) The exact reward weight values for Arc task (w_arc, w_jerk) are not explicitly specified in the paper. 2) The Optimal Feedback Control matrices (A, B, Q) for the arc task need verification from cited work. 3) Human data for direct comparison needs the exact values for initial confidence intervals and SE shading on plots. 4) The basis function κ parameter for von Mises functions in cursor task (paper mentions 5 but exact Bessel function implementation varies). 5) PPO-like constraint ε bound exact implementation (paper shows ε=0.1 formula but doesn't specify exact scaling). 6) Success rate threshold for Arc task channel (paper mentions staying within channel but exact boundary conditions unclear). Consider running sensitivity analysis on these parameters and documenting assumptions made.
+

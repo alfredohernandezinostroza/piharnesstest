@@ -1,0 +1,70 @@
+## config.yaml
+training:
+  # Common settings across all tasks
+  baseline_beta: 0.95
+  ppo_epsilon: 0.1
+  batch_size: 1
+  
+  # Task-specific learning rates (alpha parameter)
+  learning_rates:
+    skittles: 0.07
+    cursor_mean: 0.1
+    cursor_variance: 0.02
+    arc: 0.2
+
+  # Number of trials (epochs)
+  trials:
+    skittles: 2000
+    cursor: 2500
+    arc: 1000
+
+  # Block size for evaluation analysis
+  block_size: 60  # Used for TNC-cost analysis (default, arc uses 120)
+
+tasks:
+  skittles:
+    physics_params:
+      paddle_length: 0.4  # meters
+      ball_mass: 0.1      # kg
+      spring_stiffness: 1.0  # N/m
+      skittle_offset_x: 0.25  # meters
+      skittle_offset_y: 1.2   # meters
+    action_space:
+      dim: 2  # [velocity, angle]
+    policy_params:
+      init_variance: 1.0  # Identity initialization
+      norm: true  # Normalized coordinates used
+
+  cursor:
+    action_space:
+      dim: 4  # [left_hand_x, left_hand_y, right_hand_x, right_hand_y]
+    basis_functions:
+      count: 31
+      type: von_mises
+      kappa: 5.0
+    state_dependent: true
+    initial_policy:
+      fit_to_human: true
+      n_init_trials: 120
+      ridge_alpha: 1.0
+      target_distance: 0.12  # meters
+
+  arc:
+    movement_model:
+      submovements: 6
+      submovement_duration: 130  # ms
+      total_duration: 780  # ms
+      control_horizon: 280  # ms
+    physics_params:
+      inertia: 1.0  # kg*m^2
+      viscosity: 0.5
+    reward_weights:
+      arc_penalty: 1.0
+      jerk_penalty: 1.0
+    evaluation_interval: 120  # trials per block (8 blocks total)
+
+analysis:
+  metrics:
+    - tnc_costs  # T-Cost, N-Cost, C-Cost
+    - bias_variance
+  save_plots: true

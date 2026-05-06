@@ -1,0 +1,124 @@
+# File Logic Analysis: rl/core/baseline.py
+
+## 1. File Purpose and Scope
+This module defines the `RewardBaseline` class, which serves as the foundational mechanism for tracking the running average of rewards (`r̄`) within the Policy Gradient framework. It implements the variance reduction technique specified in the paper by computing a baseline against which individual trial rewards are compared to calculate the Reward Prediction Error (RPE).
+
+**Key Responsibilities:**
+*   Maintain a running estimate of the expected reward (`r̄`).
+*   Compute the baseline value based on a weighted exponential moving average.
+*   Support trial-by-trial adaptation (online learning).
+*   Provide a clean interface for resetting and retrieving the current baseline for use in policy updates.
+
+**Dependencies:**
+*   `config/default.yaml`: Specifically `training.baseline_beta`.
+*   `torch.Tensor`: For numerical operations (optional, but recommended for consistency with policy).
+*   `numpy`: For scalar arithmetic safety.
+
+## 2. Design Contract Compliance
+The implementation **must** strictly adhere to the `classDiagram` provided in the Design section. No signatures or class attributes may deviate from the defined interface.
+
+**Class Signature:**
+```python
+class RewardBaseline:
+    def __init__(self, beta: float = 0.95, init_value: float = 0.0) -> None
+    def update(reward: float) -> float
+    def get_baseline() -> float
+    def reset() -> None
+```
+
+**Contract Constraints:**
+1.  **State:** The class maintains a single floating-point state `self._current_baseline`.
+2.  **Update Method:** Must return a float. Based on the interface flow, this should return the **newly updated baseline value** `r̄_{i+1}` so the calling trainer/epoch can reference it if needed, though the primary retrieval is via `get_baseline()`.
+3.  **Reset:** Must set internal state to `init_value`.
+
+## 3. Mathematical Logic & Equation
+According to **Section "General Approach"** in the paper (Equation 3.1), the baseline update rule is:
+$$ \bar{r}_{i+1} = (1 - \beta) \bar{r}_i + \beta r(s_i, a_i) $$
+
+Where:
+*   $\bar{r}_i$: Baseline average at trial $i$.
+*   $\beta$: Baseline learning rate (specified in config).
+*   $r(s_i, a_i)$: Reward observed at trial $i$.
+
+**Logic Flow:**
+1.  **Retrieve** current baseline $\bar{r}_i$ from instance state.
+2.  **Calculate** the difference `(reward - r̄_i)`.
+3.  **Update**: $\bar{r}_{i+1} = \bar{r}_i + \beta (\text{reward} - \bar{r}_i)$ or equivalently $\bar{r}_{i+1} = (1 - \beta)\bar{r}_i + \beta \cdot \text{reward}$.
+4.  **Store:** Update instance attribute.
+5.  **Return:** The new baseline value.
+
+## 4. Configuration Alignment
+This file is strictly dependent on the `config.yaml` for the `baseline_beta` parameter.
+
+| Parameter | Default | Source/Config Key | Valid Range | Notes |
+| :--- | :--- | :--- | :--- | :--- |
+| `beta` | 0.95 | `training.baseline_beta` | (0.0, 1.0] | Determines weight of recent reward vs. history. High values mean slow adaptation but smoother baseline. |
+| `init_value` | 0.0 | `__init__` arg | float | Initial reward estimate. Used if baseline is reset or at session start. |
+| `batch_size` | 1 | `training.batch_size` | int | Ensures update logic is optimized for single-trial (online) updates. |
+
+**Note on State-Dependent Baselines:**
+While the paper specifies for the *De Novo Cursor Task* that the baseline should be state-dependent (`r̄(s_i)`), the `RewardBaseline` **class interface is scalar-only** per the Design constraints.
+*   **Implementation Strategy:** State-dependence will be managed by the calling logic (e.g., `CursorSimulation` or `Trainer`) holding a dictionary/array of `RewardBaseline` instances mapped to state identifiers. This file will implement the *per-state* or *single-stream* update logic only.
+
+## 5. Algorithmic Implementation Details
+
+### Initialization (`__init__`)
+*   **Input:** `beta` (float), `init_value` (float).
+*   **Action:** Set `self._beta = beta`. Set `self._current_baseline = init_value`. Validate `beta` is in reasonable bounds (0 < beta <= 1) to prevent infinite loops or instability.
+*   **Configuration Override:** In `main.py`, this should be initialized using values from `config['training']['baseline_beta']`.
+
+### Update (`update`)
+*   **Input:** `reward` (float).
+*   **Logic:**
+    ```python
+    # Exponential Moving Average
+    new_estimate = (1 - self._beta) * self._current_baseline + self._beta * reward
+    self._current_baseline = new_estimate
+    return self._current_baseline
+    ```
+*   **Return:** `float` (The updated baseline value).
+*   **Edge Case:** If `beta` is exactly 1.0, the baseline becomes the last reward. If `beta` is close to 0.0, the baseline changes very slowly.
+
+### Get Baseline (`get_baseline`)
+*   **Input:** None.
+*   **Action:** Return `self._current_baseline`.
+*   **Purpose:** Used by the `Trainer` to calculate the Reward Prediction Error (RPE) for the Policy Update step: `RPE = reward - self.get_baseline()`.
+
+### Reset (`reset`)
+*   **Input:** None.
+*   **Action:** Set `self._current_baseline = self._init_value` (or a constant 0.0 if not stored separately, better to store `init_value` from `__init__`).
+*   **Purpose:** Allows re-initialization of the baseline for a new experiment or to clear history between sessions.
+
+## 6. Error Handling & Validation
+*   **Negative Beta:** The logic assumes `0 <= beta <= 1`. If `beta` is invalid, a `ValueError` should be raised or it should log a warning and clamp the value.
+*   **NaN/Inf:** If the reward input contains `nan`, the update logic must be robust (either skip update or raise error). Given RL training environments, skipping a step or logging a warning is often safer to prevent crashing the entire session.
+*   **Type Safety:** All arithmetic should handle `float` strictly. Input validation for `float` is recommended.
+
+## 7. Program Flow Integration
+Based on the provided `Program call flow`:
+1.  **Experiment Start:** `Main` creates `Trainer`.
+2.  **Trainer Init:** `Trainer` creates `RewardBaseline(beta=0.95)`.
+3.  **Reset:** `Main -> RewardBaseline: reset()` at the start of each trial batch.
+4.  **Trial Loop:**
+    *   `Policy` samples action `a`.
+    *   `Task` simulates environment, returns `reward`.
+    *   `Trainer` calls `RewardBaseline.update(reward)`.
+    *   `Trainer` calls `RewardBaseline.get_baseline()` to compute RPE.
+    *   `Policy` performs gradient update using `RPE`.
+
+## 8. Testing Strategy
+Unit tests should verify:
+1.  **Convergence:** Feed constant reward `r`. Baseline should converge asymptotically to `r`.
+2.  **Responsiveness:** Feed a single spike in reward. Baseline should shift by `(1-beta)**t` decay.
+3.  **Initialization:** Verify initial value is 0.0 (default) and custom `init_value` is preserved.
+4.  **Reset:** Verify state returns to initialization value.
+
+## 9. Code Structure Note (Type Hints)
+To maintain consistency with the Design and modern Python standards, the implementation should use `typing` module:
+*   Inputs: `float`.
+*   Return: `float`.
+*   Private attributes: typed (e.g., `_current_baseline: float`).
+*   No use of `typing.Optional` for `beta` in `__init__` (must be float).
+
+## 10. Summary of Logic
+This file is a stateful component responsible for the **Temporal Difference (TD) error signal's baseline component**. It does not compute the gradient itself but provides the stability term (`r - r̄`) that allows the policy gradient to converge. It is the "cognitive critique" mechanism referenced in the Discussion section regarding how agents track expected success to determine if a new action was better or worse than average.

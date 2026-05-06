@@ -1,0 +1,370 @@
+# Comprehensive Reproduction Plan: Policy-Gradient RL for Motor Skill Learning
+
+## 1. Overview and High-Level Strategy
+
+**Objective:** Reproduce all three experimental simulations from the paper using policy-gradient RL implementations in Python.
+
+**Architecture:** Single policy-gradient RL framework adaptable to three distinct motor learning tasks with different action spaces and reward functions.
+
+## 2. Core Algorithm Implementation
+
+### 2.1 Policy Structure
+```
+Policy π(a|s) ~ N(μ, Σ)
+- μ: Mean policy parameters (may be state-dependent)
+- Σ: Diagonal covariance matrix (log-eigenvalue parametrized for stability)
+- For Gaussian basis functions: μ(s) = Σ w_i φ_i(s)
+```
+
+### 2.2 Update Rules (Core Equations)
+```
+For mean parameters (equation 4):
+μ_{i+1} = μ_i + α Σ⁻¹(a_i - μ_i) [r(a_i) - r̄_i]
+
+For covariance parameters (equation 5):
+ν_{i+1} = ν_i + α (a_i - μ_i)² [r(a_i) - r̄_i]
+
+For rotation parameter (in 2D tasks):
+θ_{i+1} = θ_i + α Q^T z_i z_i^T Λ⁻¹ Q [-sin θ_i  cos θ_i; -cos θ_i -sin θ_i] [r(a_i) - r̄_i]
+```
+
+### 2.3 Baseline Reward Update
+```
+r̄_{i+1} = (1 - β) r̄_i + β r(s_i, a_i)
+where β = 0.95 (constant across all tasks)
+```
+
+### 2.4 Stability Constraints
+```
+|Δμ| ≤ ε * std_dev
+where ε = 0.1 (PPO-like bound)
+```
+
+## 3. Task-Specific Implementations
+
+### 3.1 Task 1: SkiGles Toppling Task
+
+**Physics Parameters:**
+```
+Paddle length l = 0.4 m
+Ball mass m = 0.1 kg
+Spring stiffness k = 1 N/m
+Skittle position: (0.25m right, 1.2m up from center)
+Ball dynamics: x'' + ω²x = 0 where ω = sqrt(k/m)
+```
+
+**Action Space:**
+```
+a = [v, φ] (velocity, launch angle)
+2D Gaussian policy with normalized coordinates
+```
+
+**Parameters:**
+```
+Total: 5 parameters
+- 2 for mean μ = [v, φ]
+- 3 for covariance: log-eigenvalues (ν_1, ν_2) + rotation angle (θ)
+```
+
+**Reward Function:**
+```
+r(v, φ) = - min_t ||ball(t) - skittle(t)|| (negative minimum distance)
+```
+
+**Learning Rate:**
+```
+α = 0.07 (fixed for all parameters)
+```
+
+**Initial Policy:**
+```
+μ_0 = [0, 0] (normalized coordinates)
+Σ_0 = I (identity matrix)
+```
+
+### 3.2 Task 2: De Novo Cursor Control Task
+
+**Action Space:**
+```
+4D action space: a = [a_Lx, a_Ly, a_Rx, a_Ry] (bimanual hand displacements)
+State: s = target angle θ_target (0-2π)
+```
+
+**Basis Functions:**
+```
+31 von Mises basis functions φ_i(s)
+κ (concentration) = 5 (equivalent to ~25° width)
+Centers c_i equally spaced around circle
+```
+
+**Mean Policy:**
+```
+μ_x(s) = Σ w_ix φ_i(s)
+μ_y(s) = Σ w_iy φ_i(s)
+Weighted parameterization: 62 parameters total
+```
+
+**Covariance:**
+```
+Shared variance across dimensions (state-independent)
+Single variance parameter ν_σ (log-variance)
+```
+
+**State-Dependent Value Function:**
+```
+r̄(s_i) updated separately for each target angle
+Uses same basis functions for value estimation
+```
+
+**Learning Rates:**
+```
+For mean (weights w): α_mean = 0.1
+For variance (σ): α_var = 0.02 (slower)
+```
+
+**Initial Policy Matching:**
+```
+Estimate from first 120 trials of human data
+Use ridge regression (α_L2 = 1) to fit initial weights
+Match variance residuals to initial covariance
+```
+
+**Trial Count:**
+```
+2,500 trials total (matching human learning timescale)
+```
+
+### 3.3 Task 3: Arc Precision Task
+
+**Movement Model:**
+```
+6 submovements of 130ms each (total 780ms)
+Optimal feedback control with 280ms horizon
+Dynamical system: x_dot = Ax + Bu
+States: position, velocity, 2 muscle states (per dimension)
+```
+
+**Action Space:**
+```
+12D: 6 subgoals × 2D coordinates
+g_i = [g_x, g_y] for i = 1 to 6
+```
+
+**Reward Function (Combined):**
+```
+R_total = w_arc × R_arc + w_jerk × R_jerk + R_endpoint
+
+R_arc = penalize radial deviation from arc center
+R_jerk = penalize movement jerk
+R_endpoint = -x_T^T Q x_T (state penalty at endpoint)
+```
+
+**Learning Rate:**
+```
+α = 0.2 (for both mean and variance parameters)
+```
+
+**Trial Count:**
+```
+1,000 trials total (8 blocks of 120 trials)
+```
+
+**Initialization:**
+```
+μ_0: Equally-spaced points along arc center
+Σ_0: Diagonal with equal variance for all dimensions
+```
+
+## 4. Evaluation Metrics and Analysis
+
+### 4.1 TNC-Cost Decomposition (Tasks 1 & 2)
+Measure improvement through three components:
+1. **T-Cost (Translation Cost):** Potential improvement by shifting mean policy
+2. **N-Cost (Noise-Amplitude Cost):** Potential improvement by scaling variance
+3. **C-Cost (Noise-Covariance Cost):** Potential improvement by optimizing covariance structure
+
+**Implementation:**
+```python
+# Per block of 60 trials
+T-Cost: Optimal translation in action space (continuous optimization)
+N-Cost: Optimal uniform scaling of noise
+C-Cost: Optimal covariance structure (greedy pairing optimization)
+```
+
+### 4.2 Bias-Variance Decomposition (Tasks 2 & 3)
+```
+Total Error = Bias² + Variance
+Bias: Average angular deviation from target
+Variance: Variability around the mean deviation
+```
+
+### 4.3 Success Rate (Task 3)
+```
+Fraction of trials staying within channel throughout movement
+Measured per block (120 trials per block)
+```
+
+### 4.4 Initial Direction Error (Task 2)
+```
+Average directional error across blocks of 60 trials
+Compare model performance to 13 human participants (SE shaded)
+```
+
+## 5. Data Requirements
+
+### 5.1 Human Data for Comparison
+- **Task 1:** TNC-Cost data from Sternad/Müller studies
+- **Task 2:** Initial performance from 13 participants (blocks 2-3, 35 trials each)
+- **Task 3:** Success rate data from 16 participants (1,000 trials, multi-day)
+
+### 5.2 Reproduction Notes
+If human data is unavailable, create synthetic initializations that match reported statistics:
+- Task 1: Random initialization
+- Task 2: Match early human performance via regression
+- Task 3: Match initial variability patterns
+
+## 6. Implementation Roadmap
+
+### Phase 1: Core RL Framework (Priority: HIGH)
+1. Implement Gaussian policy class (parameterize mean and covariance)
+2. Implement policy gradient update rules (all 3 parameter types)
+3. Implement baseline reward tracking
+4. Implement PPO-like stability constraints
+5. Unit test on simple 1D reward landscape
+
+### Phase 2: Task 1 - SkiGles Simulation (Priority: HIGH)
+1. Implement physics simulation (spring dynamics)
+2. Create skittle target interaction
+3. Implement reward calculation (distance to skittle)
+4. Run 500-1000 trials with α=0.07
+5. Verify mean shifts toward successful actions
+6. Verify variance reduction over time
+
+### Phase 3: Task 2 - Cursor Control (Priority: HIGH)
+1. Implement state-dependent basis function policy
+2. Implement von Mises basis function computation
+3. Implement value function (state-dependent baseline)
+4. Create human data initialization function
+5. Run 2500 trials with separate learning rates
+6. Match human learning curve timescale
+
+### Phase 4: Task 3 - Arc Task (Priority: MEDIUM)
+1. Implement optimal feedback control for trajectory
+2. Build submovement sequence generator
+3. Implement reward function components
+4. Run 1000 trials with faster learning rate (α=0.2)
+5. Verify movement trajectories stay in channel
+
+### Phase 5: Analysis & Validation (Priority: HIGH)
+1. Implement TNC-Cost decomposition (60-trial blocks)
+2. Implement bias-variance decomposition
+3. Generate comparison plots matching paper figures
+4. Conduct sensitivity analysis on key hyperparameters
+5. Verify all three tasks show similar learning patterns to humans
+
+## 7. Key Hyperparameters Summary
+
+| Parameter | Task 1 | Task 2 | Task 3 |
+|-----------|--------|--------|--------|
+| α (mean) | 0.07 | 0.1 | 0.2 |
+| α (variance) | 0.07 | 0.02 | 0.2 |
+| β (reward baseline) | 0.95 | 0.95 | 0.95 |
+| ε (PPO bound) | 0.1 | 0.1 | 0.1 |
+| Trials total | ~1000-2000 | 2500 | 1000 |
+| Block size | 60 | 60 | 120 |
+| Basis functions | N/A | 31 von Mises | N/A |
+
+## 8. Potential Challenges & Solutions
+
+### Unclear Item | Action Item
+---|---
+Exact initial policy values for matching human performance | Implement functions to estimate from early trial statistics
+Arc task reward weight parameters (w_arc, w_jerk) | Run sensitivity analysis; start with equal weights
+Optimal feedback control matrix parameters | Use values from Guigon 2008 paper (Todorov reference)
+Human data for direct comparison | Use synthetic parameters matching reported statistics if unavailable
+Numerical stability in covariance updates | Enforce log-eigenvalue parametrization throughout
+GPU vs CPU computation | Python implementation should be CPU-first but testable on GPU
+
+### 9. Validation Metrics
+
+Before considering implementation complete, verify:
+
+1. **Learning Timescale:** Model learning should occur over similar trial counts as human learners
+2. **Variance Reduction:** Model should show decreasing trial-to-trial variability
+3. **TNC-Cost Pattern:** Model should exhibit T-Cost reduction followed by N/C-cost reduction
+4. **Initial vs. Final Policy:** End policy should be concentrated around optimal action region
+5. **State-Dependent Learning:** In cursor task, improvement should be consistent across target angles
+
+## 10. Dependencies Requirements
+
+```python
+# Core dependencies
+numpy >= 1.19.0
+torch >= 1.8.0 (for automatic differentiation)
+scipy >= 1.5.0 (for optimization routines)
+matplotlib >= 3.3.0 (for plotting figures)
+seaborn >= 0.11.0 (for statistical visualization)
+
+# Optional but helpful
+scikit-learn >= 0.24.0 (for ridge regression)
+```
+
+## 11. Code Structure Recommendations
+
+```
+repro_policy_gradient/
+├── core/
+│   ├── __init__.py
+│   ├── policy.py          # Gaussian policy class
+│   ├── updates.py         # Policy update rules
+│   └── baseline.py        # Baseline reward tracking
+├── tasks/
+│   ├── __init__.py
+│   ├── skittles.py        # Task 1 simulation & reward
+│   ├── cursor.py          # Task 2 simulation & reward
+│   └── arc.py             # Task 3 simulation & reward
+├── analysis/
+│   ├── __init__.py
+│   ├── tnc_costs.py       # TNC-Cost decomposition
+│   └── bias_variance.py   # Bias-variance decomposition
+├── experiments/
+│   ├── __init__.py
+│   ├── run_skittles.py
+│   ├── run_cursor.py
+│   └── run_arc.py
+├── utils/
+│   ├── visualization.py   # Plot generation
+│   └── helpers.py         # Reusable utilities
+└── notebooks/
+    └── validation.ipynb   # Reproduction verification
+```
+
+## 12. Critical Items to Clarify
+
+Before implementation, you should verify with the paper authors or search for additional resources:
+
+1. **Task-specific parameters for arc task:** w_arc, w_jerk values not clearly specified
+2. **Arc task initial velocity:** Start velocity for cursor at movement onset
+3. **Basis function centers and κ:** Verify exact von Mises parameterization
+4. **Human SE values:** Exact standard error values for plotting confidence regions
+5. **Optimal feedback control matrix values:** A, B, Q matrices from optimal control problem
+
+If these cannot be verified, proceed with:
+- Reasonable defaults based on the paper
+- Sensitivity analysis to confirm results are robust
+- Document all assumptions made
+
+## 13. Success Criteria
+
+The reproduction is considered successful if:
+
+1. All three tasks show qualitatively similar learning patterns to human data
+2. TNC-Cost decomposition reproduces reported trends (T-cost reduction first)
+3. Model learning timescale matches human learners within 20% margin
+4. Bias-variance decomposition shows dominance of variance reduction
+5. Code produces visualizations that qualitatively match paper figures
+6. All hyperparameters documented and reproducible across runs with seeding
+
+---
+
+**Next Step:** With this plan as reference, begin Phase 1 implementation focusing on establishing the core policy-gradient framework with automatic differentiation using PyTorch or similar automatic differentiation library. Test with simple reward landscapes before moving to task-specific implementations.

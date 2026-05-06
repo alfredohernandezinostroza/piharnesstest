@@ -1,0 +1,518 @@
+# Logic Analysis: analysis/tnc_costs.py
+
+## 1. Class Purpose and Responsibilities
+
+### 1.1 Overview
+The `TNCAnalysis` class implements the T-N-C Cost decomposition methodology for evaluating policy learning performance. This analysis quantifies performance improvement through three orthogonal dimensions: translation (T-Cost), noise amplitude (N-Cost), and covariance structure (C-Cost).
+
+### 1.2 Core Responsibilities
+1. Accept trials data grouped into blocks (default: 60 trials per block per config.yaml)
+2. Compute baseline/original performance cost for each block
+3. Optimize through translation (T-Cost)
+4. Optimize through variance scaling (N-Cost)
+5. Optimize through covariance pairing (C-Cost)
+6. Return cost decompositions as differences between optimized and original costs
+
+---
+
+## 2. Data Flow and Input/Output Contract
+
+### 2.1 Input Data Structure
+```python
+class Trial:
+    action: Tensor  # [action_dim] per trial
+    reward: float   # scalar reward value
+    
+trials: List[Trial]  # All collected trials for analysis
+block_size: int = 60  # From config.yaml['training']['block_size']
+```
+
+### 2.2 Output Structure
+```python
+dict: {
+    't_cost': float,      # Translation cost (mean-shift improvement potential)
+    'n_cost': float,      # Noise-amplitude cost (variance scaling potential)
+    'c_cost': float,      # Noise-covariance cost (covariance structure potential)
+    'blocks': int,        # Number of analysis blocks
+}
+```
+
+---
+
+## 3. Method-by-Method Logic Analysis
+
+### 3.1 `__init__(trials, block_size=60)`
+
+**Logic Flow:**
+```
+1. Validate input trials list (non-empty, uniform action_dim)
+2. Determine action_dim from first trial's action tensor
+3. Store trials in internal structure for block-wise processing
+4. Extract block_size from config.yaml['training']['block_size']
+5. Initialize internal state variables:
+   - self.trials: List[Trial]
+   - self.block_size: int
+   - self.n_blocks: int
+   - self.action_dim: int
+```
+
+**Configuration Dependency:**
+- `config['training']['block_size']` (default: 60)
+- For Arc task, override with `config['arc']['evaluation_interval']` (120)
+
+**Validation Requirements:**
+- Ensure all trials have identical action dimensions
+- Ensure at least `block_size` trials are available
+- Validate reward values are non-NaN and finite
+
+---
+
+### 3.2 `compute_costs()` - Main Analysis Orchestrator
+
+**Logic Flow:**
+```
+1. Validate internal data availability (trials loaded, non-empty)
+2. Divide trials into blocks:
+   For i in range(0, len(trials), block_size):
+     Extract trials[i:i+block_size] as block_i
+   
+3. Compute baseline/original cost for each block:
+   original_cost_i = mean(reward values in block_i)
+   Store for comparison with optimized costs
+
+4. Per block, compute three cost components:
+   t_cost_i = compute_t_cost(block_i, original_cost_i)
+   n_cost_i = compute_n_cost(block_i, original_cost_i)
+   c_cost_i = compute_c_cost(block_i, original_cost_i)
+
+5. Aggregate results:
+   - Return mean across all blocks for overall metrics
+   - Optionally return per-block breakdown
+
+6. Store analysis metadata (n_blocks, block_size, action_dim)
+```
+
+**Key Design Considerations:**
+- Block size must evenly divide trial count (pad with last trial values if needed)
+- Costs represent **improvement potential** (positive means room for improvement)
+- Use scipy.optimize for all optimization subroutines (as specified in task list)
+
+---
+
+### 3.3 `compute_t_cost()` - Translation Cost Analysis
+
+**Purpose:** Quantify potential improvement from shifting policy mean in action space.
+
+**Logic Flow:**
+```
+1. Collect all actions A in current block: A = [a_1, a_2, ..., a_n] (shape: [n_block_trials, action_dim])
+2. Calculate original mean: μ_original = mean(A, axis=0)
+3. Calculate original reward mean: R_original = mean(all rewards in block)
+4. Optimize translation parameter d (vector of length action_dim):
+   Define optimized action set: A_optimal(d) = A + d
+   
+5. Optimization procedure:
+   Objective function: maximize mean_reward(A_optimal(d))
+   Use scipy.optimize.minimize_scalar or minimize() with bounded search space
+   Constraints: |d| ≤ ε * std_dev(μ, axis=0) where ε=0.1 (from config)
+   
+6. Compute T-Cost:
+   T_cost = mean(reward(A_optimal(d_optimal))) - mean(original_rewards)
+   
+7. Return T-cost: positive value = potential improvement available
+```
+
+**Mathematical Basis:**
+```
+T-Cost = max_d mean_t[ r(a_t + d) ] - mean_t[ r(a_t) ]
+
+Where:
+- d: translation vector applied to all actions
+- r(·): reward function (negative distance to target)
+- Constraint: ||d|| ≤ ε * std(a_t) where ε=0.1 (PPO-like bound)
+```
+
+**Implementation Details:**
+- Use `scipy.optimize.minimize` with bounds
+- Evaluate using reward simulation for each candidate translation d
+- Gradient-based optimization preferred for efficiency
+- Clamp translation magnitude to prevent unrealistic jumps
+
+---
+
+### 3.4 `compute_n_cost()` - Noise-Amplitude Cost Analysis
+
+**Purpose:** Quantify potential improvement from uniformly scaling policy variance (noise amplitude).
+
+**Logic Flow:**
+```
+1. Calculate current noise amplitude σ_original:
+   For each action dimension j:
+     σ_j = std(action_values[:, j], axis=0)
+   
+2. Calculate current action mean μ_original:
+   μ_original = mean(action_values, axis=0)
+
+3. Define scaling factor s > 0 where:
+   A_scaled = μ_original + s × (A - μ_original)
+   
+4. Optimization procedure:
+   Objective function: maximize mean_reward(A_scaled)
+   Optimize over scalar s ∈ [0, ∞)
+   
+5. Use scipy.optimize.minimize_scalar for scalar parameter s:
+   Bounds: [0.01, 5.0] (reasonable range from literature)
+   Method: bounded optimization
+
+6. Compute N-Cost:
+   optimal_s = argmax_s mean(reward(A_scaled(s)))
+   N_cost = mean(reward(A_scaled(optimal_s))) - mean(original_rewards)
+   
+7. Return N-cost: positive value = potential improvement available
+```
+
+**Mathematical Basis:**
+```
+N-Cost = max_s mean_t[ r(μ + s×(a_t - μ)) ] - mean_t[ r(a_t) ]
+
+Where:
+- s: scaling factor applied uniformly across dimensions
+- μ: current policy mean
+- a_t: actions from trials in block
+- Constraint: s > 0 (positive variance scaling only)
+```
+
+**Implementation Details:**
+- Scale noise component only (not mean)
+- Ensure numerical stability when s very small or very large
+- Use bounded search to prevent overflow in reward calculation
+- Clamp s ∈ [0.01, 5.0] for practical feasibility
+
+---
+
+### 3.5 `compute_c_cost()` - Noise-Covariance Cost Analysis
+
+**Purpose:** Quantify potential improvement from optimizing covariance structure between action dimensions.
+
+**Logic Flow:**
+```
+1. Collect action-reward pairs: pairs = [(a_1, r_1), (a_2, r_2), ..., (a_n, r_n)]
+
+2. Decompose action dimensions:
+   - For dimension j: extract all values {a_1[j], a_2[j], ..., a_n[j]}
+   - These are candidate values for each action dimension
+
+3. Optimize covariance via greedy pair-swapping:
+   a. Start with paired structure: each reward associated with its original action tuple
+   b. For each pair of dimensions (j, k):
+      - Generate alternative pairings between dimension j and k values
+      - Find best pairing that maximizes total reward
+      - Update covariance structure accordingly
+   
+4. Greedy algorithm for covariance optimization:
+   For each dimension j = 1 to (action_dim - 1):
+     For each dimension k = j+1 to action_dim:
+       - Extract values from dimension j: V_j = [v_j1, v_j2, ..., v_jn]
+       - Extract values from dimension k: V_k = [v_k1, v_k2, ..., v_kn]
+       - Compute current pairing reward sum
+       - Try all permutations of pairing values between V_j and V_k
+       - Select pairing that maximizes reward sum
+       - Update covariance matrix structure
+
+5. Compute C-Cost:
+   best_pairs = argmax_pairings mean(reward(paired_actions))
+   C_cost = mean(reward(best_pairs)) - mean(original_rewards)
+   
+6. Return C-cost: positive value = potential improvement from optimal covariance
+```
+
+**Mathematical Basis:**
+```
+C-Cost = max_{π∈pairings} mean_t[ r(a^{π}_t) ] - mean_t[ r(a_t) ]
+
+Where:
+- π: permutation of action values that optimizes covariance structure
+- a^{π}_t: trial t's action with permuted dimensional pairings
+- Optimization via greedy pairing across dimensions
+```
+
+**Implementation Details:**
+- Use `scipy.optimize` or custom greedy algorithm
+- For dimensions 1-2 (Skittles task), exhaustive pairing feasible
+- For higher dimensions (Arc task: 12, Cursor: 4), use greedy heuristic
+- Store optimal covariance structure in intermediate matrix for analysis
+- Complexity: O(n²) for exhaustive, O(n×d) for greedy across d dimensions
+
+---
+
+## 4. Optimization Strategy Details
+
+### 4.1 Scipy Integration
+
+**Required Imports:**
+```python
+from scipy.optimize import minimize, minimize_scalar, brent
+```
+
+**Function Mappings:**
+```python
+t_cost:     minimize_scalar or minimize  # 1D search
+n_cost:     minimize_scalar              # Scalar optimization
+c_cost:     minimize with custom method  # Multi-dimensional if needed
+```
+
+**Optimization Parameters (from config.yaml):**
+```yaml
+training:
+  ppo_epsilon: 0.1  # Bound for translation magnitude
+optimization:
+  max_iter: 100     # Search iterations
+  tolerance: 1e-4   # Convergence criterion
+```
+
+### 4.2 Reward Function Simulation
+
+**Key Implementation Detail:**
+When optimizing translations, scaling, or pairings, the reward must be recomputed for each candidate action configuration. This requires:
+
+1. Re-simulate trajectories for modified actions (Skittles: spring dynamics, Cursor: bimanual control, Arc: submovements)
+2. Compute negative minimum distance (Skittles) as reward signal
+3. Ensure numerical stability in reward computation
+
+**Interface:**
+```python
+def compute_reward(action, state=None, task_simulator=None) -> float:
+    """Simulate action and return reward value"""
+    # Call appropriate task simulator (Skittles/Cursor/Arc)
+    # Returns scalar reward based on task physics
+```
+
+---
+
+## 5. Block-Processing and Aggregation
+
+### 5.1 Trial Grouping Logic
+
+**Algorithm:**
+```python
+blocks = []
+for i in range(0, len(trials), block_size):
+    block_trials = trials[i:i+block_size]
+    # Pad if needed to reach block_size:
+    while len(block_trials) < block_size:
+        block_trials.append(trials[-1])  # Use last trial as filler
+    blocks.append(block_trials)
+
+return blocks
+```
+
+### 5.2 Aggregation Strategy
+
+**Output Format:**
+```python
+def compute_costs():
+    # Returns per-block metrics
+    block_results = []
+    for block in blocks:
+        if len(block) >= min_trials:
+            t_result = compute_t_cost(block)
+            n_result = compute_n_cost(block)
+            c_result = compute_c_cost(block)
+            block_results.append({
+                't_cost': t_result,
+                'n_cost': n_result,
+                'c_cost': c_result
+            })
+    
+    # Return overall mean
+    return {
+        't_cost': np.mean([r['t_cost'] for r in block_results]),
+        'n_cost': np.mean([r['n_cost'] for r in block_results]),
+        'c_cost': np.mean([r['c_cost'] for r in block_results]),
+        'blocks': len(block_results)
+    }
+```
+
+---
+
+## 6. Error Handling and Edge Cases
+
+### 6.1 Input Validation
+
+```python
+def __init__(trials, block_size=60):
+    if len(trials) == 0:
+        raise ValueError("Trial list cannot be empty")
+    
+    action_dims = [len(t.action) for t in trials]
+    if not all(d == action_dims[0] for d in action_dims):
+        raise ValueError(f"Non-uniform action dimensions: {set(action_dims)}")
+    
+    if len(trials) < block_size:
+        raise ValueError(f"Insufficient trials: {len(trials)} < {block_size} required")
+```
+
+### 6.2 Reward Simulation Errors
+
+```python
+def compute_costs():
+    for block in self.blocks:
+        try:
+            t_cost = self._optimize_mean_translation(block)
+            n_cost = self._optimize_variance_scaling(block)
+            c_cost = self._optimize_covariance_pairing(block)
+            results.append(...)
+        except OptimizationError:
+            # Log failure, skip block, assign N-cost as 0
+            import warnings
+            warnings.warn("Optimization failed for block, skipping")
+            continue
+```
+
+### 6.3 Numerical Stability
+
+```python
+# Prevent division by zero in variance calculations
+if np.std(actions[:, j]) < 1e-10:
+    # Set to minimum stable value
+    variance_bounds[j] = 1e-8
+
+# Prevent negative variance in scaling
+scaling_parameter = max(scaling_parameter, 1e-6)
+```
+
+---
+
+## 7. Implementation Priorities and Sequence
+
+### 7.1 Phase 1: Core Framework
+1. Implement `__init__` with validation
+2. Implement `compute_costs()` orchestration
+3. Implement `compute_t_cost()` for Skittles task (2D)
+
+### 7.2 Phase 2: Optimization Integration
+1. Integrate scipy.optimize for all three cost computations
+2. Implement reward computation for optimized action configurations
+3. Add bounds and constraints from config.yaml
+
+### 7.3 Phase 3: Task Extension
+1. Implement C-Cost for 2D (Skittles), 4D (Cursor), 12D (Arc)
+2. Optimize greedy pairing for higher dimensions
+3. Ensure efficiency for 60-trial blocks
+
+---
+
+## 8. Testing Strategy
+
+### 8.1 Unit Tests
+
+```python
+def test_t_cost_identical_actions():
+    # All actions identical, should return 0 cost
+    trials = [Trial(action=[1.0, 2.0], reward=1.0) for _ in range(60)]
+    result = compute_costs()
+    assert result['t_cost'] == 0.0
+
+def test_n_cost_uniform_variance():
+    # Uniform variance should minimize n_cost
+    trials = [Trial(action=[0.0 + noise, 0.0 + noise], reward=1.0-|noise|) 
+              for noise in [0.1]*60]
+    result = compute_costs()
+    assert result['n_cost'] < result['t_cost']
+```
+
+### 8.2 Integration Tests
+
+```python
+def test_full_pipeline():
+    # Run 2000 Skittles trials
+    # Generate TNC costs per 60-trial block
+    # Verify learning dynamics match paper expectations
+    # T-Cost should decrease first, followed by N/C-Cost
+```
+
+---
+
+## 9. Configuration File Dependencies
+
+**Key Configuration Sections:**
+```yaml
+training:
+  block_size: 60
+  ppo_epsilon: 0.1
+
+arc:
+  evaluation_interval: 120
+```
+
+**Implementation Mapping:**
+```python
+block_size = config['training']['block_size']  # Default 60
+if task_name == 'arc':
+    block_size = config['arc']['evaluation_interval']  # Override 120
+
+ppo_epsilon = config['training']['ppo_epsilon']  # 0.1 for bounds
+```
+
+---
+
+## 10. Critical Design Decisions
+
+### 10.1 Greedy vs Exhaustive Covariance Search
+- **Decision:** Use greedy pairing for >2 action dimensions
+- **Rationale:** Exhaustive pairing O(n!) becomes infeasible for Arc task (12 dimensions)
+- **Fallback:** Provide exhaustive implementation for 2D Skittles task verification
+
+### 10.2 Optimization Method Selection
+- **Decision:** Use `scipy.optimize.minimize_scalar` for T/N-Cost, custom optimizer for C-Cost
+- **Rationale:** T/N-Cost are scalar searches; C-Cost requires custom greedy algorithm
+- **Alternative:** Auto-differentiation via PyTorch for gradient-based optimization
+
+### 10.3 Reward Recalculation Overhead
+- **Decision:** Cache simulation results where possible to avoid recomputation
+- **Rationale:** Re-running physics simulation (Skittles spring dynamics) is expensive
+- **Trade-off:** More memory vs faster optimization; default to caching
+
+---
+
+## 11. Final Implementation Notes
+
+### 11.1 Class Structure
+```python
+class TNCAnalysis:
+    def __init__(self, trials: List[Trial], block_size: int = 60):
+        """Initialize with validation and block partitioning"""
+        self.trials = self._validate_trials(trials)
+        self.block_size = block_size
+        self.blocks = self._partition_into_blocks()
+        self.n_blocks = len(self.blocks)
+    
+    def compute_costs(self, task_name: str = 'skittles') -> dict:
+        """Orchestrate cost computation per block"""
+        # Calls _compute_t_cost, _compute_n_cost, _compute_c_cost
+        # Returns aggregated results
+        
+    def _compute_t_cost(self, block: List[Trial]) -> float:
+        """Optimize mean translation in action space"""
+        # scipy.optimize with PPO-like bounds
+        
+    def _compute_n_cost(self, block: List[Trial]) -> float:
+        """Optimize uniform variance scaling"""
+        # scipy.optimize.minimize_scalar (1D)
+        
+    def _compute_c_cost(self, block: List[Trial]) -> float:
+        """Optimize covariance structure via greedy pairing"""
+        # Custom greedy algorithm
+```
+
+### 11.2 Performance Considerations
+- **Block size optimization:** 60 trials balances resolution vs computational cost
+- **Parallelization:** Consider multiprocessing for independent block computations
+- **Caching:** Cache reward computation for repeated optimizations
+
+### 11.3 Compatibility Matrix
+- **Skittles (2D):** All three costs computable via exhaustive search
+- **Cursor (4D):** C-cost via greedy pairing (exhaustive infeasible)
+- **Arc (12D):** C-cost via greedy pairing only
+
+This logic analysis provides the foundation for implementing `analysis/tnc_costs.py` with clear mathematical basis, configuration dependencies, and implementation priorities aligned with the paper's methodology.

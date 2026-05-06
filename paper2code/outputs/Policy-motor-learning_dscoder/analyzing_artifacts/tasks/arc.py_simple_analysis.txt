@@ -1,0 +1,170 @@
+# Logic Analysis: tasks/arc.py
+
+## 1. Overview and Class Responsibility
+**Class:** `ArcSimulation`
+**Purpose:** Implements the physics simulation for the precision motor execution task (Arc Task). It bridges the gap between the policy-gradient learner (policy parameters) and the reward signal required for learning.
+**Core Responsibilities:**
+1.  **Simulation of Arm Dynamics:** Model the wrist dynamics using an optimal feedback control framework with intermittenly-updated movement goals (subgoals).
+2.  **Trajectory Generation:** Generate movement trajectories from a sequence of pre-planned subgoals (action space = 12D).
+3.  **Reward Computation:** Calculate the scalar reward based on the composite cost function (arc penalty, jerk penalty, endpoint cost) as defined in the paper.
+4.  **Success Evaluation:** Determine if a movement trajectory stayed within the channel boundaries.
+
+## 2. Configuration Parameter Mapping
+All configuration values must be loaded from the provided `config.yaml` file. The analysis below assumes the `ArcSimulation` class constructor receives a `config_dict` containing these keys.
+
+| Section | Config Key | Variable Name | Default/Value from YAML | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| **Movement Model** | `movement_model.submovements` | `n_submovements` | `6` | Total number of submovements (780ms / 130ms). |
+| | `movement_model.submovement_duration` | `sub_duration_ms` | `130` | Duration of each submovement. |
+| | `movement_model.total_duration` | `total_duration_ms` | `780` | Total movement time. |
+| | `movement_model.control_horizon` | `control_horizon_ms` | `280` | Horizon for optimal controller. |
+| **Physics** | `physics_params.inertia` | `inertia` | `1.0` | Wrist inertia (kg*m²). |
+| | `physics_params.viscosity` | `viscosity` | `0.5` | Wrist viscosity coefficient. |
+| **Rewards** | `reward_weights.arc_penalty` | `w_arc` | `1.0` | Weight for radial deviation penalty. |
+| | `reward_weights.jerk_penalty` | `w_jerk` | `1.0` | Weight for jerk penalty. |
+| **Evaluation** | `evaluation_interval` | `eval_interval` | `120` | Trials per block for success rate calculation. |
+
+## 3. Core Logic Implementation Details
+
+### 3.1 Initialization (`__init__`)
+**Inputs:** Configuration dictionary (`physics_params`, `movement_model`, `reward_weights`).
+**Tasks:**
+1.  **Parameter Setup:** Initialize attributes `n_submovements=6`, `sub_duration=0.130s`, `timestep=0.001s`.
+2.  **System Matrices (A, B):**
+    *   Construct continuous state matrix $A$ based on inertia ($I$) and viscosity ($l$).
+    *   State vector per dimension: $[x, \dot{x}, m_1, m_2, g]^T$. Total 5 states per dimension.
+    *   Two dimensions $\rightarrow$ 8 physical states + 1 goal state (incorporated into dynamics). *Correction based on Design:* Design specifies "dynamical system with state comprising position, velocity, muscle states" and "extend to two dimensions by doubling the number of states".
+    *   **Matrix Construction:** Use the standard second-order dynamics equation $I\ddot{\theta} + l\dot{\theta} = \tau$. In state space:
+        $$ \dot{x} = \begin{bmatrix} 0 & 1 & 0 & 0 \\ -1/I & -l/I & -1/I & 0 \\ 0 & 1 & -1 & 0 \\ 0 & 0 & 0 & -1 \end{bmatrix} x + \begin{bmatrix} 0 \\ 1 \\ 0 \\ 1 \end{bmatrix} u $$
+        *(Note: Exact matrix entries depend on the specific Guigon/OFC model implementation; use paper reference as baseline).*
+    *   **Control Matrix:** $B$ input mapping torque to acceleration.
+3.  **Discretization:**
+    *   Compute discrete state transition matrix $\Phi = \exp(A \cdot \Delta t)$ using `scipy.linalg.expm`.
+    *   This matrix is used to propagate state forward in the simulation loop.
+4.  **Optimal Controller ($L$):**
+    *   Precompute time-varying feedback gains $L_t$ using the Riccati equation over a horizon of 280ms.
+    *   These gains dictate control inputs $u_t = -L_t x_t$ during the submovements. The policy action (subgoals) overrides the target goal state within this feedback loop.
+5.  **Arc Geometry:**
+    *   Define the "channel" boundaries. This is critical for `evaluate_success`.
+    *   *Assumption:* Channel is a semi-circle defined by a radius and angular width (e.g., center at (0,0), radius defined by paper or standard geometry). **Action:** Needs specific channel width assumption if not provided by external config (see "Unclear Items" below).
+
+### 3.2 Generation of Movement (`generate_trajectory`)
+**Input:** Sequence of 6 2D subgoals $G = [g_1, g_2, \dots, g_6]$. Each $g_i$ is a 2D vector. Total action dimension = 12.
+**Logic Flow:**
+1.  **Initialize Sim:** Reset state to initial position/velocity (start of channel). Set goal to the first subgoal $g_1$.
+2.  **Iterate Through Submovements:**
+    *   Loop `i` from 0 to 5.
+    *   **Set Goal:** Update the current goal state $g$ in the system state vector to $g_{i+1}$ every `sub_duration` (130ms). Paper states 6 submovements.
+    *   **Simulate:** Advance the simulation loop for `sub_duration / timestep` (130 steps).
+    *   **Optimal Control:** At each internal step $t$:
+        *   Compute control command $u_t = \text{OptimalGain}_t \cdot (x_{current} - g_{i+1})$. (Simplified logic; actual implementation uses Riccati $L_t$ applied to current state error).
+        *   Apply control torque to the arm dynamics.
+        *   Propagate state using discrete transition matrix $\Phi$.
+    *   **Store Trajectory:** Append state positions to a trajectory list.
+3.  **Output:** Return `trajectory` (tensor/list of positions) and final state $x_T$.
+4.  **Initial Policy:** Per paper, initialize `mu_0` as equally-spaced points along the arc center. This can be handled by an optional `init_subgoals()` method.
+
+### 3.3 Reward Computation (`compute_reward`)
+**Logic Flow:**
+1.  **Iterate Trajectory:** Compute costs for all timesteps.
+2.  **Arc Penalty ($R_{arc}$):**
+    *   Calculate radial distance $\rho_t$ from the arc center for each position.
+    *   $Cost = w_{arc} \cdot \sum \rho_t^2$ (penalize deviation from center).
+3.  **Jerk Penalty ($R_{jerk}$):**
+    *   Calculate jerk (change in acceleration or derivative of control signal).
+    *   $Cost = w_{jerk} \cdot \sum \|\dot{u}_t\|^2$ (Simplified as variance of torque).
+4.  **Endpoint Cost ($R_{end}$):**
+    *   Evaluate state cost at the end of the movement (after 780ms).
+    *   $R_{end} = - (x_T^T Q x_T)$, where $Q$ is the state penalty matrix.
+5.  **Total Reward:** Sum all components. Note: The paper frames this as "reward = negative cost", so maximize sum.
+    *   $R = R_{arc} + R_{jerk} + R_{end}$.
+6.  **Normalization:** Ensure reward is scaled appropriately for policy-gradient updates (paper uses $\alpha=0.2$, implies standardizing reward scale isn't strictly required, but numerical stability is).
+
+### 3.4 Success Evaluation (`evaluate_success`)
+**Input:** Trajectory from `generate_trajectory`.
+**Logic:**
+1.  **Boundary Check:** Check every point in the trajectory against the channel boundaries (angular and radial limits).
+2.  **Status:** Return `True` if all points are within bounds, `False` otherwise.
+3.  **Metric:** Used for the "Fraction of trials successfully remaining within the channel" metric (100 experiments averaged at 1.0).
+
+## 4. Dependencies and Implementation Constraints
+
+### 4.1 Dependencies
+*   **`torch.Tensor`:** Used for differentiable operations if automatic differentiation is required for gradients (Paper mentions PyTorch for gradient calculations confirmation). State vectors and subgoals should be tensors.
+*   **`scipy.linalg.expm`:** Required for computing the matrix exponential $e^{A \Delta t}$ for the stable discretization of the continuous dynamics.
+*   **`numpy`:** Used for general matrix manipulations (A, B, Q construction).
+*   **`scipy.optimize`:** (Optional) If Riccati solver needs custom implementation, though closed-form solutions or `scipy`'s `solve_continuous_are` might work. Paper mentions "Riccati equations".
+
+### 4.2 Algorithm Constraints
+*   **Stability:** The PPO-like constraint (epsilon=0.1) mentioned in the general plan applies to the *policy updates* in `PolicyGradientPolicy`, but within the *simulation* in `ArcSimulation`, the focus is on numerical stability of the integration ($dt=0.001$s).
+*   **Differentiability:** The simulation should ideally be differentiable with respect to the subgoals if we were training the simulation parameters; however, for RL, we treat the dynamics as fixed and compute gradients of the policy. *Crucial:* Use detached tensors for dynamics calculations to avoid unintended backpropagation through the physics engine unless PyTorch's `torch.autograd` is used for the Riccati solver as well. The design notes: "Gradient calculations were confirmed using an automatic differentiation tool (pytorch)".
+*   **State Representation:** 12D action space. 12 learnable parameters in the policy for the mean, 12 for covariance log-eigenvalues.
+
+## 5. Logic for Unclear Items & Assumptions
+
+1.  **Channel Width:**
+    *   *Issue:* Exact channel dimensions (width, radius) are not explicitly in `config.yaml`.
+    *   *Assumption:* We define a standard "arc task" geometry. E.g., center at origin, radius $R=0.2m$, angular width $\theta \in [-45^\circ, 45^\circ]$.
+    *   *Validation:* Code must allow overriding these geometry parameters via `config.yaml` (e.g., add `geometry: {radius: ..., angle_width: ...}`).
+
+2.  **Optimal Control Matrices ($A, B, Q$):**
+    *   *Issue:* Exact coefficients for the muscle state model are not fully parsed from the text (symbols like `#` obscure values).
+    *   *Action:* Use a standard biomechanical model (e.g., $\dot{x} = Ax + Bu$ where $A$ is $4\times4$ per dimension) with $I$ and $l$ as given. $Q$ is the state penalty matrix used in the endpoint reward. Default $Q$ values should be used to ensure endpoint error drives learning.
+
+3.  **Jerk Calculation:**
+    *   *Issue:* Specific "movement jerk" penalty definition varies.
+    *   *Assumption:* Penalize the change in control signals ($u$) or the acceleration of the endpoint over time. We will use $\|\dot{u}\|^2$ or $\|\ddot{\theta}\|^2$ as a proxy for effort/jerk.
+
+4.  **Matrix Exponentials:**
+    *   *Logic:* Instead of integrating the ODE with Euler/Runge-Kutta, we use the analytical solution of the linear system over each 1ms interval:
+        $$ x_{t+1} = \Phi x_t + \Gamma u_t $$
+        where $\Phi = e^{A \Delta t}$ and $\Gamma = \int_0^{\Delta t} e^{A\tau} d\tau B$.
+    *   *Implementation:* Use `scipy.linalg.expm` for $\Phi$ and `scipy` for $\Gamma$.
+
+## 6. Method Sequence Diagram
+
+1.  **Setup:**
+    *   `__init__`: Load config -> Set Physics -> Precompute Riccati Gains ($L_t$).
+2.  **Trial Loop:**
+    *   `step(subgoals)`: Receive 12D action.
+    *   `generate_trajectory`:
+        *   Break 12D into 6 goals ($g_i$).
+        *   Initialize start state.
+        *   Loop 130ms submovements: Update goal, apply control $u_t = -L_t x_t + \text{feedforward}(g_i)$, propagate state.
+    *   `compute_reward`:
+        *   Calculate Arc Cost, Jerk Cost, Endpoint Cost.
+        *   Return scalar reward.
+    *   `evaluate_success`: Check boundary conditions on trajectory.
+
+## 7. Data Structures
+*   **State Vector:** `torch.Tensor` of shape `(n_dims * n_muscles + 2, 1)` where $n_muscles=2$. Per dimension: `[pos, vel, m1, m2]`.
+*   **Action Vector:** `torch.Tensor` of shape `(12,)`. Flattened `[g1_x, g1_y, ..., g6_x, g6_y]`.
+*   **Matrix Objects:**
+    *   `A_matrix`: `torch.Tensor` (state transition).
+    *   `Q_matrix`: `torch.Tensor` (state penalty).
+    *   `L_matrix`: `torch.Tensor` list (feedback gains for each timestep).
+
+## 8. Code Integration Notes
+*   The `ArcSimulation` class should be instantiated inside `main.py` or `Experiment`.
+*   It should be compatible with the `PolicyGradientPolicy` from `rl/core/policy.py` (accepting 12D actions, returning rewards).
+*   Use `seed` control for `numpy.random` and `torch.manual_seed` to ensure reproducibility (Paper mentions reproducibility importance).
+*   The config key `reward_weights` should be parsed specifically: `w_arc` and `w_jerk`.
+*   If `scipy` matrix operations return NumPy arrays, convert them to `torch.Tensor` for gradient tracking compatibility if needed, or keep them NumPy for speed (simulation is fast). Given the paper mentions PyTorch for differentiation, assume simulation tensors are required.
+
+## 9. Testing and Validation
+*   **Unit Test:** Verify that with subgoals in the center of the arc, the reward is maximized (minimal cost).
+*   **Unit Test:** Verify that subgoals far outside the channel result in low reward/failure.
+*   **Integration Test:** Ensure that a naive policy (random subgoals) produces a valid trajectory and reward.
+*   **Visual Test:** Plot the resulting trajectories to compare with Figure 4C of the paper (should look like a smooth arc).
+
+## 10. Summary of Actionable Steps for Developer
+1.  **Import:** `scipy.linalg`, `torch`, `numpy`, `matplotlib`.
+2.  **Define:** `ArcSimulation` class inheriting from any base Task (if applicable) or standalone logic.
+3.  **Implement `__init__`:** Parse physics/weights, build A/B/Q matrices, run `linalg.expm` for $\Phi$.
+4.  **Implement `generate_trajectory`:** The core simulation loop. Use a loop over 0..130ms chunks.
+5.  **Implement `compute_reward`:** Calculate the 3 penalty terms.
+6.  **Implement `evaluate_success`:** Threshold check against channel width.
+7.  **Validate:** Ensure output dimensions match action space dimensions from config.
+8.  **Handle Unclear Items:** Add fallback defaults for channel geometry and muscle dynamics if explicit values are missing from config. Define channel width as a reasonable default (e.g., ±0.05m from arc center) and note this in the documentation.
+
+This analysis ensures that the `ArcSimulation` logic is robust, aligned with the scientific theory of the paper, and strictly follows the provided configuration and design specifications.

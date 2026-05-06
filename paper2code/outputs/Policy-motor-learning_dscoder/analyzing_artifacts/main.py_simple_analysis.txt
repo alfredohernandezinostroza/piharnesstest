@@ -1,0 +1,418 @@
+# Logic Analysis for main.py
+
+## 1. Module Purpose and Responsibilities
+
+### 1.1 High-Level Function
+The `Main` class serves as the central orchestration point for reproducing the policy-gradient RL experiments described in the paper. It integrates:
+- **Policy gradient framework**: Gaussian policy with learnable mean/covariance
+- **Task simulations**: Three distinct motor learning tasks with different physics
+- **Training loops**: Trial-by-trial learning with baseline reward tracking
+- **Analysis pipelines**: TNC-cost decomposition and bias-variance decomposition
+- **Visualization**: Output generation matching paper figures
+
+### 1.2 Core Responsibility Chain
+```
+Main → (config loading) → PolicyGradientPolicy + RewardBaseline + Trainer → TNCAnalysis / BiasVarianceAnalysis → Visualization
+```
+
+---
+
+## 2. Main Class Structure Design
+
+### 2.1 Class Interface Mapping (from design specification)
+```python
+class Main:
+    # Required methods from design
+    def __init__(self, config: dict): None
+    def run_experiment(self, task_name: str): dict
+    def run_skittles(self): dict
+    def run_cursor(self): dict
+    def run_arc(self): dict
+```
+
+### 2.2 Internal Dependencies
+| Dependency | Source | Purpose |
+|------------|--------|---------|
+| `PolicyGradientPolicy` | rl/core/policy.py | Gaussian policy management |
+| `RewardBaseline` | rl/core/baseline.py | Running average reward tracking |
+| `Trainer` | rl/core/updates.py (used internally) | Experiment loop coordination |
+| `SkittlesSimulation` | tasks/skittles.py | Task 1 physics & reward |
+| `CursorSimulation` | tasks/cursor.py | Task 2 physics & reward |
+| `ArcSimulation` | tasks/arc.py | Task 3 physics & reward |
+| `TNCAnalysis` | analysis/tnc_costs.py | Performance decomposition |
+| `BiasVarianceAnalysis` | analysis/bias_variance.py | Error decomposition |
+| `configuration` | config.yaml | Hyperparameter source |
+
+---
+
+## 3. Detailed Module Integration Flow
+
+### 3.1 Initialization Phase (`__init__`)
+
+**Logic Sequence:**
+```
+1. Load configuration from config.yaml via Hydra or PyYAML
+2. Extract task-specific hyperparameters from training section
+3. Store config for use across all experiment methods
+4. Initialize output directory structure
+```
+
+**Configuration Parameters to Extract:**
+| Parameter | Config Path | Default from config.yaml | Usage |
+|-----------|-------------|-------------------------|-------|
+| baseline_beta | training.baseline_beta | 0.95 | Baseline reward smoothing |
+| ppo_epsilon | training.ppo_epsilon | 0.1 | PPO-like update bound |
+| learning_rates | training.learning_rates | dict per task | Policy gradient step size |
+| trials | training.trials | dict per task | Number of learning trials |
+| block_size | training.block_size | 60 | TNC analysis block grouping |
+
+**Critical Alignment:** Must use ONLY values from config.yaml. No hardcoding of hyperparameters.
+
+### 3.2 Task-Specific Setup (`run_skittles`, `run_cursor`, `run_arc`)
+
+Each method requires:
+1. **Physics parameter extraction** from config.yaml:
+   ```yaml
+   tasks.skittles.physics_params:  # All physics parameters
+   tasks.cursor.basis_functions:   # Von Mises basis functions
+   tasks.arc.physics_params:        # Optimal feedback control
+   ```
+
+2. **Policy initialization**:
+   - SkiGles: 2D action space, state-independent, 5 policy parameters total
+   - Cursor: 4D action space, state-dependent, basis function weights
+   - Arc: 12D action space (6 subgoals × 2D), 24 total parameters
+
+3. **Baseline initialization**:
+   - Initialize with `beta=0.95` for all tasks
+   - Initial value = 0.0 (configurable)
+
+### 3.3 Training Loop Integration (`run_experiment`)
+
+**Trial-by-trial flow (from design sequence diagram):**
+
+```
+For each trial (1 to N):
+    1. Policy sampling: sample(action, state)
+    2. Task simulation: execute(velocity, angle) or step
+    3. Reward computation: calculate task-specific reward
+    4. Baseline update: get baseline and compute RPE
+    5. Policy update: apply policy gradient with RPE
+    6. Tracer logging: collect performance metrics
+    7. Baseline refresh: update running average RPE
+```
+
+**Per-Task Trial Counts (from config.yaml):**
+- SkiGles: 2000 trials
+- Cursor: 2500 trials  
+- Arc: 1000 trials
+
+**Learning Rate Configuration:**
+```python
+learning_rates = {
+    'skittles': 0.07,      # shared for mean and variance
+    'cursor_mean': 0.1,    # for weight parameters
+    'cursor_variance': 0.02,  # for covariance parameters
+    'arc': 0.2             # for both mean and variance
+}
+```
+
+### 3.4 Post-Training Analysis Integration
+
+**TNC-Cost Decomposition (Tasks 1 & 2):**
+```
+Block grouping: 60 trials per block
+Analysis required:
+    - T-Cost: Optimal translation in action space
+    - N-Cost: Optimal uniform scaling of variance
+    - C-Cost: Optimal covariance structure (greedy pairing)
+```
+
+**Bias-Variance Decomposition (Tasks 2 & 3):**
+```
+Total Error = Bias² + Variance
+- Bias: Mean squared deviation from target
+- Variance: Trial-to-trial variability
+```
+
+**Task-Specific Analysis Adjustments:**
+- Task 1 (SkiGles): 60-trial blocks, TNC analysis
+- Task 2 (Cursor): 60-trial blocks, TNC + Bias-Variance
+- Task 3 (Arc): 120-trial blocks (from config), Success rate analysis
+
+### 3.5 Visualization Output
+
+**Required Plot Types:**
+1. Learning curves across trials (per block average)
+2. TNC-cost decomposition charts
+3. Bias-variance decomposition over time
+4. Policy parameter convergence visualization
+5. Task-specific output (trajectory for Arc, action scatter for SkiGles, cursor position for Cursor)
+
+**Seaborn/Matplotlib Integration:**
+```python
+- Shaded confidence regions (stderr across participants/models)
+- Line plots for learning curves
+- Bar plots for cost decomposition
+- Scatter plots for initial policy matching
+```
+
+---
+
+## 4. Critical Logic Points & Edge Cases
+
+### 4.1 Configuration Consistency Checks
+
+**Pre-training validation:**
+```python
+Validate: 
+    - learning_rates exist for all specified tasks
+    - trials > 0 for all tasks
+    - block_size > 0 and divides evenly into trials
+    - physics parameters within valid ranges (mass > 0, stiffness > 0)
+```
+
+### 4.2 Task Initialization Dependencies
+
+**SkiGles Task:**
+```
+Requires: paddles_length=0.4m, ball_mass=0.1kg, spring_stiffness=1.0N/m, skittle_offset
+Policy normalization: subtract initial mean, divide by initial std dev
+```
+
+**Cursor Task:**
+```
+Requires: 31 von Mises basis functions, kappa=5, ridge regression for initialization
+Initial policy fitting: first 120 trials of human data
+Separate learning rates: mean vs variance
+```
+
+**Arc Task:**
+```
+Requires: 6 submovements × 130ms, control horizon 280ms, inertia=1.0kg*m²
+Reward function: w_arc, w_jerk weights from config (both = 1.0)
+Success threshold: channel boundary conditions need clarification
+```
+
+### 4.3 Baseline Management Strategy
+
+**Per-trial baseline updates:**
+```
+Update rule: r̄_{i+1} = (1-β)r̄_i + βr(s_i, a_i)
+Where β = baseline_beta from config (0.95 for all tasks)
+Initial value: 0.0
+```
+
+**Per-state baseline (Cursor task):**
+```
+Separate baseline for each target angle (state)
+Uses same basis functions for value estimation
+Slower learning (α_var = 0.02 vs α_mean = 0.1)
+```
+
+### 4.4 PPO-Like Constraint Implementation
+
+**Update bound enforcement:**
+```python
+|Δμ| ≤ ε × std_dev
+Where ε = ppo_epsilon from config (0.1)
+Applies only to mean parameter updates
+Ensures numerical stability
+```
+
+### 4.5 Analysis Integration Points
+
+**TNC Analysis After Training:**
+```
+Block grouping: 60 trials (or specified block_size)
+For each block:
+    - T-Cost: optimize translation in action space
+    - N-Cost: optimize variance scaling
+    - C-Cost: optimize covariance via greedy pairing
+Returns list of dicts, one per block
+```
+
+**Bias-Variance Analysis:**
+```
+Per block:
+    - Mean squared angular deviation (bias)
+    - Variance around mean (variability)
+Returns: {total_error: float, bias: float, variance: float}
+```
+
+---
+
+## 5. Error Handling and Validation
+
+### 5.1 Configuration Validation
+```python
+# Required checks before experiment execution:
+1. All required task parameters present in config
+2. Learning rates are positive floats
+3. Trial counts are positive integers
+4. Block sizes are positive integers > 0
+5. Physics parameters within valid ranges
+```
+
+### 5.2 Task-Specific Validation
+```python
+# SkiGles: mass > 0, stiffness > 0, skittle position valid
+# Cursor: basis functions count ≥ 1, kappa > 0
+# Arc: submovements > 0, physics parameters positive
+```
+
+### 5.3 Analysis Validation
+```python
+# Ensure sufficient data for decomposition:
+1. Minimum trials per block must divide total trials
+2. At least 2 blocks required for meaningful analysis
+3. Valid trajectory data must exist for each trial
+```
+
+---
+
+## 6. Output Management and Persistence
+
+### 6.1 Output Structure
+```
+output/
+├── {task_name}_trials_2025/
+├── {task_name}_tnc_costs.csv
+├── {task_name}_bias_variance.csv
+├── {task_name}_learning_curves.pdf
+└── {task_name}_policy_parameters.pkl
+```
+
+### 6.2 Data Persistence Requirements
+```python
+# Must save:
+1. Trial-by-trial reward sequence
+2. Per-block performance metrics
+3. Final policy parameters
+4. Analysis results (TNC costs, bias-variance)
+5. Plot figures in standard paper format
+```
+
+### 6.3 Random Seed Management
+```python
+# Enable reproducibility:
+1. Set random seeds for numpy, torch
+2. Record seed value in output metadata
+3. Document all stochastic initialization
+```
+
+---
+
+## 7. Interface Compliance Verification
+
+**Must NOT:**
+- Add methods not in design specification
+- Change class interfaces from design
+- Use public functions not specified in design
+- Override configuration values from config.yaml
+
+**Must:**
+- Follow exact class signatures from design
+- Use all specified dependencies
+- Maintain separation of concerns as defined
+- Respect config.yaml as single source of truth for hyperparameters
+
+---
+
+## 8. Implementation Priority and Dependencies
+
+### 8.1 Execution Order
+```
+1. Configuration loading (required by all)
+2. PolicyGradientPolicy initialization (required for training)
+3. RewardBaseline initialization (required for training)
+4. Task-specific simulation initialization (required for sampling)
+5. Training loop execution (core experiment)
+6. Analysis pipeline execution (post-training)
+7. Visualization generation (optional, if save_plots=True)
+```
+
+### 8.2 Circular Dependency Prevention
+```
+PolicyGradientPolicy → SkittlesSimulation: uses for forward passes
+PolicyGradientPolicy → CursorSimulation: uses for state-dependent forward
+PolicyGradientPolicy → ArcSimulation: uses for trajectory generation
+
+Trainer → PolicyGradientPolicy: learns parameters
+Trainer → RewardBaseline: learns baseline
+
+Prevent circular imports by organizing import order correctly
+```
+
+### 8.3 Performance Considerations
+```
+- Trial count: up to 2500 (Cursor task)
+- Policy complexity: up to 24 parameters (Arc task)
+- Analysis overhead: TNC optimization per block
+- Solution: Use vectorized torch operations, minimize Python loops
+```
+
+---
+
+## 9. Summary of Logic Flow for main.py
+
+```
+Main(config)
+│
+├─__init__(config: dict)
+│   ├─Load configuration from config.yaml
+│   ├─Extract hyperparameters:
+│   │   ├─training.baseline_beta (0.95)
+│   │   ├─training.ppo_epsilon (0.1)
+│   │   ├─training.learning_rates (dict per task)
+│   │   └─training.trials (dict per task)
+│   ├─Validate configuration
+│   └─Store for all experiment methods
+│
+├─run_experiment(task_name: str)
+│   ├─Dispatch to task-specific method:
+│   │   ├─if skittles → run_skittles()
+│   │   ├─if cursor → run_cursor()
+│   │   └─if arc → run_arc()
+│   ├─Initialize policy + baseline + task
+│   ├─Execute training loop
+│   ├─Run post-training analysis
+│   └─Save results
+│
+├─run_skittles(): dict
+│   ├─Extract skittles physics params
+│   ├─Initialize Policy (2D, state-independent, α=0.07)
+│   ├─Initialize SkittlesSimulation
+│   ├─Run 2000 training trials
+│   ├─Run TNC analysis (60-trial blocks)
+│   └─Save results dict
+│
+├─run_cursor(): dict
+│   ├─Extract cursor basis functions (von Mises, κ=5)
+│   ├─Initialize Policy (4D, state-dependent, α_mean=0.1, α_var=0.02)
+│   ├─Initialize CursorSimulation
+│   ├─Fit initial policy to human data (first 120 trials)
+│   ├─Run 2500 training trials
+│   ├─Run TNC + bias-variance analysis
+│   └─Save results dict
+│
+├─run_arc(): dict
+│   ├─Extract arc physics params (inertia=1.0, viscosity=0.5)
+│   ├─Initialize Policy (12D, subgoals, α=0.2)
+│   ├─Initialize ArcSimulation
+│   ├─Run 1000 training trials
+│   ├─Run success rate analysis (120-trial blocks)
+│   └─Save results dict
+│
+└─Run analysis methods (shared)
+    ├─TNCAnalysis(trials, block_size=60)
+    │   ├─compute_t_cost()
+    │   ├─compute_n_cost()
+    │   └─compute_c_cost()
+    │
+    └─BiasVarianceAnalysis(trials)
+        ├─compute_bias()
+        └─compute_variance()
+```
+
+This logic analysis establishes the exact blueprint for `main.py` implementation, ensuring strict compliance with the design specification, config.yaml settings, and paper methodology while maintaining clear, implementable logic for code development.

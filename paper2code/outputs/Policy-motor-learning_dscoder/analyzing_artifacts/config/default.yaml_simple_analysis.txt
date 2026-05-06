@@ -1,0 +1,711 @@
+# Comprehensive Logic Analysis for Policy-Gradient RL Motor Skill Learning Reproduction
+
+## 1. Policy Gradient Core Framework
+
+### 1.1 Policy Structure Analysis
+
+From the paper, policy is specified as a multivariate Gaussian:
+```
+π(a|s) ~ N(μ, Σ)
+```
+
+**Implementation Logic by Task:**
+
+| Task | Action Space | State Dependence | Parameters |
+|------|--------------|------------------|------------|
+| SkiGles | 2D [v, φ] | None | 5 total (2 mean + 3 covariance) |
+| Cursor | 4D [a_Lx, a_Ly, a_Rx, a_Ry] | Yes, target angle | 62 weight params + 1 variance |
+| Arc | 12D (6 subgoals × 2D) | None | 24 total (12 mean + 12 variance) |
+
+**Covariance Parameterization for Numerical Stability:**
+
+```
+Σ = Q^T Λ Q
+Λ = diag(exp(ν_1), exp(ν_2))  # log-eigenvalues
+Q = [[cos θ, -sin θ], [sin θ, cos θ]]  # rotation angle θ
+```
+
+### 1.2 Update Rules (Paper Equations 4 & 5)
+
+**Mean Update:**
+```
+Δθ_i = α · ∂/∂θ_i log π(a_i|s_i) · (r(a_i) - r̄_i)
+
+μ_{i+1} = μ_i + α · Σ^(-1) · (a_i - μ_i) · RPE
+```
+
+**Variance Update (log-eigenvalues):**
+```
+ν_{i+1} = ν_i + α · [(a_i - μ_i)^2 - 1] · RPE
+```
+
+**Rotation Angle Update (2D tasks):**
+```
+dθ/dν = Q^T · z·z^T · Λ^(-1) · Q · [-sin θ  cos θ; -cos θ  -sin θ] · RPE
+```
+
+**Baseline Update (Paper Equation):**
+```
+r̄_{i+1} = (1 - β) · r̄_i + β · r(s_i, a_i)
+Note: β = 0.95 from config file
+```
+
+### 1.3 PPO-like Stability Constraints
+
+Paper specifies:
+```
+|Δμ| ≤ ε · std_dev
+where ε = 0.1 (from config file)
+```
+
+**Implementation Logic:**
+- Compute proposed delta for mean parameters
+- Scale update to satisfy constraint:
+  ```
+  if |Δμ| > ε·std_dev:
+      Δμ ← (ε·std_dev) · sign(Δμ)
+  ```
+
+## 2. Task-Specific Simulation Logic
+
+### 2.1 SkiGles Task - Physics Model
+
+**System Parameters (from config):**
+
+| Parameter | Value | Units |
+|-----------|-------|-------|
+| pddle_length | 0.4 | meters |
+| ball_mass | 0.1 | kg |
+| spring_stiffness | 1.0 | N/m |
+| skittle_offset_x | 0.25 | meters |
+| skittle_offset_y | 1.2 | meters |
+
+**Equation of Motion:**
+```
+ω = sqrt(k/m) = sqrt(1/0.1) = sqrt(10) ≈ 3.162 rad/s
+
+x(t) = x_0 cos(ωt) + (v_0/ω) sin(ωt)
+```
+
+**Initial Conditions:**
+```
+x_0 = -l·cos(φ), x_0 = -l·sin(φ) + 1.3 (paddle position)
+v_0x = v·sin(φ), v_0y = v·cos(φ)
+```
+
+**Reward Function:**
+```
+r(v, φ) = -min_t ||ball(t) - skittle(t)||
+
+Note: Negative minimum distance, so higher = better |
+```
+
+**Coordinate Normalization:**
+```
+a_i = [(v - v_0)/σ_0, (φ - φ_0)/σ_0]
+μ_0 = (0, 0) in normalized space, Σ_0 = I
+
+This ensures 5 total parameters regardless of action units |
+```
+
+### 2.2 Cursor Control Task
+
+**Basis Functions Implementation:**
+
+```python
+# von Mises distribution
+φ_i(s) = exp[κ·cos(s - c_i)] / [2π·I_0(κ)]
+
+Parameters:
+- κ = 5.0 (concentration parameter)
+- 31 centers equally spaced: c_i = 2π·i/31
+- Width ≈ 25° (as specified in paper)
+```
+
+**Mean Policy:**
+```
+μ_x(s) = Σ w_i_x · φ_i(s)
+μ_y(s) = Σ w_i_y · φ_i(s)
+
+Total weights: 31 × 2 = 62 parameters
+```
+
+**State-Dependent Value Function:**
+```
+r̄(s) = Σ b_i · φ_i(s)
+
+Updates separately for each target angle using same basis functions
+```
+
+**Initial Policy Matching:**
+```
+1. Collect trials 2-3 (first 120 trials)
+2. Use ridge regression with L2 regularization (λ=1)
+3. Match mean cursor displacement to target distance (0.12m)
+4. Residual variance → initial covariance
+```
+
+### 2.3 Arc Task - Submovement Model
+
+**Control System Parameters:**
+
+| Parameter | Value | Notes |
+|-----------|-------|-------|
+| submovements | 6 | Total of 6 submovements |
+| submovement_duration | 130ms | Each lasts 130ms |
+| total_duration | 780ms | 6 × 130 = 780 |
+| control_horizon | 280ms | Optimal control lookahead |
+
+**Dynamical System:**
+```
+[x; ẋ; m1; m2; g] state vector
+ẋ = Ax + Bu
+
+Solved using Riccati equations for optimal gains
+Matrix exponential discretization: Δt = 0.001s
+```
+
+**Reward Components:**
+
+```python
+total_reward = (w_arc × r_arc) + (w_jerk × r_jerk) + r_endpoint
+
+w_arc = 1.0  # from config
+w_jerk = 1.0  # from config
+
+Penalties:
+- r_arc: radial deviation from arc center
+- r_jerk: squared jerk (smoothness)
+- r_endpoint: -x_T^T Q x_T (final state penalty)
+```
+
+**Trajectory Generation:**
+```
+1. Generate 6 subgoal points equally spaced along arc center
+2. Simulate 130ms segment using optimal gains
+3. Update goals every 130ms, reset gains each segment
+4. Repeat for all 6 segments
+```
+
+## 3. Analysis Module Logic
+
+### 3.1 TNC-Cost Decomposition (Blocks of 60 Trials)
+
+**T-Cost (Translation Cost):**
+```
+1. Use continuous optimization to find best translation vector τ
+2. T-Cost = Optimal_cost - Current_cost
+
+Implementation: scipy.optimize.minimize over translation space
+```
+
+**N-Cost (Noise-Amplitude Cost):**
+```
+1. Optimize uniform scaling factor s of noise variance
+2. N-Cost = Optimal_cost(s) - Current_cost
+
+Implementation: search over scale parameter s
+```
+
+**C-Cost (Covariance Cost):**
+```
+1. Greedy pair-swapping optimization
+2. Shuffle pairings between velocity and angles
+3. Find pairing that maximizes reward
+4. C-Cost = Optimal_cost - Current_cost
+
+Implementation: greedy algorithm for permutation search
+```
+
+**Data Structure:**
+```python
+BlockData = {
+    'trial_indices': [0, 60, ...],
+    'actions': Tensor[60, action_dim],
+    'rewards': Tensor[60],
+    't_cost': float,
+    'n_cost': float,
+    'c_cost': float
+}
+```
+
+### 3.2 Bias-Variance Decomposition
+
+**Formula:**
+```
+Bias = mean_squared_deviation from target
+Variance = mean of squared deviations from mean deviation
+
+Total_Error = Bias² + Variance
+```
+
+**Implementation:**
+```python
+for each trial:
+    compute deviation_d = trial_endpoint - target
+    store deviations
+
+bias = mean(deviations)²
+variance = mean((deviations - bias)²)
+```
+
+## 4. Training Loop Logic
+
+### 4.1 Iteration Structure
+
+```python
+for trial in range(total_trials):
+    # 1. State-dependent policy sampling
+    state = get_target_angle() if state_dependent else None
+    action, log_prob = policy.sample(n_samples=1, state=state)
+    
+    # 2. Task-specific simulation
+    reward = task.step(action, state)
+    
+    # 3. Baseline update
+    baseline = baseline.get_baseline()
+    rpe = reward - baseline
+    
+    # 4. Policy update
+    policy.update(
+        action=action,
+        log_prob=log_prob,
+        rpe=rpe,
+        baseline=baseline
+    )
+    
+    # 5. Update baseline for next trial
+    baseline.update(reward)
+    
+    # 6. Log and store metrics
+    history.append((trial, reward, policy.params))
+```
+
+### 4.2 Hyperparameter Application (from config file)
+
+| Config Value | Use Case |
+|--------------|----------|
+| `learning_rates.skittles = 0.07` | All SkiGles parameters (mean + variance) |
+| `learning_rates.cursor_mean = 0.1` | Weight updates (w_x, w_y) |
+| `learning_rates.cursor_variance = 0.02` | Variance parameter updates only |
+| `learning_rates.arc = 0.2` | Both mean and variance for Arc task |
+| `baseline_beta = 0.95` | All tasks for baseline update |
+| `ppo_epsilon = 0.1` | PPO-like bound on mean updates |
+
+## 5. Data Flow Architecture
+
+```
+Main Loop
+    ├── PolicyGradientPolicy
+    │   ├── forward(): compute action + log_prob
+    │   ├── sample(): generate action samples
+    │   ├── update(): apply gradient updates
+    │   └── get_parameters(): return current params
+    │
+    ├── RewardBaseline
+    │   ├── reset(): initialize baseline to 0
+    │   ├── get_baseline(): return current r̄
+    │   └── update(): r̄_{i+1} = (1-β)r̄_i + β·r_i
+    │
+    ├── Task Simulation (selected by experiment type)
+    │   ├── SkittlesSimulation
+    │   ├── CursorSimulation
+    │   └── ArcSimulation
+    │
+    ├── Trainer
+    │   └── train(): orchestrates complete training loop
+    │
+    └── Analysis Modules
+        ├── TNCAnalysis
+        │   └── decomposes into T/N/C costs per block
+        └── BiasVarianceAnalysis
+            └── decomposes total error into bias + variance
+```
+
+## 6. Initialization Logic
+
+### 6.1 SkiGles Task
+
+```python
+# Normalized coordinate system
+v_init = mean_velocity_from_early_trials
+φ_init = mean_angle_from_early_trials
+σ_init = std_dev_from_early_trials
+
+μ_init = [0, 0]  # normalized
+Σ_init = I  # identity matrix
+θ_init = 0  # no initial rotation
+```
+
+### 6.2 Cursor Task
+
+```python
+# Match human initial performance (blocks 2-3, trials 120)
+weights_x, weights_y = fit_human_policy_to_data(early_trials)
+ridge_alpha = 1.0  # L2 regularization from config
+residual_variance = compute_residual_variance(early_trials)
+
+μ_init = fit_weights
+Σ_init = diag(exp(residual_variance))
+```
+
+### 6.3 Arc Task
+
+```python
+# Start with arc-optimized initial guess
+μ_init = sequence_along_arc_center
+Σ_init = σ_0 * I  # equal variance per dimension
+
+# σ_0 estimated from early human performance
+```
+
+## 7. Verification Points for Reproducibility
+
+| Check | Expected Result | Verification Method |
+|-------|-----------------|---------------------|
+| Mean shifts toward success | T-cost decreases rapidly | Plot T-cost over blocks |
+| Variance reduction | N-cost decreases gradually | Plot N-cost over blocks |
+| Covariance alignment | C-cost decreases last | Plot C-cost over blocks |
+| Learning timescale matches human | ~2500 trials for cursor | Compare learning curves |
+| Bias dominates early | Initial improvement from bias reduction | Bias-variance decomposition |
+| Variance dominates later | Final improvement from variance | Bias-variance over trials |
+| PPO constraint prevents instability | No NaN values in training | Monitor loss convergence |
+
+## 8. Parameter Sensitivity Notes
+
+**Arc Task Reward Weights (w_arc, w_jerk):**
+- Values set to 1.0 in config (equal weighting)
+- May require tuning for optimal balance
+- Paper notes basic properties preserved across variations
+
+**Arc Channel Boundary Condition:**
+- Exact threshold not explicitly specified
+- Must be derived from task description in cited work
+- Sensitivity analysis recommended
+
+**Von Mises Base Function κ:**
+- κ = 5.0 specified in config
+- Bessel function I_0(κ) used for normalization
+- Effectively ~25° bandwidth
+
+## 9. Error Handling and Edge Cases
+
+1. **Numerical Instability in Covariance:**
+   - Log-eigenvalue parametrization prevents negative variances
+   - Check for extremely large log-eigenvalues and clip
+
+2. **PPO Constraint Application:**
+   - Compute std_dev before update check
+   - Apply bound before actual parameter update
+
+3. **State-Dependent Value Function:**
+   - Ensure sufficient data for basis function fitting
+   - Fallback to state-independent if data insufficient
+
+4. **Arc Task Optimal Control:**
+   - Riccati solution may fail for extreme parameters
+   - Monitor condition number of matrices
+   - Use scipy.linalg for stability
+</think>
+
+# Logic Analysis Configuration for Policy-Gradient RL Reproduction System
+
+## A. Core Algorithm Logic (PolicyGradientPolicy)
+
+### A.1 Parameter Structure
+```
+Total Parameters by Task:
+├── SkiGles (5 params):
+│   ├── Mean: μ_x, μ_y (2 params)
+│   └── Covariance: ν_1, ν_2, θ (3 params: log-eigenvalues + rotation)
+├── Cursor (63 params):
+│   ├── Weights: w_x_i, w_y_i for i=1:31 (62 params)
+│   └── Variance: ν_σ (1 param)
+└── Arc (24 params):
+    ├── Mean: μ_x_i, μ_y_i for i=1:6 (12 params, subgoals)
+    └── Variance: ν_x_i, ν_y_i for i=1:6 (12 params)
+```
+
+### A.2 Forward Pass Logic
+```python
+def forward(state=None):
+    # 1. Compute policy mean (state-dependent for cursor)
+    if state_dependent:
+        μ = Σ_i w_i · φ_i(state)  # von Mises basis functions
+    else:
+        μ = current_mean
+
+    # 2. Compute covariance (log-eigenvalue parametrization)
+    Λ = diag(exp(ν_1), exp(ν_2))  # or higher dim
+    if has_rotation:
+        Q = rotation_matrix(θ)
+        Σ = Q^T · Λ · Q
+    else:
+        Σ = Λ
+
+    # 3. Sample action from N(μ, Σ)
+    action = μ + sample_from_normal(Σ)
+
+    # 4. Compute log-probability
+    log_prob = multivariate_gaussian_log_pdf(action, μ, Σ)
+
+    return action, log_prob
+```
+
+### A.3 Update Logic
+```python
+def update(rpe, log_prob, state=None):
+    # 1. Compute gradient of log policy
+    grad_log_prob = ∂/∂θ log π(a|s)
+
+    # 2. Apply base update rule
+    Δθ = α · grad_log_prob · rpe
+
+    # 3. Apply PPO-like constraint to mean parameters
+    for param_i in mean_params:
+        if abs(Δθ_i) > epsilon · current_std:
+            Δθ_i = epsilon · current_std · sign(Δθ_i)
+
+    # 4. Update parameters
+    θ_new = θ_old + Δθ
+    return θ_new
+```
+
+## B. Task Simulation Logic
+
+### B.1 SkiGles Physics
+```yaml
+equation_logic:
+  ω: sqrt(spring_stiffness / ball_mass)
+  ball_pos(t): x_0 · cos(ω·t) + (v_0/ω) · sin(ω·t)
+  skittle_pos: constant at (0.25, 1.2)
+  reward: -min_t ||ball(t) - skittle||
+```
+
+**Coordinate Normalization Before Sampling:**
+```
+a_normalized = [(v - v_0)/σ_0, (φ - φ_0)/σ_0]
+a_initial_mean_norm = (0, 0)
+a_initial_cov = identity
+```
+
+### B.2 Cursor Basis Functions
+```yaml
+basis_function_specification:
+  type: von_mises
+  parameters:
+    kappa: 5.0
+    centers: 31 equally spaced on [0, 2π]
+  formula: φ_i(s) = exp[κ·cos(s - c_i)] / [2π·I_0(κ)]
+```
+
+**Initial Policy Matching Logic:**
+```python
+# Step 1: Fit weights to early human performance (trials 1-120)
+weights = ridge_regression(
+    targets=target_angles,
+    data=early_trial_endpoints,
+    regularization=1.0
+)
+
+# Step 2: Compute residual variance
+residual = data - predicted_endpoints
+variance_init = mean_squared(residual)
+
+# Step 3: Set initial policy
+μ_initial = weights
+Σ_initial = variance_init
+```
+
+### B.3 Arc Optimal Control
+```yaml
+dynamics:
+  states: [position, velocity, muscle_1, muscle_2, goal]
+  horizon: 280ms
+  discretization: 0.001s
+  method: Riccati_equation_solution
+
+submovement_schedule:
+  total: 780ms
+  segments: 6
+  duration_per_segment: 130ms
+  goal_update_rate: every 130ms
+```
+
+**Reward Computation:**
+```
+R_total = w_arc × R_arc + w_jerk × R_jerk + R_endpoint
+
+R_arc: -Σ_t distance_from_arc_center
+R_jerk: -Σ_t |d²position/dt²| (penalize movement acceleration changes)
+R_endpoint: -x_T^T Q x_T (terminal state penalty)
+```
+
+## C. Baseline Tracker Logic (RewardBaseline)
+
+### C.1 Update Rule
+```yaml
+beta: 0.95
+init_value: 0.0
+
+update(reward):
+  new_baseline ← (1 - beta) × old_baseline + beta × current_reward
+```
+
+**Implementation Notes:**
+- Baseline starts at 0.0 and asymptotically approaches recent rewards
+- Trial-by-trial adaptation enables RPE computation
+- Common across all three tasks (shared configuration)
+
+## D. Analysis Logic
+
+### D.1 TNC-Cost Decomposition
+```yaml
+analysis_configuration:
+  block_size: 60 trials
+  decomposition_components:
+    - t_cost:   # Translation Cost
+      method: continuous_optimization
+      parameter: mean_shift_vector
+    - n_cost:   # Noise-Amplitude Cost
+      method: continuous_optimization
+      parameter: variance_scaling
+    - c_cost:   # Covariance Cost
+      method: greedy_pair_swap
+      parameter: covariance_matrix
+```
+
+**Computation Flow:**
+```python
+def compute_t_cost(actions, rewards):
+    # Find optimal translation τ that maximizes reward
+    optimal_reward = optimize_translation(actions, rewards)
+    return optimal_reward - current_avg_reward
+
+def compute_n_cost(actions, rewards):
+    # Find optimal scaling s
+    optimal_reward = optimize_scaling(actions, rewards)
+    return optimal_reward - current_avg_reward
+
+def compute_c_cost(actions, rewards):
+    # Find optimal covariance structure via greedy swapping
+    optimal_reward = optimize_covariance(actions, rewards)
+    return optimal_reward - current_avg_reward
+```
+
+### D.2 Bias-Variance Decomposition
+```yaml
+error_decomposition:
+  total_error = mean_squared_error_from_target
+  bias = (mean_error)^2
+  variance = mean((deviations_from_mean)^2)
+  interpretation:
+    early_learning: bias dominates
+    late_learning: variance dominates
+```
+
+## E. Hyperparameter Assignment Matrix
+
+| Config Parameter | SkiGles | Cursor | Arc |
+|------------------|---------|--------|-----|
+| learning_rate (mean) | 0.07 | 0.1 | 0.2 |
+| learning_rate (variance) | 0.07 | 0.02 | 0.2 |
+| baseline_beta | 0.95 | 0.95 | 0.95 |
+| ppo_epsilon | 0.1 | 0.1 | 0.1 |
+| trials | 2000 | 2500 | 1000 |
+| block_size | 60 | 60 | 120 |
+
+**Key Insight:** Learning rates are task-specific to match human learning timescales while maintaining algorithmic consistency.
+
+## F. Initialization Logic
+
+### F.1 SkiGles
+```yaml
+initialization:
+  mean: normalized_to_zero = [0, 0]
+  covariance: identity = I
+  rotation: zero_degrees = 0
+  basis_functions: none
+```
+
+### F.2 Cursor
+```yaml
+initialization:
+  fit_to: human_early_performance
+  n_trials: 120
+  regression: ridge_regression_alpha=1.0
+  variance_from: residuals
+  target_distance: 0.12m
+```
+
+### F.3 Arc
+```yaml
+initialization:
+  mean: arc_center_sequence (6 equal points)
+  covariance: uniform_variance across all subgoals
+  reward_weights: [1.0, 1.0] for [arc, jerk]
+```
+
+## G. Error Boundaries & Validation
+
+### G.1 Numerical Constraints
+```yaml
+stability_checks:
+  - log_eigenvalues: prevent_negativity (use exp() parametrization)
+  - ppo_bounds: |Δμ| ≤ ε·std_dev
+  - reward_clipping: avoid_extreme_values
+  - gradient_norm: avoid_explosion
+```
+
+### G.2 Success Metrics (Per Paper)
+```yaml
+reproduction_criteria:
+  learning_timescale: ±20% from human trials
+  t_cost_trend: rapid_initial_decrease
+  n_cost_trend: gradual_late_decrease
+  c_cost_trend: final_optimization
+  variance_dominance: >50% improvement late learning
+  qualitative_shapes: match Figure 2/3/4 patterns
+```
+
+## H. Unclear Items & Mitigation Strategies
+
+| Item | Current Assumption | Sensitivity Test |
+|------|-------------------|------------------|
+| Arc reward weights | w_arc=w_jerk=√1.0 | Test [1.0, 1.0], [0.5, 1.5], [1.5, 0.5] |
+| Riccati matrices | From Todorov reference | Default to unit matrices if unavailable |
+| Von Mises I₀(κ) | scipy.special.i0() | Verify normalization |
+| Success threshold | From Figure 4 | Test different channel widths |
+| Human SE values | Plot from paper | Use estimated SE from variance |
+
+## I. Configuration Dependencies
+
+All hyperparameters must be sourced **exclusively** from `config/default.yaml`:
+- No hardcoded values outside configuration
+- Task-specific overrides via config override
+- All learning rates from `learning_rates` section
+
+## J. Execution Flow Summary
+
+```
+Main → PolicyGradientPolicy → RewardBaseline
+    │
+    ├── SkiGles → Physics Simulation → Reward Calculation
+    ├── Cursor → State-Dependent Policy → Value Function Update
+    └── Arc → Optimal Control → Multi-Component Reward
+
+TNCAnalysis → Trial Block Segmentation → Cost Optimization
+BiasVarianceAnalysis → Error Decomposition → Metric Calculation
+```
+
+**Critical Dependencies:**
+1. PyTorch for automatic differentiation in gradient computation
+2. SciPy for optimization in TNC-cost analysis
+3. Configuration file as single source of truth for all hyperparameters
+
+**Validation Checkpoints:**
+1. After 100 trials: mean should show direction towards better actions
+2. After 1/3 trials: T-cost reduction should be visible
+3. After 2/3 trials: N-cost reduction should appear
+4. After completion: full TNC decomposition patterns match human data
+5. No NaN values in any parameter during training

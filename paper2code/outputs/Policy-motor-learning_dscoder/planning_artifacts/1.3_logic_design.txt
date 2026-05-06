@@ -1,0 +1,53 @@
+----------------------------------------
+[Required packages]
+- numpy>=1.19.0
+- torch>=1.8.0
+- scipy>=1.5.0
+- pyyaml>=5.3.0
+- matplotlib>=3.3.0
+- seaborn>=0.11.0
+
+----------------------------------------
+[Required Other language third-party packages]
+- No third-party dependencies required
+
+----------------------------------------
+[Logic Analysis]
+- ['rl/core/policy.py', 'PolicyGradientPolicy class defines the Gaussian policy. Constructor initializes mean/covariance parameters, state-dependence (for cursor task). Methods: forward() computes action and log-probability, sample() generates action samples, get_parameters() returns learnable parameters, update() applies policy gradient updates. Dependencies: torch.Tensor for computation, numpy for matrix operations. Implements policy parametrization with log-eigenvalues for covariance stability.']
+- ['rl/core/updates.py', 'update_policy_gradient_mean() and update_policy_gradient_variance() functions perform RL core updates using Eq. (4) and (5). Also implements PPO-like bounding constraint (ε=0.1) to prevent large updates. Dependencies: numpy for gradient calculations, policy.py for accessing current parameters.']
+- ['rl/core/baseline.py', 'RewardBaseline class tracks running average of rewards with beta=0.95. Methods: update(reward) updates baseline using Eq. (3.1), get_baseline() returns current baseline value. Supports trial-by-trial baseline adaptation.']
+- ['tasks/skittles.py', 'SkittlesSimulation class models the skiGles task physics. Constructor initializes physics params (mass=0.1kg, stiffness=1N/m, skittle position). Methods: step(v, angle) computes trajectory, compute_reward() calculates negative minimum distance to skittle. Dependencies: numpy for trajectory simulation (spring dynamics).']
+- ['tasks/cursor.py', 'CursorSimulation class handles state-dependent cursor control. Implements von Mises basis functions (31 centers, κ=5) for state-dependent mean policy. Methods: get_initial_policy() estimates human-like initial policy via ridge regression, compute_reward() calculates negative endpoint distance. Handles state-dependent baseline tracking.']
+- ['tasks/arc.py', 'ArcSimulation class implements optimal feedback control for submovements. Constructor initializes dynamical system parameters (Inertia=1kg⋅m², viscosity=0.5). Methods: generate_trajectory() builds 6-submovement sequences using Riccati solutions. compute_reward() combines arc/jerk/endpoint penalties. Dependencies: scipy for matrix exponentials (optimal control gains).']
+- ['analysis/tnc_costs.py', 'TNCAnalysis class decomposes performance into T/N/C costs. Methods: compute_costs() runs block-wise analysis, compute_t_cost() optimizes mean translation, compute_n_cost() optimizes variance scaling, compute_c_cost() optimizes covariance via greedy pairing. Dependencies: scipy.optimize for cost optimization (60-trial block size).']
+- ['analysis/bias_variance.py', 'BiasVarianceAnalysis class computes error decomposition. Methods: compute_bias() calculates mean squared deviation, compute_variance() calculates trial-to-trial variability. Returns dict with bias, variance, total error metrics.']
+- ['utils/visualization.py', 'Plotting utilities for learning curves and cost decomposition. Functions: plot_learning_curve(ax, epochs, errors), plot_tnc_costs(ax, t_costs, n_costs, c_costs) uses seaborn/matplotlib for figure generation matching paper style.']
+- ['config/default.yaml', 'Configuration file defines hyperparameters: learning rates (α_mean=0.07/0.1/0.2), baseline β=0.95, PPO ε=0.1. Task-specific settings: skiGles trials=2000, cursor trials=2500, arc trials=1000. Organized by task name for easy override during experiments.']
+- ['main.py', 'Entry point integrates all modules. Main class runs experiments: loads config, initializes policies/tasks, runs training loops (2500 trials for cursor), executes analysis modules (TNC costs, bias-variance), generates plots. Manages experiment flow and output saving.']
+
+----------------------------------------
+[Task list]
+- rl/core/policy.py
+- rl/core/updates.py
+- rl/core/baseline.py
+- config/default.yaml
+- tasks/skittles.py
+- tasks/cursor.py
+- tasks/arc.py
+- analysis/tnc_costs.py
+- analysis/bias_variance.py
+- utils/visualization.py
+- main.py
+
+----------------------------------------
+[Full API spec]
+No API specification required as this is a standalone experimental reproduction system. All interaction is within Python modules via direct function/class calls.
+
+----------------------------------------
+[Shared Knowledge]
+Shared knowledge includes: 1) Baseline beta=0.95 across all tasks, 2) PPO-like bound ε=0.1 for mean updates, 3) Unit system: meters, seconds, Newtons; 4) Trial numbering conventions (blocks of 60/120 trials), 5) Gaussian policy parametrization with log-eigenvalue covariance stability.
+
+----------------------------------------
+[Anything UNCLEAR]
+Clarification needed on: 1) Arc task reward weight magnitudes (w_arc/w_jerk) for smooth vs channel success tradeoff. 2) Optimal feedback control matrices (A, B, Q) from referenced optimal control work. 3) Human participant standard error values for plotting confidence intervals. 4) Exact von Mises basis function κ parameter implementation details (Bessel function scaling). 5) Success rate threshold for arc task channel boundary conditions.
+

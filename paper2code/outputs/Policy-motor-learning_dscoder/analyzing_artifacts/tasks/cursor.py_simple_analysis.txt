@@ -1,0 +1,552 @@
+# Logic Analysis: tasks/cursor.py
+
+## 1. Class Overview: `CursorSimulation`
+
+### Purpose
+Implements the de novo cursor control learning task from the paper, where agents learn to control a cursor using non-intuitive bimanual hand movements. The key characteristic is state-dependent learning—the policy must adapt actions based on the target angle.
+
+### Core Responsibilities
+1. **Physics Simulation**: Model cursor dynamics from hand displacements
+2. **State-Dependent Policy Interface**: Support for von Mises basis function parameterization
+3. **Reward Computation**: Calculate negative endpoint distance as reward signal
+4. **Baseline Support**: Enable state-dependent reward baseline tracking
+5. **Human Data Initialization**: Match early human performance via regression
+
+---
+
+## 2. Constructor & Initialization
+
+### Required Parameters
+```python
+def __init__(task_params: dict):
+    """
+    Initialize cursor control simulation matching de novo learning task.
+    
+    Parameters from config.yaml:
+    - action_space.dim = 4 (left_hand_x, left_hand_y, right_hand_x, right_hand_y)
+    - basis_functions.count = 31
+    - basis_functions.type = von_mises
+    - basis_functions.kappa = 5.0
+    - state_dependent = true
+    - initial_policy.fit_to_human = true
+    - initial_policy.n_init_trials = 120
+    - initial_policy.ridge_alpha = 1.0
+    - initial_policy.target_distance = 0.12 (meters)
+    - target_distance = 0.12m (consistent)
+    """
+```
+
+### Initialization Logic
+
+#### A. Basis Function Setup
+| Parameter | Value | Source | Purpose |
+|-----------|-------|--------|---------|
+| Basis Count | 31 | config.yaml (cursor.basis_functions.count) | Number of local basis functions for state-dependent policy |
+| Kappa (concentration) | 5.0 | config.yaml (cursor.basis_functions.kappa) | Controls Gaussian-like width (~25°) |
+| Center Points | Equally spaced around circle | Paper | Circular coverage of all target angles (0-2π) |
+| Basis Type | von Mises | Paper | Circular distribution for angular states |
+
+**Implementation Detail**:
+```python
+# Generate 31 equally-spaced centers around circle
+angles = np.linspace(0, 2*np.pi, count, endpoint=False)
+center_points = [c * (180/np.pi) for c in angles]  # in degrees for von Mises
+
+# For each basis function, compute width parameter
+basis_width = 180 / np.pi  # approximately 25° effective width
+```
+
+#### B. Policy Parameter Dimensions
+| Component | Parameters | Source |
+|-----------|-----------|--------|
+| Mean (Left Hand) | 31 weights (w_Lx_1 to w_Lx_31) | Paper Eq. (3) |
+| Mean (Right Hand) | 31 weights (w_Ly_1 to w_Ly_31) | Paper Eq. (3) |
+| Total Mean Parameters | 62 weights | Paper |
+| Variance Parameters | 2 log-variance parameters (ν_L, ν_R) | Paper Eq. (4) |
+
+**Note**: Left hand controls left-right cursor movement, right hand controls forward-backward (non-intuitive mapping).
+
+#### C. Human Data Initialization
+```python
+if task_params['initial_policy']['fit_to_human']:
+    # Estimate parameters from 120-130 initial human trials
+    # 1. Extract initial velocities (100ms after movement onset)
+    # 2. Rescale to match target distance (12cm = 0.12m)
+    # 3. Ridge regression with L2 regularization (alpha=1.0)
+    # 4. Compute residual variance for initialization
+```
+
+---
+
+## 3. Core Methods Logic Analysis
+
+### 3.1 `step(hand_displacements, target_angle)` 
+
+**Purpose**: Execute one trial, compute cursor endpoint, enable reward calculation.
+
+**Input Parameters**
+| Parameter | Type | Shape | Description |
+|-----------|------|-------|-------------|
+| hand_displacements | Tensor | (4,) | [Lx, Ly, Rx, Ry] - hand displacements |
+| target_angle | float | scalar | Angle of target in radians (0-2π) |
+
+**Computation Flow**:
+```
+1. Extract hand positions from input (left-hand: [Lx, Ly], right-hand: [Rx, Ry])
+2. Compute cursor endpoint:
+   cursor_x = Lx + d*cos(target_angle)
+   cursor_y = Ly + d*sin(target_angle)
+   (based on paper: cursor = Lhand + Rhand transformation)
+3. Store trajectory for evaluation
+4. Return endpoint coordinates (2D) for reward computation
+```
+
+**Key Constraint** (from config.yaml):
+```yaml
+target_distance: 0.12  # meters - target always at fixed distance
+```
+
+**Return Value**: `Dict with keys: ["cursor_position", "trial_state"]`
+
+### 3.2 `compute_reward()`
+
+**Purpose**: Calculate task success as negative endpoint distance.
+
+**Computation Flow**:
+```python
+def compute_reward(self):
+    # From paper: r(s, a) = -||cursor - target|| (negative distance)
+    target_x = target_distance * cos(target_angle)
+    target_y = target_distance * sin(target_angle)
+    
+    cursor_pos = get_cursor_position()  # from step()
+    
+    # Negative Euclidean distance
+    distance = sqrt((cursor_x - target_x)^2 + (cursor_y - target_y)^2)
+    reward = -distance
+    return reward
+```
+
+**Key Implementation Details**:
+1. **Coordinate System**: 2D Euclidean space
+2. **Reward Sign**: Negative distance (higher = closer to target = -closer distance)
+3. **Numerical Stability**: Use squared distance for optimization, then take sqrt
+4. **State-Dependence**: Same target_distance (0.12m) for all angles
+
+### 3.3 `get_cursor_position()`
+
+**Purpose**: Return current cursor endpoint after step execution.
+
+**Implementation**:
+```python
+def get_cursor_position(self):
+    # From paper: cursor = (a_L, a_R) transformation
+    # Assuming linear mapping for de novo learning task
+    left_hand_position = np.array([a_Lx, a_Ly])
+    right_hand_position = np.array([a_Rx, a_Ry])
+    
+    # Cursor position as sum or weighted combination
+    # Paper: "Final cursor location given by c = (a_L, a_R)"
+    cursor_position = np.array([
+        left_hand_position[0] + right_hand_position[1],  # x: Left horizontal + Right vertical
+        left_hand_position[1] + right_hand_position[0]   # y: Left vertical + Right horizontal
+    ])
+    
+    return cursor_position
+```
+
+**Return Value**: `numpy.ndarray of shape (2,)` - [x, y] cursor coordinates
+
+### 3.4 `get_initial_policy()` (Human Data Matching)
+
+**Purpose**: Initialize policy to match human participant early performance (blocks 2-3).
+
+**Inputs** (from config.yaml):
+```yaml
+initial_policy:
+  fit_to_human: true
+  n_init_trials: 120
+  ridge_alpha: 1.0
+  target_distance: 0.12
+```
+
+**Logic Flow**:
+```python
+def get_initial_policy(self, human_data: List[Tensor]):
+    """
+    Estimate initial policy from human experimental data.
+    
+    Steps:
+    1. Identify first 120 trials (blocks 2-3 from paper)
+    2. Extract initial hand velocities (100ms after movement onset)
+    3. Compute projected endpoints (rescale by fixed factor per participant)
+    4. Fit ridge regression for each hand dimension weight vector
+    5. Compute residual variance for log-variance initialization
+    """
+    
+    # Filter trials 100-220 for initial policy estimation
+    early_trials = human_data[:120]
+    
+    # Rescale velocities to project to target
+    # From paper: "rescaled by fixed amount such that mean cursor displacement 
+    #             matches distance to target (12cm)"
+    scaling_factor = 0.12 / compute_mean_displacement(early_trials)
+    
+    # Extract target angles and projected endpoints
+    targets = [trial.target_angle for trial in early_trials]
+    endpoints = [trial.projected_endpoint * scaling_factor for trial in early_trials]
+    
+    # Fit ridge regression with L2 regularization (alpha=1.0)
+    # From paper: "ridge regression, alpha = 1"
+    regularization = 1.0
+    
+    # For each hand dimension (4 total), compute weight vector
+    initial_weights = {}
+    for dim in [0, 1]:  # Left-hand x,y
+        # 31 von Mises basis functions for state-dependent policy
+        basis_matrix = compute_von_mises_basis(targets, count=31, kappa=5.0)
+        
+        # Solve ridge regression: w = (X^T X + αI)^-1 X^T y
+        X = basis_matrix.T
+        y = endpoints[:, dim]
+        w = np.linalg.solve(X @ X.T + regularization * np.eye(31), X @ y)
+        initial_weights[f'w_left_{dim}'] = w
+    
+    # Same for right-hand dimensions (1, 2)
+    for dim in [1, 0]:  # Right-hand y,x (cross-mapped)
+        # Similar ridge regression computation
+        w = ...  # (same process as left-hand)
+        initial_weights[f'w_right_{dim}'] = w
+    
+    # Compute residual variance for log-variance initialization
+    # From paper: "residual variance around learned policy used to init log-variance"
+    residuals = [...]  # |endpoints - predicted|
+    sigma_estimates = compute_residual_variance(residuals)
+    log_variances = [np.log(s) for s in sigma_estimates]
+    
+    return {
+        'weights': initial_weights,  # 62 total
+        'log_variances': log_variances  # 2 parameters
+    }
+```
+
+### 3.5 State-Dependent Baseline Tracking
+
+**Purpose**: Implement state-dependent value function estimation (r̄(s)).
+
+**Implementation Logic**:
+```python
+def update_state_dependent_baseline(self, target_angle: float, reward: float):
+    """
+    Update baseline reward for specific target angle.
+    From paper: "performance could be drastically different 
+                 depending on the state, maintained state-dependent 
+                 average reward for each possible target state"
+    
+    Uses same basis functions as policy for value estimation
+    """
+    # Map state to basis function index
+    basis_index = map_to_basis_index(target_angle, count=31)
+    
+    # Update baseline for this state
+    if state not in self.baseline_values:
+        self.baseline_values[state] = 0.0
+    
+    # From config: baseline_beta = 0.95
+    beta = 0.95
+    self.baseline_values[state] = (1 - beta) * self.baseline_values[state] + beta * reward
+    
+    return self.baseline_values[state]
+```
+
+**Integration with PolicyGradientPolicy**:
+```python
+# In trainer loop (main.py):
+state_baseline = cursor_sim.update_state_dependent_baseline(target_angle, reward)
+reward_prediction_error = reward - state_baseline
+policy.update_policy_gradient(rpe=reward_prediction_error, state=target_angle)
+```
+
+---
+
+## 4. Human Data Initialization Protocol
+
+### Complete Initialization Sequence
+
+| Step | Action | Configuration Source |
+|------|--------|---------------------|
+| 1 | Load human trial data (first 120 trials) | External data file / simulated |
+| 2 | Identify 100ms post-onset velocities | Human experimental protocol |
+| 3 | Compute mean displacement | numpy.linalg.norm |
+| 4 | Scale by factor (0.12m / mean_disp) | config.yaml: target_distance |
+| 5 | Fit ridge regression per dimension | alpha=1.0 from config |
+| 6 | Compute residual variance for Σ init | log(variance) for stability |
+| 7 | Return initialized policy weights | For PolicyGradientPolicy |
+
+**Numerical Stability Considerations**:
+- Log-eigenvalue parametrization for covariance
+- Ridge regression prevents overfitting to small sample (120 trials)
+- Normalized coordinates ensure meaningful covariance interpretation
+
+---
+
+## 5. Learning Rate Configuration Integration
+
+### Task-Specific Learning Rates from config.yaml
+
+```yaml
+learning_rates:
+  cursor_mean: 0.1      # For mean weights (62 parameters)
+  cursor_variance: 0.02 # For variance parameters (2 parameters)
+```
+
+**Integration Logic**:
+```python
+def compute_gradient_update(policy, rpe, param_type):
+    """
+    Apply task-specific learning rate based on parameter type
+    
+    From paper:
+    - Mean weights: alpha = 0.1
+    - Variance: alpha = 0.02 (slower learning, better matches human behavior)
+    """
+    
+    if param_type == 'mean':
+        alpha = self.config['learning_rates']['cursor_mean']  # 0.1
+    elif param_type == 'variance':
+        alpha = self.config['learning_rates']['cursor_variance']  # 0.02
+    
+    update = alpha * rpe * gradient
+    return clip_update(update, epsilon=config['ppo_epsilon'])  # 0.1
+```
+
+**Rationale for Different Rates** (from paper):
+- Human variance improved slower than mean parameters
+- Slower variance learning rate (0.02) better matches human timescale
+- Prevents over-correction of exploration early in learning
+
+---
+
+## 6. Trial Count and Evaluation
+
+### Experimental Parameters
+
+| Parameter | Value | Source |
+|-----------|-------|--------|
+| Total Trials | 2500 | config.yaml: cursor.trials |
+| Block Size | 60 trials | Paper: blocks of 60 trials |
+| Target Distance | 0.12m | config.yaml: cursor.target_distance |
+| Baseline Beta | 0.95 | config.yaml: training.baseline_beta |
+| PPO Epsilon | 0.1 | config.yaml: training.ppo_epsilon |
+
+**Evaluation Schedule**:
+```python
+# Evaluate every block (60 trials)
+evaluation_epochs = 2500 // 60  # ~42 evaluations over training
+
+for trial in range(2500):
+    if (trial + 1) % 60 == 0:
+        # Compute TNC costs
+        # Compute directional error metrics
+        # Store for analysis
+        pass
+```
+
+**Performance Metrics**:
+1. **Directional Error**: Mean absolute error toward target
+2. **TNC Cost Decomposition**: T-cost, N-cost, C-cost (60-trial blocks)
+3. **Bias-Variance Decomposition**: Mean squared error components
+
+---
+
+## 7. Dependencies and External Requirements
+
+### Required Python Packages
+- `numpy`: Matrix operations, trajectory simulation
+- `torch`: Automatic differentiation for gradient computation
+- `scipy`: Optimization routines for ridge regression (optional)
+
+### Matrix Operations for Basis Functions
+
+```python
+def compute_von_mises_basis(target_angles: np.ndarray, count=31, kappa=5.0):
+    """
+    Compute von Mises basis function matrix.
+    φ_i(s) = exp(kappa * cos(s - c_i)) / I_0(kappa)
+    
+    where I_0 is modified Bessel function of first kind order 0
+    """
+    from scipy.special import iv  # Modified Bessel function
+    
+    # Generate basis centers (equally spaced around circle)
+    centers = np.linspace(0, 2*np.pi, count, endpoint=False)
+    
+    # Normalize factor for all basis functions
+    norm_factor = iv(0, kappa)
+    
+    # Compute basis values for each target angle
+    basis_matrix = []
+    for angle in target_angles:
+        basis_row = []
+        for i, center in enumerate(centers):
+            x = kappa * np.cos(angle - center)
+            basis_value = np.exp(x) / norm_factor
+            basis_row.append(basis_value)
+        basis_matrix.append(basis_row)
+    
+    return np.array(basis_matrix)
+```
+
+---
+
+## 8. Testing and Validation Criteria
+
+### Pre-Implementation Validation Checklist
+
+| Test | Expected Outcome | Validation Method |
+|------|-----------------|-------------------|
+| Basis function normalization | Sum of basis values ≈ 1 | Numerical verification over 1000 sample angles |
+| Ridge regression stability | Weights not exploding for κ=5 | Run with synthetic data, verify convergence |
+| State-dependent baseline | Different baseline per target angle | Track mean rewards across 128 angular bins |
+| Learning rate sensitivity | α_mean=0.1 and α_var=0.02 produce different timescales | Compare convergence speed |
+| Initial policy matching | Early performance matches human data | Plot initial directional error vs human SE |
+| Trial count | 2500 trials achieves full learning | Monitor error curve for convergence plateau |
+
+### Success Metrics (from Design Section)
+1. **Learning Timescale**: Model learning occurs over ~2500 trials (matching human learners)
+2. **Variance Reduction**: Model shows decreasing trial-to-trial variability over time
+3. **Initial vs Final Policy**: End policy concentrates around optimal action region
+4. **State-Dependent Learning**: Improvement consistent across all target angles
+5. **Bias-Variance Pattern**: Most improvement from variance reduction, not bias correction
+
+---
+
+## 9. Error Handling and Edge Cases
+
+### Potential Issues and Mitigations
+
+| Edge Case | Impact | Mitigation |
+|-----------|--------|------------|
+| All samples converge to single action | Loss of exploration, poor gradient estimates | Ensure covariance initialization allows variance |
+| Ridge regression ill-conditioned | Overflow in weight computation | Use numpy.linalg.lstsq with regularization |
+| Numerical instability in von Mises | exp(kappa) overflows for large kappa | Use log-space computation (scipy.special.iv) |
+| Human data unavailable | Cannot match initial performance | Use random weights + scaled variance initialization |
+| Single baseline update | Overfitting to current trial rewards | Require minimum 10 trials before baseline updates |
+
+### Numerical Stability Constraints
+```python
+# From design: PPO-like bound epsilon=0.1
+# For mean updates: |Δμ| ≤ ε * std_dev
+
+if np.linalg.norm(policy_update) > epsilon * current_std_dev:
+    policy_update = (epsilon * current_std_dev / np.linalg.norm(policy_update)) * policy_update
+```
+
+---
+
+## 10. Configuration Integration Summary
+
+### All Dependencies from config.yaml
+
+```yaml
+# Direct integration points for cursor task:
+
+training:
+  baseline_beta: 0.95               -> update_state_dependent_baseline()
+  ppo_epsilon: 0.1                  -> clip_policy_updates()
+  learning_rates:
+    cursor_mean: 0.1                -> mean gradient updates
+    cursor_variance: 0.02           -> variance gradient updates
+
+tasks:
+  cursor:
+    basis_functions:
+      count: 31                     -> init_von_mises_basis()
+      kappa: 5.0                    -> basis width parameter
+    initial_policy:
+      n_init_trials: 120            -> fit_to_human parameter
+      ridge_alpha: 1.0              -> regularization strength
+      target_distance: 0.12         -> scaling for initial velocities
+
+analysis:
+  block_size: 60                    -> TNC-cost evaluation frequency
+```
+
+---
+
+## 11. Integration with Main Training Loop
+
+### Expected Call Flow (from Design)
+
+```
+Main.run_cursor()
+    ↓
+  main.py
+    ↓
+Trainer.__init__(policy, baseline, config)
+    ↓
+  Trainer.train(trials=2500)
+    ↓
+  For each trial:
+    1. policy.sample(state=target_angle)
+    2. step(hand_displacements, target_angle)
+    3. compute_reward()
+    4. update_policy(rpe)
+    5. baseline.update(reward)
+    6. log_stats()
+    ↓
+TNCAnalysis.__init__(trials, block_size=60)
+    ↓
+compute_costs() → T-Cost, N-Cost, C-Cost
+```
+
+**Key Integration Point**: State-dependent baseline value returned by `update_state_dependent_baseline()` used as reward prediction error baseline for policy updates.
+
+---
+
+## 12. Documentation and Code Organization
+
+### File Structure Requirements
+
+```
+tasks/
+├── __init__.py              # Export CursorSimulation class
+└── cursor.py                # Implementation follows design specification
+```
+
+### Class Interface (from Design)
+
+```python
+class CursorSimulation:
+    def __init__(task_params: dict): None
+    
+    def step(hand_displacements: Tensor, target_angle: float) -> float:
+        """Execute trial, return min_distance"""
+        
+    def compute_reward() -> float:
+        """Return negative distance to target"""
+        
+    def get_cursor_position() -> Tensor:
+        """Return current cursor endpoint"""
+        
+    def get_initial_policy(human_data) -> dict:
+        """Estimate parameters from early human performance"""
+```
+
+**Implementation Constraint**: All methods must be accessible via their public interfaces as defined; no private methods outside class scope in production code.
+
+---
+
+## 13. Summary: Key Logic Points for Implementation
+
+| Aspect | Critical Logic | Configuration Source |
+|--------|---------------|---------------------|
+| Policy structure | State-dependent mean via basis functions | cursor.basis_functions |
+| Reward signal | Negative Euclidean distance to target | Compute as -sqrt((x-cx)^2 + (y-cy)^2) |
+| Learning rates | Separate alpha for mean vs variance | learning_rates.cursor_* |
+| Initial policy | Ridge regression on 120 human trials | initial_policy.* |
+| Baseline tracking | State-dependent per target angle | baseline_beta from config |
+| Trial count | 2500 total (matching human learning) | tasks.cursor.trials |
+| PPO constraint | Bound updates by ε * std_dev | ppo_epsilon from config |
+
+**Next Implementation Focus**: Implement base physics simulation and reward computation as foundation before adding policy-gradient optimization machinery.
