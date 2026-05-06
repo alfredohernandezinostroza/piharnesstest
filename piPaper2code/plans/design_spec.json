@@ -1,0 +1,174 @@
+{
+  "project_name": "piPaper2Code_Reproduction",
+  "version": "1.0.0",
+  "description": "Reproduction of policy-gradient RL for motor skill learning with enhanced code quality",
+  
+  "architecture": {
+    "style": "Modular Composition",
+    "principles": [
+      "Type safety through Pydantic and mypy",
+      "Dependency injection for testability",
+      "Explicit gradient computation",
+      "Configuration-driven behavior"
+    ]
+  },
+  
+  "modules": [
+    {
+      "name": "config",
+      "file": "src/config.py",
+      "description": "Pydantic configuration models for all components",
+      "exports": [
+        "TrainingConfig",
+        "SkittlesConfig",
+        "CursorConfig",
+        "ArcConfig",
+        "AnalysisConfig",
+        "load_config"
+      ]
+    },
+    {
+      "name": "tasks",
+      "file": "src/tasks/__init__.py",
+      "description": "Task implementations for motor learning simulations",
+      "exports": [
+        "BaseTask",
+        "SkittlesTask",
+        "CursorTask",
+        "ArcTask",
+        "get_task_by_name"
+      ]
+    },
+    {
+      "name": "rl.policy",
+      "file": "src/rl/policy.py",
+      "description": "Gaussian policy implementation with mean and variance parameters",
+      "exports": [
+        "GaussianPolicy",
+        "PolicyState"
+      ]
+    },
+    {
+      "name": "rl.base",
+      "file": "src/rl/base.py",
+      "description": "Running baseline tracker (reward prediction error baseline)",
+      "exports": [
+        "RunningBaseline"
+      ]
+    },
+    {
+      "name": "rl.updates",
+      "file": "src/rl/updates.py",
+      "description": "Gradient computation functions for policy updates",
+      "exports": [
+        "compute_mean_gradient",
+        "compute_variance_gradient",
+        "apply_ppo_constraint",
+        "update_baseline",
+        "compute_rotation_gradient"
+      ]
+    },
+    {
+      "name": "training",
+      "file": "src/training/trainer.py",
+      "description": "Training loop orchestration and history tracking",
+      "exports": [
+        "Trainer",
+        "LearningHistory"
+      ]
+    },
+    {
+      "name": "analysis",
+      "file": "src/analysis/__init__.py",
+      "description": "Analysis utilities for TNC costs and bias-variance decomposition",
+      "exports": [
+        "TNCAnalyzer",
+        "BiasVarianceAnalyzer",
+        "compute_tnc_costs",
+        "compute_bias_variance"
+      ]
+    },
+    {
+      "name": "utils",
+      "file": "src/utils/__init__.py",
+      "description": "Utility functions including logging, visualization, and typing",
+      "exports": [
+        "setup_logger",
+        "PlottingUtilities",
+        "Action",
+        "TrialResult",
+        "PolicyState",
+        "LearningHistory"
+      ]
+    }
+  ],
+  
+  "data_models": {
+    "Action": {
+      "file": "src/utils/typing.py",
+      "type": "dataclass",
+      "fields": {
+        "values": "np.ndarray",
+        "description": "Action values, shape: (action_dim,)"
+      }
+    },
+    "TrialResult": {
+      "file": "src/utils/typing.py",
+      "type": "dataclass",
+      "fields": {
+        "action": "Action",
+        "reward": "float",
+        "state": "Optional[np.ndarray]"
+      }
+    },
+    "PolicyState": {
+      "file": "src/utils/typing.py",
+      "type": "dataclass",
+      "fields": {
+        "mean": "np.ndarray",
+        "log_var": "np.ndarray",
+        "rotation": "Optional[float]"
+      }
+    },
+    "LearningHistory": {
+      "file": "src/training/trainer.py",
+      "type": "namedtuple",
+      "fields": {
+        "rewards": "List[float]",
+        "means": "List[np.ndarray]",
+        "variances": "List[np.ndarray]",
+        "states": "List[Optional[np.ndarray]]"
+      }
+    }
+  },
+  
+  "file_dependencies": {
+    "main.py": ["config", "tasks", "training", "analysis"],
+    "trainer.py": ["rl.policy", "rl.base", "rl.updates", "tasks", "analysis"],
+    "task/*.py": ["rl.policy"],
+    "analysis/*.py": ["utils.typing"],
+    "config.py": []
+  },
+  
+  "external_dependencies": {
+    "numpy": ">=1.21.0",
+    "torch": ">=1.10.0",
+    "pydantic": ">=2.0.0",
+    "pyyaml": ">=6.0",
+    "scipy": ">=1.7.0",
+    "matplotlib": ">=3.4.0"
+  },
+  
+  "test_coverage": {
+    "required": true,
+    "target_coverage": "80%",
+    "test_files": [
+      "tests/test_task_skittles.py",
+      "tests/test_task_cursor.py",
+      "tests/test_task_arc.py",
+      "tests/test_policy.py",
+      "tests/test_updates.py",
+      "tests/test_trainer.py"
+    ]
+  }
+}
