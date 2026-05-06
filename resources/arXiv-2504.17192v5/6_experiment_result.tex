@@ -1,0 +1,66 @@
+\subsection{Experimental Results and Analysis}
+
+\input{Tables/main_result}
+
+% \vspace{-0.05in}
+\paragraph{Main Results}
+Table~\ref{tab:main_results} presents main results on Paper2CodeBench, in which PaperCoder consistently outperforms all baselines. We hypothesize that this performance gap stems from its top-down behavior, analyzing full papers thoughtfully before generation, unlike prior approaches that typically follow a bottom-up strategy, which begins with and expands short requiremental descriptions (via role-playing or SOP). In other words, the top-down approach, operationalized through the sequence of planning, analysis, and coding, is effective in handling long-form scientific documents, which are often loosely structured from a software engineering perspective. Also, when compared to the non-comparable Oracle setting (which performs evaluations on the author-released repositories), PaperCoder achieves performance that is on par, without statistically significant differences, demonstrating its effectiveness in faithfully implementing code whose quality is closer to the implementation by authors. 
+
+% \vspace{-0.05in}
+\paragraph{Correlation between Reference-Based and Reference-Free Evaluation}
+Recall that the reference-free evaluation protocol is designed for cases where the ground-truth repository is not available, and to investigate whether it works as a reliable proxy for the reference-based evaluation protocol, we measure their rank correlation on all samples from Paper2CodeBench. Then, as shown in  Figure~\ref{fig:ref_corr_figure}, there is a strong positive correlation between them, achieving a Pearson correlation coefficient of $r = 0.79$. This result supports that the reference-free evaluation can serve as a reliable proxy for the reference-based evaluation, ultimately functioning as a standalone metric to assess the code quality.
+
+\input{Tables/human_result}
+\input{Tables/model_result}
+
+% \vspace{-0.05in}
+\input{Tables/model_human_corr}
+\paragraph{Human Evaluation Results}
+In addition to automatic evaluations, we conduct human evaluations and report the results in Table~\ref{tab:human_result}. From this, we confirm that PaperCoder achieves the best ranking, consistent with model-based evaluations, which reaffirms its effectiveness. Also, to ensure whether the model-based evaluations are a reasonable proxy to judge the implementation quality, we measure their correlations with human evaluation scores. As shown in Table~\ref{tab:model_human_corr}, we observe strong rank correlations across both reference-based and reference-free settings, which suggests that model-based evaluation can reliably approximate human judgment. Also, based on this result, we use o3-mini-high as the default evaluation model. Lastly, we ensure the quality and reliability of human evaluations by measuring the inter-annotator agreement based on Cohen's kappa coefficient, which exhibits a high score of 0.79, indicating strong consistency.
+
+\vspace{-0.05in}
+\paragraph{Results on PaperBench Code-Dev}
+In addition to our Paper2CodeBench, we further validate the effectiveness of PaperCoder on another PaperBench Code-Dev dataset, which enables fine-grained evaluations for code implementations. As Table~\ref{tab:paperbench_result} shows, PaperCoder achieves the highest replication scores across two different LLMs of o3-mini-high and Claude 3.5 Sonnet, substantially outperforming baselines designed for PaperBench Code-Dev. These results further demonstrate the generalizability and robustness of PaperCoder across diverse evaluation benchmarks and models.
+
+\vspace{-0.05in}
+\paragraph{Analysis on Different LLMs}
+Extending the model variations results on PaperBench Code-Dev, we conduct an auxiliary analysis with DS-Coder~\citep[DeepSeek-Coder-V2-Lite-Instruct;][]{dscoder2}, Qwen-Coder~\citep[Qwen2.5-Coder-7B-Instruct;][]{qwen2.5}, DS-Distill-Qwen~\citep[DeepSeek-R1-Distill-Qwen-14B;][]{deepseekr1}, and o3-mini-high (the high reasoning-effort variant of o3-mini) on Paper2CodeBench. As summarized in Table~\ref{tab:model_result}, the proprietary model (o3-mini-high) consistently outperforms all other backbones across all evaluation settings. Among other open-source models, DS-Distill-Qwen performs the best, followed by Qwen-Coder and DS-Coder. These results suggest the importance of selecting a capable backbone to instantiate PaperCoder, particularly one with strong reasoning capabilities. Also, based on this, we primarily use o3-mini-high as the basis.
+
+\input{Figures/human_eval_figure}
+
+% \vspace{-0.05in}
+\paragraph{Ablation Studies}
+To see how much each component of PaperCoder contributes to the performance gain, we conduct ablation studies on the subset of Paper2CodeBench (composed of ICML papers). Specifically, we start with the method that uses only the full paper and incrementally add components in the order they are executed (such as overall plan, architecture design, logic design, configuration generation, and analysis), reported in Table~\ref{tab:ablation_results}. From this, we observe that the performance steadily improves as additional components are incorporated. Meanwhile, a performance drop occurs when the architecture design module is added; however, while this might seem surprising at first, it is in fact expected: architecture design alone does not specify the execution or implementation order of files, which leads to confusion during the code generation (see Figure~\ref{fig:ablation_case_study}). However, this issue is addressed once the subsequent logic design module explicitly defines file dependencies and establishes a clear generation order. Overall, integrating all modules yields the highest performance, confirming the effectiveness of our fully structured, multi-stage pipeline with various modules proposed.
+
+% \vspace{-0.05in}
+\paragraph{Experiment with Refinement}
+We confirm in Table~\ref{tab:ablation_results} that the planning and analysis stages play a pivotal role in guiding subsequent analysis and coding, and we further test whether refining earlier outputs can improve downstream performance. Specifically, we augment the planning and analysis phases with verification-and-refinement steps (See Figures~\ref{fig:prompt_verify_overall} to~\ref{fig:prompt_refine_analysis} for prompts), following Self-Refine~\citep{self-refine}, and evaluate a total of 30 papers subsampled from Paper2CodeBench (10 from each conference). As shown in Table~\ref{tab:self_refine}, refinement of planning and analysis improves their own outputs but also leads to measurable gains in the subsequent stages, reducing downstream errors. 
+
+% \vspace{-0.05in}
+\paragraph{Correlation on Paper Type}
+To see whether the acceptance category (or presentation format) of papers correlates with the quality of their corresponding implementations by PaperCoder, we analyze it by separating papers into oral/spotlight and poster categories on Paper2CodeBench (which includes 14 oral or spotlight papers and 76 poster papers). As shown in Figure~\ref{fig:oral_poster}, scores are slightly higher for oral/spotlight papers on model-based evaluations with GPT-4o and o3-mini, suggesting that papers with higher recognition might reflect clearer writing, probably leading to faithful code generation. For further analysis on how the completeness of papers impacts the results, please refer to Table~\ref{tab:impact_result}.
+
+% \vspace{-0.05in}
+\paragraph{Fine-Grained Analysis of Generated Repositories} 
+To more thoroughly evaluate the quality and practical utility of the generated code, we conduct a set of fine-grained human analyses according to its usability for reproduction and its component-wise implementation quality. Specifically, we ask annotators whether the top-ranked repository from PaperCoder would make reproducing the original work easier than starting from scratch, and 92\% agree, highlighting its practical value. Also, we conduct a component-level analysis to assess which parts of the papers are most effectively translated into code, by asking human annotators to identify key elements for Data Processing, Method, and Evaluation, then measure how many are actually implemented. As shown in Figure~\ref{fig:fine-analysis}, the coverage reaches 80\% for Method and 79\% for Evaluation. Notably, among the errors observed, many of them originate from the Data Processing stage, where papers often under-specify details about data formats, preprocessing steps, or loading procedures. Lastly, to investigate why human annotators prefer PaperCoder over its baselines and ablated variants (with 22 out of 25 selecting the repositories from PaperCoder), we ask them to provide the reasons for their choices, and the majority of which are completeness, clean structure, and faithfulness to the original papers, summarized in Table~\ref{tab:reason_table}. 
+
+% \vspace{-0.06in}
+\subsection{Additional Analysis on Reproduction from Implemented Code Repository}
+% \vspace{-0.06in}
+
+While our focus is on generating faithful implementations that can aid research, we further examine whether these implementations can fully reproduce the original experimental results end-to-end.
+
+% \vspace{-0.05in}
+\label{sec:analysis_executability}
+\paragraph{Analysis on Executability}
+It is worth noting that making the repository-level code executable and fully reproducible in one go is extremely challenging (even for humans), as demonstrated by~\citet{paperbench}. Also, our goal is to provide a faithful starting point that meaningfully aids reproduction efforts (Figure~\ref{fig:fine-analysis}), rather than aiming for perfect reproduction. Nevertheless, to assess how close our generated repositories are to being directly executable, we perform manual execution evaluations on five papers. Specifically, when execution fails, we manually debug and refine the code and adapt the input data as needed to enable successful runs. We then find that, on average, only 0.81\% of the code lines require minor modification, such as updating deprecated API or correcting data type mismatches, for successful execution (see examples in Figures~\ref{fig:diff_color} to~\ref{fig:diff_geval} with statistics in Table~\ref{tab:exec_table}), which highlights that our generated repositories are near-executable with minimal human intervention.
+
+\input{Tables/repro_results}
+
+% \vspace{-0.05in}
+\paragraph{Analysis on Reproducibility}
+An equally important, though not our primary focus, question is whether the generated repositories can reproduce the results intended by the original authors. To examine this, we sample 10 papers from PaperBench and another 10 from the human evaluation set of Paper2CodeBench. Also, we automatically invoke LLM-assisted debugging (only when execution errors occur), where the model was provided with error messages, source code, and relevant training data (if needed) to resolve issues. First, for PaperBench, we use the full rubric provided, including the aspects of result match as well as code development and execution, with o3-mini serving as the judge. Then, as shown in Table~\ref{tab:model_repro_result}, PaperCoder achieves the highest score. Also, for Paper2CodeBench, we adopt the rubric defined by the paper authors, covering Data Processing, Method, and Evaluation, with o4-mini as the judge, and as shown in Figure~\ref{fig:human_eval_figure}, PaperCoder outperforms all baselines regardless of whether debugging is used. These results show that its repositories are not only executable with minimal (and automatically debuggable) intervention but also more faithfully reproduce the papers.
+
+% \vspace{-0.05in}
+\paragraph{Case Study}
+We further conduct a manual case study on five repositories, where annotators check whether the returned outputs match the reported results. As described in Table~\ref{tab:debug_repro_detailed_reason} with Appendix~\ref{sec:additional_reproducibility}, four reproduce results (at least partially), while one fails due to issues in loss function design.

@@ -1,0 +1,33 @@
+\begin{table*}[t!]
+    \caption{Analysis of the results from the reproducibility case study.}
+    
+    \label{tab:debug_repro_detailed_reason}
+    % \vspace{-0.1in}
+    % \small
+    \resizebox{1\textwidth}{!}{
+    % \renewcommand{\arraystretch}{1.1}
+    % \renewcommand{\tabcolsep}{2.5mm}
+        \begin{tabular}{lc}
+        \toprule
+        
+        \makecell{\multicolumn{1}{p{.2\textwidth}}{Repo Name}} & \multicolumn{1}{p{.8\textwidth}}{Analysis of Reproducibility}\\
+ \midrule
+ \midrule
+         \makecell{\multicolumn{1}{p{.2\textwidth}}{CoLoR}} & \multicolumn{1}{p{.8\textwidth}}{Execution was successful, but the ORPO loss was likely mis-specified, causing the compression model to fail in training as intended. This issue stems from the overly simplified description of the loss function in the paper.} \\
+         \midrule
+    
+        \makecell{\multicolumn{1}{p{.2\textwidth}}{cognitive-behaviors}} & \multicolumn{1}{p{.8\textwidth}}{Successfully reproduced SFT and RL training processes but encountered a minor error in parsing model responses during evaluation.}\\
+         \midrule
+        
+        \makecell{\multicolumn{1}{p{.2\textwidth}}{RADA}} & \multicolumn{1}{p{.8\textwidth}}{Implementation closely matched the paper, but missing details prevented full reproduction of the reported results, leading to identical samples.}\\
+         \midrule
+        
+        \makecell{\multicolumn{1}{p{.2\textwidth}}{Self-Instruct}} & \multicolumn{1}{p{.8\textwidth}}{Executed smoothly and accurately reflected the procedure described in the paper.}\\
+         \midrule
+	\makecell{\multicolumn{1}{p{.2\textwidth}}{G-EVAL}} & \multicolumn{1}{p{.8\textwidth}}{Implemented only the Coherence metric, though the original paper included Coherence, Consistency, Fluency, and Relevance. The Coherence implementation was faithful and correct.}\\
+	
+
+        \bottomrule
+        \end{tabular}
+    }
+\end{table*}

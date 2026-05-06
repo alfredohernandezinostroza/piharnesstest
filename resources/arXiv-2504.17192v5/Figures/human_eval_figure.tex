@@ -1,0 +1,61 @@
+\begin{figure}[t!]
+    \begin{minipage}{0.3\textwidth}
+    \small
+    \centering
+    \captionof{table}{Ablation results on the subset of Paper2CodeBench with scores and standard deviations.}
+    \label{tab:ablation_results}
+    \vspace{-0.05in}
+    \resizebox{0.975\textwidth}{!}{
+    \renewcommand{\arraystretch}{0.75}
+    \begin{tabular}{lcc}
+    \toprule
+     & Ref-based & Ref-free \\
+     \midrule
+     \midrule
+     Paper& 3.28 (0.67) & 4.30 (0.53) \\
+     + Overall Plan & 3.40 (0.57) & 4.34 (0.58) \\
+     + Arch. Design & 3.13 (0.68) & 4.07 (0.74) \\
+     + Logic Design & 3.60 (0.52) & 4.50 (0.57) \\
+     + Config File & 3.66 (0.45) & 4.45 (0.53) \\
+     + Analysis (Ours) & \textbf{3.72} (0.54) & \textbf{4.73} (0.44) \\
+    \bottomrule
+    
+    \end{tabular}
+    }    
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.35\textwidth}
+    \small
+    \centering
+    \captionof{table}{Results of the PaperCoder and PaperCoder with Self-Refine, under the reference-based evaluation protocol.}
+    \label{tab:self_refine}
+    \vspace{-0.05in}
+    \resizebox{0.9\textwidth}{!}{
+    \renewcommand{\arraystretch}{0.65}
+    \renewcommand{\tabcolsep}{3mm}
+    \begin{tabular}{lcc}
+    \toprule
+     & PaperCoder & w/ Self-Refine \\
+    \midrule
+    \midrule
+    Overall Plan  & 4.67 & 4.87 (+0.20) \\
+    Arch. Design  & 3.20 & 3.96 (+0.76)\\
+    Logic Design  & 4.09 & 4.38 (+0.29)\\
+    Config File   & 2.93 & 3.93 (+1.00)\\ 
+    Analysis      & 4.18 & 4.32 (+0.14)\\ 
+    \noalign{\vskip 0.25ex}\cdashline{1-3}\noalign{\vskip 0.75ex} 
+    Code          & 3.39 & 3.89 (+0.50) \\
+    \bottomrule
+    \end{tabular}
+    }    
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.31\textwidth}
+    \centering
+    \includegraphics[width=0.975\textwidth]{Figures/comparison.pdf}
+    \vspace{-0.1in}
+    \caption{Model-based evaluation results by paper presentation types.}
+    \label{fig:oral_poster} % human_eval2.pdf <-- white 
+    \end{minipage}
+\vspace{-0.125in}
+\end{figure}

@@ -1,0 +1,38 @@
+% \vspace{-0.05in}
+\section{Experiment}
+% \vspace{-0.05in}
+
+We now describe the experimental setup and the experimental results with reproducibility analyses.
+
+% \vspace{-0.05in}
+\subsection{Experimental Setup}\label{sec:experimental_setup}
+% \vspace{-0.05in}
+
+\paragraph{Datasets}
+To evaluate our PaperCoder, we construct a new benchmark (\textbf{Paper2CodeBench}). Specifically, we collect the accepted papers from recent machine learning venues (such as ICLR, ICML, and NeurIPS 2024) with the OpenReview API\footnote{https://docs.openreview.net/reference/api-v2}, and filter them based on the availability of code with its total number of tokens less than 70,000, to ensure the full repository remains within reasonable processing limits of modern LLMs for generation and evaluation. Also, to maintain the quality, we perform model-based evaluation~\citep{geval} with GPT-4o on all the collected repositories and select the top 30 from each venue, resulting in a total of 90 papers listed in Tables~\ref{tab:iclr_list},~\ref{tab:icml_list}, and~\ref{tab:nips_list}. Moreover, we additionally consider 21 papers for human evaluation (See Table~\ref{tab:human_list}). In addition to Paper2CodeBench, we also use the recently released \textbf{PaperBench Code-Dev}~\citep{paperbench}, which consists of 20 papers from ICML 2024 with paper-specific rubrics annotated by humans. In particular, those rubrics are used to judge the correct implementation based on LLM-based evaluation.
+
+
+% \vspace{-0.05in}
+\paragraph{Baselines and Our Model}
+We target the novel problem of Paper2Code, and there are no baselines designed for it to enable direct comparison. Nevertheless, we consider several related approaches proposed to implement repository-level code (or the entire software) from natural language inputs (such as software requirements), in addition to the ablated variants of our full PaperCoder framework, as follows:
+\textbf{ChatDev}~\citep{chatdev} is a multi-agent framework for software development, where several role-specific LLM-powered agents collaborate via structured dialogues; \textbf{MetaGPT}~\citep{metagpt} similarity adopts a role-based multi-agent paradigm, but its process is organized by the principle of Standardized Operating Procedures (SOPs); \textbf{Abstract} is a variant of our PaperCoder, which uses only the paper abstract for implementation; \textbf{Paper}, while using the full paper, performs one-shot code generation; \textbf{PaperCoder (Ours)} is our full framework, structured into three stages of planning, analysis, and code generation. Additionally, for the PaperBench Code-Dev, we consider baselines suggested by it: \textbf{Basic Agent} is the agentic architecture that can run a predefined set of tools with the ReAct-style approach~\citep{ReActSR}, built upon the agent from Inspect AI\footnote{https://inspect.ai-safety-institute.org.uk/agents.html\#sec-basic-agent}, and \textbf{Iterative Agent} that extends Basic Agent, iteratively instructing the model to complete the next subtask.
+
+% \vspace{-0.05in}
+\paragraph{Evaluation Setup}
+Recall that, as shown in Figure~\ref{fig:overview_figure}, the official code implementations of many papers are not available; however, manually annotating their corresponding code implementations to evaluate the quality of automatically generated code repositories is highly labor-intensive and challenging. To address this and ultimately perform the evaluation at scale, we design two evaluation protocols: reference-based (when ground-truth code is available) and reference-free (when it is not), following the recent trends in using LLMs as a judge~\citep{judgellm,gptscore,geval}. In addition to this, we also perform human evaluations with the authors of the original papers, to ensure reliable judgments and to assess the quality of our model-based evaluations by measuring their correlation with human scores. We discuss each evaluation protocol in detail below. 
+
+% \vspace{-0.075in}
+\begin{itemize}[itemsep=0.5mm, parsep=3pt, leftmargin=*]
+
+    \item \textit{Reference-Based Evaluation}.
+    We use the official author-released repository as the gold standard only if it is available, since it most accurately reflects the implementations intended by the authors, including the components they consider essential to their main ideas. Specifically, we prompt the model (such as o3-mini-high\footnote{Unless otherwise stated, we use o3-mini-high due to strong code understanding and reasoning capability.}) to judge the quality of the generated repository with respect to the gold repository, alongside the input paper as context (See Appendix~\ref{sec:prompts} for the detailed prompt). The model then identifies components (to be implemented), categorizes them into three severity levels (high, medium, and low), and critiques how well each component is implemented. After that, it returns the overall score on a 5-point Likert scale. We note that, to ensure the reliability of the model-based evaluation, we sample multiple outputs (e.g., 8) and report the average score. 
+
+    \item \textit{Reference-Free Evaluation}.
+    For cases where the official author-released code is not available, we introduce the reference-free evaluation protocol that leverages only the paper to assess the quality of its generated repository. Similar to the reference-based evaluation, the evaluation model is prompted to identify key components, categorize them by severity, and critique their implementations in the generated code, but they are performed solely based on the information provided in the paper. The rest of the evaluation process, such as sampling and score averaging, follows the same setup.
+
+    \item \textit{Human Evaluation}.
+    While model-based evaluation offers a scalable and automated way of assessment, we also conduct human evaluations to validate our PaperCoder based on expert-grounded evaluation. Specifically, to ensure informed and accurate judgment, each participant is assigned a paper for which they are the first author. Also, they are presented with multiple implementations generated by different approaches, and asked to rank them. We offer more details in Appendix~\ref{sec:human_eval_process}. 
+
+\end{itemize}
+
+Lastly, for evaluation on the PaperBench Code-Dev benchmark~\citep{paperbench}, we follow their evaluation setup, measuring the score over the paper-specific rubrics with LLM-based evaluation.

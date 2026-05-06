@@ -1,0 +1,367 @@
+\begin{thebibliography}{63}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Austin et~al.(2021)Austin, Odena, Nye, Bosma, Michalewski, Dohan, Jiang, Cai, Terry, Le, and Sutton]{mbpp}
+Jacob Austin, Augustus Odena, Maxwell Nye, Maarten Bosma, Henryk Michalewski, David Dohan, Ellen Jiang, Carrie Cai, Michael Terry, Quoc Le, and Charles Sutton.
+\newblock Program synthesis with large language models, 2021.
+\newblock URL \url{https://arxiv.org/abs/2108.07732}.
+
+\bibitem[Baek et~al.(2025)Baek, Jauhar, Cucerzan, and Hwang]{researchagent}
+Jinheon Baek, Sujay~Kumar Jauhar, Silviu Cucerzan, and Sung~Ju Hwang.
+\newblock Researchagent: Iterative research idea generation over scientific literature with large language models, 2025.
+\newblock URL \url{https://arxiv.org/abs/2404.07738}.
+
+\bibitem[Baker(2016)]{baker20161}
+Monya Baker.
+\newblock 1,500 scientists lift the lid on reproducibility, 2016.
+\newblock URL \url{https://www.nature.com/articles/533452a}.
+
+\bibitem[Chan et~al.(2025)Chan, Chowdhury, Jaffe, Aung, Sherburn, Mays, Starace, Liu, Maksin, Patwardhan, Weng, and Mądry]{mlebench}
+Jun~Shern Chan, Neil Chowdhury, Oliver Jaffe, James Aung, Dane Sherburn, Evan Mays, Giulio Starace, Kevin Liu, Leon Maksin, Tejal Patwardhan, Lilian Weng, and Aleksander Mądry.
+\newblock Mle-bench: Evaluating machine learning agents on machine learning engineering, 2025.
+\newblock URL \url{https://arxiv.org/abs/2410.07095}.
+
+\bibitem[Chen et~al.(2021)Chen, Tworek, Jun, Yuan, de~Oliveira~Pinto, Kaplan, Edwards, Burda, Joseph, Brockman, Ray, Puri, Krueger, Petrov, Khlaaf, Sastry, Mishkin, Chan, Gray, Ryder, Pavlov, Power, Kaiser, Bavarian, Winter, Tillet, Such, Cummings, Plappert, Chantzis, Barnes, Herbert-Voss, Guss, Nichol, Paino, Tezak, Tang, Babuschkin, Balaji, Jain, Saunders, Hesse, Carr, Leike, Achiam, Misra, Morikawa, Radford, Knight, Brundage, Murati, Mayer, Welinder, McGrew, Amodei, McCandlish, Sutskever, and Zaremba]{humaneval}
+Mark Chen, Jerry Tworek, Heewoo Jun, Qiming Yuan, Henrique~Ponde de~Oliveira~Pinto, Jared Kaplan, Harri Edwards, Yuri Burda, Nicholas Joseph, Greg Brockman, Alex Ray, Raul Puri, Gretchen Krueger, Michael Petrov, Heidy Khlaaf, Girish Sastry, Pamela Mishkin, Brooke Chan, Scott Gray, Nick Ryder, Mikhail Pavlov, Alethea Power, Lukasz Kaiser, Mohammad Bavarian, Clemens Winter, Philippe Tillet, Felipe~Petroski Such, Dave Cummings, Matthias Plappert, Fotios Chantzis, Elizabeth Barnes, Ariel Herbert-Voss, William~Hebgen Guss, Alex Nichol, Alex Paino, Nikolas Tezak, Jie Tang, Igor Babuschkin, Suchir Balaji, Shantanu Jain, William Saunders, Christopher Hesse, Andrew~N. Carr, Jan Leike, Josh Achiam, Vedant Misra, Evan Morikawa, Alec Radford, Matthew Knight, Miles Brundage, Mira Murati, Katie Mayer, Peter Welinder, Bob McGrew, Dario Amodei, Sam McCandlish, Ilya Sutskever, and Wojciech Zaremba.
+\newblock Evaluating large language models trained on code, 2021.
+\newblock URL \url{https://arxiv.org/abs/2107.03374}.
+
+\bibitem[Collaboration(2015)]{estimating}
+Open~Science Collaboration.
+\newblock Estimating the reproducibility of psychological science.
+\newblock \emph{Science}, 349\penalty0 (6251):\penalty0 aac4716, 2015.
+\newblock \doi{10.1126/science.aac4716}.
+\newblock URL \url{https://www.science.org/doi/abs/10.1126/science.aac4716}.
+
+\bibitem[D'Arcy et~al.(2024)D'Arcy, Hope, Birnbaum, and Downey]{marg}
+Mike D'Arcy, Tom Hope, Larry Birnbaum, and Doug Downey.
+\newblock Marg: Multi-agent review generation for scientific papers, 2024.
+\newblock URL \url{https://arxiv.org/abs/2401.04259}.
+
+\bibitem[DeepSeek-AI et~al.(2024)DeepSeek-AI, Zhu, Guo, Shao, Yang, Wang, Xu, Wu, Li, Gao, Ma, Zeng, Bi, Gu, Xu, Dai, Dong, Zhang, Piao, Gou, Xie, Hao, Wang, Song, Chen, Xie, Guan, You, Liu, Du, Gao, Lu, Chen, Wang, Deng, Li, Zhao, Ruan, Luo, and Liang]{dscoder2}
+DeepSeek-AI, Qihao Zhu, Daya Guo, Zhihong Shao, Dejian Yang, Peiyi Wang, Runxin Xu, Y.~Wu, Yukun Li, Huazuo Gao, Shirong Ma, Wangding Zeng, Xiao Bi, Zihui Gu, Hanwei Xu, Damai Dai, Kai Dong, Liyue Zhang, Yishi Piao, Zhibin Gou, Zhenda Xie, Zhewen Hao, Bingxuan Wang, Junxiao Song, Deli Chen, Xin Xie, Kang Guan, Yuxiang You, Aixin Liu, Qiushi Du, Wenjun Gao, Xuan Lu, Qinyu Chen, Yaohui Wang, Chengqi Deng, Jiashi Li, Chenggang Zhao, Chong Ruan, Fuli Luo, and Wenfeng Liang.
+\newblock Deepseek-coder-v2: Breaking the barrier of closed-source models in code intelligence, 2024.
+\newblock URL \url{https://arxiv.org/abs/2406.11931}.
+
+\bibitem[DeepSeek-AI et~al.(2025)DeepSeek-AI, Guo, Yang, Zhang, Song, Zhang, Xu, Zhu, Ma, Wang, Bi, Zhang, Yu, Wu, Wu, Gou, Shao, Li, Gao, Liu, Xue, Wang, Wu, Feng, Lu, Zhao, Deng, Zhang, Ruan, Dai, Chen, Ji, Li, Lin, Dai, Luo, Hao, Chen, Li, Zhang, Bao, Xu, Wang, Ding, Xin, Gao, Qu, Li, Guo, Li, Wang, Chen, Yuan, Qiu, Li, Cai, Ni, Liang, Chen, Dong, Hu, Gao, Guan, Huang, Yu, Wang, Zhang, Zhao, Wang, Zhang, Xu, Xia, Zhang, Zhang, Tang, Li, Wang, Li, Tian, Huang, Zhang, Wang, Chen, Du, Ge, Zhang, Pan, Wang, Chen, Jin, Chen, Lu, Zhou, Chen, Ye, Wang, Yu, Zhou, Pan, Li, Zhou, Wu, Ye, Yun, Pei, Sun, Wang, Zeng, Zhao, Liu, Liang, Gao, Yu, Zhang, Xiao, An, Liu, Wang, Chen, Nie, Cheng, Liu, Xie, Liu, Yang, Li, Su, Lin, Li, Jin, Shen, Chen, Sun, Wang, Song, Zhou, Wang, Shan, Li, Wang, Wei, Zhang, Xu, Li, Zhao, Sun, Wang, Yu, Zhang, Shi, Xiong, He, Piao, Wang, Tan, Ma, Liu, Guo, Ou, Wang, Gong, Zou, He, Xiong, Luo, You, Liu, Zhou, Zhu, Xu, Huang, Li, Zheng, Zhu, Ma, Tang, Zha, Yan, Ren, Ren, Sha, Fu, Xu, Xie, Zhang,
+  Hao, Ma, Yan, Wu, Gu, Zhu, Liu, Li, Xie, Song, Pan, Huang, Xu, Zhang, and Zhang]{deepseekr1}
+DeepSeek-AI, Daya Guo, Dejian Yang, Haowei Zhang, Junxiao Song, Ruoyu Zhang, Runxin Xu, Qihao Zhu, Shirong Ma, Peiyi Wang, Xiao Bi, Xiaokang Zhang, Xingkai Yu, Yu~Wu, Z.~F. Wu, Zhibin Gou, Zhihong Shao, Zhuoshu Li, Ziyi Gao, Aixin Liu, Bing Xue, Bingxuan Wang, Bochao Wu, Bei Feng, Chengda Lu, Chenggang Zhao, Chengqi Deng, Chenyu Zhang, Chong Ruan, Damai Dai, Deli Chen, Dongjie Ji, Erhang Li, Fangyun Lin, Fucong Dai, Fuli Luo, Guangbo Hao, Guanting Chen, Guowei Li, H.~Zhang, Han Bao, Hanwei Xu, Haocheng Wang, Honghui Ding, Huajian Xin, Huazuo Gao, Hui Qu, Hui Li, Jianzhong Guo, Jiashi Li, Jiawei Wang, Jingchang Chen, Jingyang Yuan, Junjie Qiu, Junlong Li, J.~L. Cai, Jiaqi Ni, Jian Liang, Jin Chen, Kai Dong, Kai Hu, Kaige Gao, Kang Guan, Kexin Huang, Kuai Yu, Lean Wang, Lecong Zhang, Liang Zhao, Litong Wang, Liyue Zhang, Lei Xu, Leyi Xia, Mingchuan Zhang, Minghua Zhang, Minghui Tang, Meng Li, Miaojun Wang, Mingming Li, Ning Tian, Panpan Huang, Peng Zhang, Qiancheng Wang, Qinyu Chen, Qiushi Du, Ruiqi Ge, Ruisong
+  Zhang, Ruizhe Pan, Runji Wang, R.~J. Chen, R.~L. Jin, Ruyi Chen, Shanghao Lu, Shangyan Zhou, Shanhuang Chen, Shengfeng Ye, Shiyu Wang, Shuiping Yu, Shunfeng Zhou, Shuting Pan, S.~S. Li, Shuang Zhou, Shaoqing Wu, Shengfeng Ye, Tao Yun, Tian Pei, Tianyu Sun, T.~Wang, Wangding Zeng, Wanjia Zhao, Wen Liu, Wenfeng Liang, Wenjun Gao, Wenqin Yu, Wentao Zhang, W.~L. Xiao, Wei An, Xiaodong Liu, Xiaohan Wang, Xiaokang Chen, Xiaotao Nie, Xin Cheng, Xin Liu, Xin Xie, Xingchao Liu, Xinyu Yang, Xinyuan Li, Xuecheng Su, Xuheng Lin, X.~Q. Li, Xiangyue Jin, Xiaojin Shen, Xiaosha Chen, Xiaowen Sun, Xiaoxiang Wang, Xinnan Song, Xinyi Zhou, Xianzu Wang, Xinxia Shan, Y.~K. Li, Y.~Q. Wang, Y.~X. Wei, Yang Zhang, Yanhong Xu, Yao Li, Yao Zhao, Yaofeng Sun, Yaohui Wang, Yi~Yu, Yichao Zhang, Yifan Shi, Yiliang Xiong, Ying He, Yishi Piao, Yisong Wang, Yixuan Tan, Yiyang Ma, Yiyuan Liu, Yongqiang Guo, Yuan Ou, Yuduan Wang, Yue Gong, Yuheng Zou, Yujia He, Yunfan Xiong, Yuxiang Luo, Yuxiang You, Yuxuan Liu, Yuyang Zhou, Y.~X. Zhu,
+  Yanhong Xu, Yanping Huang, Yaohui Li, Yi~Zheng, Yuchen Zhu, Yunxian Ma, Ying Tang, Yukun Zha, Yuting Yan, Z.~Z. Ren, Zehui Ren, Zhangli Sha, Zhe Fu, Zhean Xu, Zhenda Xie, Zhengyan Zhang, Zhewen Hao, Zhicheng Ma, Zhigang Yan, Zhiyu Wu, Zihui Gu, Zijia Zhu, Zijun Liu, Zilin Li, Ziwei Xie, Ziyang Song, Zizheng Pan, Zhen Huang, Zhipeng Xu, Zhongyu Zhang, and Zhen Zhang.
+\newblock Deepseek-r1: Incentivizing reasoning capability in llms via reinforcement learning, 2025.
+\newblock URL \url{https://arxiv.org/abs/2501.12948}.
+
+\bibitem[Dubey et~al.(2024)Dubey, Jauhri, Pandey, Kadian, Al{-}Dahle, Letman, Mathur, Schelten, Yang, Fan, Goyal, Hartshorn, Yang, Mitra, Sravankumar, Korenev, Hinsvark, Rao, Zhang, Rodriguez, Gregerson, Spataru, Rozi{\`{e}}re, Biron, Tang, Chern, Caucheteux, Nayak, Bi, Marra, McConnell, Keller, Touret, Wu, Wong, Ferrer, Nikolaidis, Allonsius, Song, Pintz, Livshits, Esiobu, Choudhary, Mahajan, Garcia{-}Olano, Perino, Hupkes, Lakomkin, AlBadawy, Lobanova, Dinan, Smith, Radenovic, Zhang, Synnaeve, Lee, Anderson, Nail, Mialon, Pang, Cucurell, Nguyen, Korevaar, Xu, Touvron, Zarov, Ibarra, Kloumann, Misra, Evtimov, Copet, Lee, Geffert, Vranes, Park, Mahadeokar, Shah, van~der Linde, Billock, Hong, Lee, Fu, Chi, Huang, Liu, Wang, Yu, Bitton, Spisak, Park, Rocca, Johnstun, Saxe, Jia, Alwala, Upasani, Plawiak, Li, Heafield, Stone, and et~al.]{llama3}
+Abhimanyu Dubey, Abhinav Jauhri, Abhinav Pandey, Abhishek Kadian, Ahmad Al{-}Dahle, Aiesha Letman, Akhil Mathur, Alan Schelten, Amy Yang, Angela Fan, Anirudh Goyal, Anthony Hartshorn, Aobo Yang, Archi Mitra, Archie Sravankumar, Artem Korenev, Arthur Hinsvark, Arun Rao, Aston Zhang, Aur{\'{e}}lien Rodriguez, Austen Gregerson, Ava Spataru, Baptiste Rozi{\`{e}}re, Bethany Biron, Binh Tang, Bobbie Chern, Charlotte Caucheteux, Chaya Nayak, Chloe Bi, Chris Marra, Chris McConnell, Christian Keller, Christophe Touret, Chunyang Wu, Corinne Wong, Cristian~Canton Ferrer, Cyrus Nikolaidis, Damien Allonsius, Daniel Song, Danielle Pintz, Danny Livshits, David Esiobu, Dhruv Choudhary, Dhruv Mahajan, Diego Garcia{-}Olano, Diego Perino, Dieuwke Hupkes, Egor Lakomkin, Ehab AlBadawy, Elina Lobanova, Emily Dinan, Eric~Michael Smith, Filip Radenovic, Frank Zhang, Gabriel Synnaeve, Gabrielle Lee, Georgia~Lewis Anderson, Graeme Nail, Gr{\'{e}}goire Mialon, Guan Pang, Guillem Cucurell, Hailey Nguyen, Hannah Korevaar, Hu~Xu, Hugo
+  Touvron, Iliyan Zarov, Imanol~Arrieta Ibarra, Isabel~M. Kloumann, Ishan Misra, Ivan Evtimov, Jade Copet, Jaewon Lee, Jan Geffert, Jana Vranes, Jason Park, Jay Mahadeokar, Jeet Shah, Jelmer van~der Linde, Jennifer Billock, Jenny Hong, Jenya Lee, Jeremy Fu, Jianfeng Chi, Jianyu Huang, Jiawen Liu, Jie Wang, Jiecao Yu, Joanna Bitton, Joe Spisak, Jongsoo Park, Joseph Rocca, Joshua Johnstun, Joshua Saxe, Junteng Jia, Kalyan~Vasuden Alwala, Kartikeya Upasani, Kate Plawiak, Ke~Li, Kenneth Heafield, Kevin Stone, and et~al.
+\newblock The llama 3 herd of models, 2024.
+\newblock URL \url{https://arxiv.org/abs/2407.21783}.
+
+\bibitem[Fu et~al.(2024)Fu, Ng, Jiang, and Liu]{gptscore}
+Jinlan Fu, See{-}Kiong Ng, Zhengbao Jiang, and Pengfei Liu.
+\newblock Gptscore: Evaluate as you desire.
+\newblock In Kevin Duh, Helena G{\'{o}}mez{-}Adorno, and Steven Bethard (eds.), \emph{Proceedings of the 2024 Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies (Volume 1: Long Papers), {NAACL} 2024, Mexico City, Mexico, June 16-21, 2024}, pp.\  6556--6576. Association for Computational Linguistics, 2024.
+\newblock \doi{10.18653/V1/2024.NAACL-LONG.365}.
+\newblock URL \url{https://doi.org/10.18653/v1/2024.naacl-long.365}.
+
+\bibitem[Gandhi et~al.(2025)Gandhi, Chakravarthy, Singh, Lile, and Goodman]{cognitive-behavior}
+Kanishk Gandhi, Ayush~K Chakravarthy, Anikait Singh, Nathan Lile, and Noah Goodman.
+\newblock Cognitive behaviors that enable self-improving reasoners, or, four habits of highly effective {ST}ars.
+\newblock In \emph{Second Conference on Language Modeling}, 2025.
+\newblock URL \url{https://openreview.net/forum?id=QGJ9ttXLTy}.
+
+\bibitem[He et~al.(2024)He, Li, Jin, Xu, Wang, and Lin]{Opendatalab}
+Conghui He, Wei Li, Zhenjiang Jin, Chao Xu, Bin Wang, and Dahua Lin.
+\newblock Opendatalab: Empowering general artificial intelligence with open datasets.
+\newblock \emph{arXiv preprint arXiv:2407.13773}, 2024.
+
+\bibitem[Hendrycks et~al.(2021)Hendrycks, Basart, Kadavath, Mazeika, Arora, Guo, Burns, Puranik, He, Song, and Steinhardt]{apps}
+Dan Hendrycks, Steven Basart, Saurav Kadavath, Mantas Mazeika, Akul Arora, Ethan Guo, Collin Burns, Samir Puranik, Horace He, Dawn Song, and Jacob Steinhardt.
+\newblock Measuring coding challenge competence with {APPS}.
+\newblock In Joaquin Vanschoren and Sai{-}Kit Yeung (eds.), \emph{Proceedings of the Neural Information Processing Systems Track on Datasets and Benchmarks 1, NeurIPS Datasets and Benchmarks 2021, December 2021, virtual}, 2021.
+\newblock URL \url{https://datasets-benchmarks-proceedings.neurips.cc/paper/2021/hash/c24cd76e1ce41366a4bbe8a49b02a028-Abstract-round2.html}.
+
+\bibitem[Hong et~al.(2024)Hong, Zhuge, Chen, Zheng, Cheng, Wang, Zhang, Wang, Yau, Lin, Zhou, Ran, Xiao, Wu, and Schmidhuber]{metagpt}
+Sirui Hong, Mingchen Zhuge, Jonathan Chen, Xiawu Zheng, Yuheng Cheng, Jinlin Wang, Ceyao Zhang, Zili Wang, Steven Ka~Shing Yau, Zijuan Lin, Liyang Zhou, Chenyu Ran, Lingfeng Xiao, Chenglin Wu, and J{\"{u}}rgen Schmidhuber.
+\newblock Metagpt: Meta programming for {A} multi-agent collaborative framework.
+\newblock In \emph{The Twelfth International Conference on Learning Representations, {ICLR} 2024, Vienna, Austria, May 7-11, 2024}. OpenReview.net, 2024.
+\newblock URL \url{https://openreview.net/forum?id=VtmBAGCN7o}.
+
+\bibitem[Huang et~al.(2024)Huang, Vora, Liang, and Leskovec]{mlagentbench}
+Qian Huang, Jian Vora, Percy Liang, and Jure Leskovec.
+\newblock Mlagentbench: Evaluating language agents on machine learning experimentation.
+\newblock In \emph{Forty-first International Conference on Machine Learning, {ICML} 2024, Vienna, Austria, July 21-27, 2024}. OpenReview.net, 2024.
+\newblock URL \url{https://openreview.net/forum?id=1Fs1LvjYQW}.
+
+\bibitem[Hui et~al.(2024)Hui, Yang, Cui, Yang, Liu, Zhang, Liu, Zhang, Yu, Lu, Dang, Fan, Zhang, Yang, Men, Huang, Zheng, Miao, Quan, Feng, Ren, Ren, Zhou, and Lin]{qwen2.5}
+Binyuan Hui, Jian Yang, Zeyu Cui, Jiaxi Yang, Dayiheng Liu, Lei Zhang, Tianyu Liu, Jiajun Zhang, Bowen Yu, Keming Lu, Kai Dang, Yang Fan, Yichang Zhang, An~Yang, Rui Men, Fei Huang, Bo~Zheng, Yibo Miao, Shanghaoran Quan, Yunlong Feng, Xingzhang Ren, Xuancheng Ren, Jingren Zhou, and Junyang Lin.
+\newblock Qwen2.5-coder technical report, 2024.
+\newblock URL \url{https://arxiv.org/abs/2409.12186}.
+
+\bibitem[Jain et~al.(2024)Jain, Han, Gu, Li, Yan, Zhang, Wang, Solar-Lezama, Sen, and Stoica]{livecodebench}
+Naman Jain, King Han, Alex Gu, Wen-Ding Li, Fanjia Yan, Tianjun Zhang, Sida Wang, Armando Solar-Lezama, Koushik Sen, and Ion Stoica.
+\newblock Livecodebench: Holistic and contamination free evaluation of large language models for code, 2024.
+\newblock URL \url{https://arxiv.org/abs/2403.07974}.
+
+\bibitem[Lehr et~al.(2024)Lehr, Caliskan, Liyanage, and Banaji]{gptasresearcher}
+Steven~A. Lehr, Aylin Caliskan, Suneragiri Liyanage, and Mahzarin~R. Banaji.
+\newblock Chatgpt as research scientist: Probing gpt’s capabilities as a research librarian, research ethicist, data generator, and data predictor.
+\newblock \emph{Proceedings of the National Academy of Sciences}, 121\penalty0 (35):\penalty0 e2404328121, 2024.
+\newblock \doi{10.1073/pnas.2404328121}.
+\newblock URL \url{https://www.pnas.org/doi/abs/10.1073/pnas.2404328121}.
+
+\bibitem[Li et~al.(2024)Li, Xu, Guo, Zhao, Li, Yuan, Zhang, Jiang, Xin, Dang, Zhao, Rong, Feng, and Bing]{chainofidea}
+Long Li, Weiwen Xu, Jiayan Guo, Ruochen Zhao, Xingxuan Li, Yuqian Yuan, Boqiang Zhang, Yuming Jiang, Yifei Xin, Ronghao Dang, Deli Zhao, Yu~Rong, Tian Feng, and Lidong Bing.
+\newblock Chain of ideas: Revolutionizing research via novel idea development with llm agents, 2024.
+\newblock URL \url{https://arxiv.org/abs/2410.13185}.
+
+\bibitem[Li et~al.(2022)Li, Choi, Chung, Kushman, Schrittwieser, Leblond, Eccles, Keeling, Gimeno, Lago, Hubert, Choy, de~Masson~d’Autume, Babuschkin, Chen, Huang, Welbl, Gowal, Cherepanov, Molloy, Mankowitz, Robson, Kohli, de~Freitas, Kavukcuoglu, and Vinyals]{alphacode}
+Yujia Li, David Choi, Junyoung Chung, Nate Kushman, Julian Schrittwieser, Rémi Leblond, Tom Eccles, James Keeling, Felix Gimeno, Agustin~Dal Lago, Thomas Hubert, Peter Choy, Cyprien de~Masson~d’Autume, Igor Babuschkin, Xinyun Chen, Po-Sen Huang, Johannes Welbl, Sven Gowal, Alexey Cherepanov, James Molloy, Daniel~J. Mankowitz, Esme~Sutherland Robson, Pushmeet Kohli, Nando de~Freitas, Koray Kavukcuoglu, and Oriol Vinyals.
+\newblock Competition-level code generation with alphacode.
+\newblock \emph{Science}, 378\penalty0 (6624):\penalty0 1092--1097, 2022.
+\newblock \doi{10.1126/science.abq1158}.
+\newblock URL \url{https://www.science.org/doi/abs/10.1126/science.abq1158}.
+
+\bibitem[Li et~al.(2025)Li, Liu, Liu, Ma, Zhang, Zhang, Guo, Zhang, Wang, and Bai]{MonkeyOCR}
+Zhang Li, Yuliang Liu, Qiang Liu, Zhiyin Ma, Ziyang Zhang, Shuo Zhang, Zidun Guo, Jiarui Zhang, Xinyu Wang, and Xiang Bai.
+\newblock Monkeyocr: Document parsing with a structure-recognition-relation triplet paradigm, 2025.
+\newblock URL \url{https://arxiv.org/abs/2506.05218}.
+
+\bibitem[Liang et~al.(2024)Liang, Zhang, Cao, Wang, Ding, Yang, Vodrahalli, He, Smith, Yin, McFarland, and Zou]{llmfeedback}
+Weixin Liang, Yuhui Zhang, Hancheng Cao, Binglu Wang, Daisy~Yi Ding, Xinyu Yang, Kailas Vodrahalli, Siyu He, Daniel~Scott Smith, Yian Yin, Daniel~A. McFarland, and James Zou.
+\newblock Can large language models provide useful feedback on research papers? a large-scale empirical analysis.
+\newblock \emph{NEJM AI}, 1\penalty0 (8):\penalty0 AIoa2400196, 2024.
+\newblock \doi{10.1056/AIoa2400196}.
+\newblock URL \url{https://ai.nejm.org/doi/full/10.1056/AIoa2400196}.
+
+\bibitem[Liu et~al.(2024)Liu, Xu, and McAuley]{repobench}
+Tianyang Liu, Canwen Xu, and Julian~J. McAuley.
+\newblock Repobench: Benchmarking repository-level code auto-completion systems.
+\newblock In \emph{The Twelfth International Conference on Learning Representations, {ICLR} 2024, Vienna, Austria, May 7-11, 2024}. OpenReview.net, 2024.
+\newblock URL \url{https://openreview.net/forum?id=pPjZIOuQuF}.
+
+\bibitem[Liu et~al.(2023)Liu, Iter, Xu, Wang, Xu, and Zhu]{geval}
+Yang Liu, Dan Iter, Yichong Xu, Shuohang Wang, Ruochen Xu, and Chenguang Zhu.
+\newblock G-eval: {NLG} evaluation using gpt-4 with better human alignment.
+\newblock In Houda Bouamor, Juan Pino, and Kalika Bali (eds.), \emph{Proceedings of the 2023 Conference on Empirical Methods in Natural Language Processing, {EMNLP} 2023, Singapore, December 6-10, 2023}, pp.\  2511--2522. Association for Computational Linguistics, 2023.
+\newblock \doi{10.18653/V1/2023.EMNLP-MAIN.153}.
+\newblock URL \url{https://doi.org/10.18653/v1/2023.emnlp-main.153}.
+
+\bibitem[Lo et~al.(2020)Lo, Wang, Neumann, Kinney, and Weld]{s2orc}
+Kyle Lo, Lucy~Lu Wang, Mark Neumann, Rodney Kinney, and Daniel Weld.
+\newblock {S}2{ORC}: The semantic scholar open research corpus.
+\newblock In \emph{Proceedings of the 58th Annual Meeting of the Association for Computational Linguistics}, pp.\  4969--4983, Online, July 2020. Association for Computational Linguistics.
+\newblock \doi{10.18653/v1/2020.acl-main.447}.
+\newblock URL \url{https://www.aclweb.org/anthology/2020.acl-main.447}.
+
+\bibitem[Lu et~al.(2024)Lu, Lu, Lange, Foerster, Clune, and Ha]{aiscientist}
+Chris Lu, Cong Lu, Robert~Tjarko Lange, Jakob Foerster, Jeff Clune, and David Ha.
+\newblock The ai scientist: Towards fully automated open-ended scientific discovery, 2024.
+\newblock URL \url{https://arxiv.org/abs/2408.06292}.
+
+\bibitem[Luo et~al.(2024)Luo, Ye, Liang, Zhang, Qin, Lu, Wu, Cong, Lin, Zhang, Che, Liu, and Sun]{repodocagent}
+Qinyu Luo, Yining Ye, Shihao Liang, Zhong Zhang, Yujia Qin, Yaxi Lu, Yesai Wu, Xin Cong, Yankai Lin, Yingli Zhang, Xiaoyin Che, Zhiyuan Liu, and Maosong Sun.
+\newblock Repoagent: An llm-powered open-source framework for repository-level code documentation generation, 2024.
+\newblock URL \url{https://arxiv.org/abs/2402.16667}.
+
+\bibitem[Madaan et~al.(2023)Madaan, Tandon, Gupta, Hallinan, Gao, Wiegreffe, Alon, Dziri, Prabhumoye, Yang, Gupta, Majumder, Hermann, Welleck, Yazdanbakhsh, and Clark]{self-refine}
+Aman Madaan, Niket Tandon, Prakhar Gupta, Skyler Hallinan, Luyu Gao, Sarah Wiegreffe, Uri Alon, Nouha Dziri, Shrimai Prabhumoye, Yiming Yang, Shashank Gupta, Bodhisattwa~Prasad Majumder, Katherine Hermann, Sean Welleck, Amir Yazdanbakhsh, and Peter Clark.
+\newblock Self-refine: Iterative refinement with self-feedback.
+\newblock In Alice Oh, Tristan Naumann, Amir Globerson, Kate Saenko, Moritz Hardt, and Sergey Levine (eds.), \emph{Advances in Neural Information Processing Systems 36: Annual Conference on Neural Information Processing Systems 2023, NeurIPS 2023, New Orleans, LA, USA, December 10 - 16, 2023}, 2023.
+\newblock URL \url{http://papers.nips.cc/paper\_files/paper/2023/hash/91edff07232fb1b55a505a9e9f6c0ff3-Abstract-Conference.html}.
+
+\bibitem[Magnusson et~al.(2023)Magnusson, Smith, and Dodge]{reproducibility}
+Ian Magnusson, Noah~A. Smith, and Jesse Dodge.
+\newblock Reproducibility in {NLP:} what have we learned from the checklist?
+\newblock In Anna Rogers, Jordan~L. Boyd{-}Graber, and Naoaki Okazaki (eds.), \emph{Findings of the Association for Computational Linguistics: {ACL} 2023, Toronto, Canada, July 9-14, 2023}, pp.\  12789--12811. Association for Computational Linguistics, 2023.
+\newblock \doi{10.18653/V1/2023.FINDINGS-ACL.809}.
+\newblock URL \url{https://doi.org/10.18653/v1/2023.findings-acl.809}.
+
+\bibitem[Mu et~al.(2023)Mu, Shi, Wang, Yu, Zhang, Wang, Liu, and Wang]{clarifygpt}
+Fangwen Mu, Lin Shi, Song Wang, Zhuohao Yu, Binquan Zhang, Chenxue Wang, Shichao Liu, and Qing Wang.
+\newblock Clarifygpt: Empowering llm-based code generation with intention clarification, 2023.
+\newblock URL \url{https://arxiv.org/abs/2310.10996}.
+
+\bibitem[Niu et~al.(2025)Niu, Liu, Gu, Wang, Ouyang, Zhao, Chu, He, Wu, Zhang, Jin, Liang, Zhang, Zhang, Qu, Ren, Sun, Zheng, Ma, Tang, Niu, Miao, Dong, Qian, Zhang, Chen, Wang, Zhao, Wei, Li, Wang, Xu, Cao, Chen, Wu, Gu, Lu, Wang, Lin, Shen, Zhou, Zhang, Zang, Dong, Wang, Zhang, Bai, Chu, Li, Wu, Wu, Li, Wang, Tu, Xu, Chen, Qiao, Zhou, Lin, Zhang, and He]{MinerU25}
+Junbo Niu, Zheng Liu, Zhuangcheng Gu, Bin Wang, Linke Ouyang, Zhiyuan Zhao, Tao Chu, Tianyao He, Fan Wu, Qintong Zhang, Zhenjiang Jin, Guang Liang, Rui Zhang, Wenzheng Zhang, Yuan Qu, Zhifei Ren, Yuefeng Sun, Yuanhong Zheng, Dongsheng Ma, Zirui Tang, Boyu Niu, Ziyang Miao, Hejun Dong, Siyi Qian, Junyuan Zhang, Jingzhou Chen, Fangdong Wang, Xiaomeng Zhao, Liqun Wei, Wei Li, Shasha Wang, Ruiliang Xu, Yuanyuan Cao, Lu~Chen, Qianqian Wu, Huaiyu Gu, Lindong Lu, Keming Wang, Dechen Lin, Guanlin Shen, Xuanhe Zhou, Linfeng Zhang, Yuhang Zang, Xiaoyi Dong, Jiaqi Wang, Bo~Zhang, Lei Bai, Pei Chu, Weijia Li, Jiang Wu, Lijun Wu, Zhenxiang Li, Guangyu Wang, Zhongying Tu, Chao Xu, Kai Chen, Yu~Qiao, Bowen Zhou, Dahua Lin, Wentao Zhang, and Conghui He.
+\newblock Mineru2.5: A decoupled vision-language model for efficient high-resolution document parsing, 2025.
+\newblock URL \url{https://arxiv.org/abs/2509.22186}.
+
+\bibitem[OpenAI(2024)]{gpt4}
+OpenAI.
+\newblock Gpt-4 technical report, 2024.
+\newblock URL \url{https://arxiv.org/abs/2303.08774}.
+
+\bibitem[Ouyang et~al.(2025)Ouyang, Yu, Ma, Xiao, Zhang, Jia, Han, Zhang, and Yu]{repograph}
+Siru Ouyang, Wenhao Yu, Kaixin Ma, Zilin Xiao, Zhihan Zhang, Mengzhao Jia, Jiawei Han, Hongming Zhang, and Dong Yu.
+\newblock Repograph: Enhancing ai software engineering with repository-level code graph, 2025.
+\newblock URL \url{https://arxiv.org/abs/2410.14684}.
+
+\bibitem[Pineau et~al.(2021)Pineau, Vincent{-}Lamarre, Sinha, Larivi{\`{e}}re, Beygelzimer, d'Alch{\'{e}}{-}Buc, Fox, and Larochelle]{improvingre}
+Joelle Pineau, Philippe Vincent{-}Lamarre, Koustuv Sinha, Vincent Larivi{\`{e}}re, Alina Beygelzimer, Florence d'Alch{\'{e}}{-}Buc, Emily~B. Fox, and Hugo Larochelle.
+\newblock Improving reproducibility in machine learning research(a report from the neurips 2019 reproducibility program).
+\newblock \emph{J. Mach. Learn. Res.}, 22:\penalty0 164:1--164:20, 2021.
+\newblock URL \url{https://jmlr.org/papers/v22/20-303.html}.
+
+\bibitem[Popper(1959)]{thelogic}
+Karl Raimund~Sir Popper.
+\newblock The logic of scientific discovery.
+\newblock \emph{Systematic Biology}, 26:\penalty0 361, 1959.
+\newblock URL \url{https://philotextes.info/spip/IMG/pdf/popper-logic-scientific-discovery.pdf}.
+
+\bibitem[Prabhakar et~al.(2025)Prabhakar, Islam, Atanas, Wang, Han, Jhunjhunwala, Apte, Clark, Xu, Wang, and Liu]{OmniScience}
+Vignesh Prabhakar, Md~Amirul Islam, Adam Atanas, Yao-Ting Wang, Joah Han, Aastha Jhunjhunwala, Rucha Apte, Robert Clark, Kang Xu, Zihan Wang, and Kai Liu.
+\newblock Omniscience: A domain-specialized llm for scientific reasoning and discovery, 2025.
+\newblock URL \url{https://arxiv.org/abs/2503.17604}.
+
+\bibitem[Qi et~al.(2023)Qi, Zhang, Li, Tian, Zeng, Chen, and Zhou]{llmhypo}
+Biqing Qi, Kaiyan Zhang, Haoxiang Li, Kai Tian, Sihang Zeng, Zhang-Ren Chen, and Bowen Zhou.
+\newblock Large language models are zero shot hypothesis proposers, 2023.
+\newblock URL \url{https://arxiv.org/abs/2311.05965}.
+
+\bibitem[Qian et~al.(2024)Qian, Liu, Liu, Chen, Dang, Li, Yang, Chen, Su, Cong, Xu, Li, Liu, and Sun]{chatdev}
+Chen Qian, Wei Liu, Hongzhang Liu, Nuo Chen, Yufan Dang, Jiahao Li, Cheng Yang, Weize Chen, Yusheng Su, Xin Cong, Juyuan Xu, Dahai Li, Zhiyuan Liu, and Maosong Sun.
+\newblock Chatdev: Communicative agents for software development.
+\newblock In Lun{-}Wei Ku, Andre Martins, and Vivek Srikumar (eds.), \emph{Proceedings of the 62nd Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers), {ACL} 2024, Bangkok, Thailand, August 11-16, 2024}, pp.\  15174--15186. Association for Computational Linguistics, 2024.
+\newblock \doi{10.18653/V1/2024.ACL-LONG.810}.
+\newblock URL \url{https://doi.org/10.18653/v1/2024.acl-long.810}.
+
+\bibitem[Reid et~al.(2024)Reid, Savinov, Teplyashin, Lepikhin, Lillicrap, Alayrac, Soricut, Lazaridou, Firat, Schrittwieser, Antonoglou, Anil, Borgeaud, Dai, Millican, Dyer, Glaese, Sottiaux, Lee, Viola, Reynolds, Xu, Molloy, Chen, Isard, Barham, Hennigan, McIlroy, Johnson, Schalkwyk, Collins, Rutherford, Moreira, Ayoub, Goel, Meyer, Thornton, Yang, Michalewski, Abbas, Schucher, Anand, Ives, Keeling, Lenc, Haykal, Shakeri, Shyam, Chowdhery, Ring, Spencer, Sezener, and et~al.]{gemini}
+Machel Reid, Nikolay Savinov, Denis Teplyashin, Dmitry Lepikhin, Timothy~P. Lillicrap, Jean{-}Baptiste Alayrac, Radu Soricut, Angeliki Lazaridou, Orhan Firat, Julian Schrittwieser, Ioannis Antonoglou, Rohan Anil, Sebastian Borgeaud, Andrew~M. Dai, Katie Millican, Ethan Dyer, Mia Glaese, Thibault Sottiaux, Benjamin Lee, Fabio Viola, Malcolm Reynolds, Yuanzhong Xu, James Molloy, Jilin Chen, Michael Isard, Paul Barham, Tom Hennigan, Ross McIlroy, Melvin Johnson, Johan Schalkwyk, Eli Collins, Eliza Rutherford, Erica Moreira, Kareem Ayoub, Megha Goel, Clemens Meyer, Gregory Thornton, Zhen Yang, Henryk Michalewski, Zaheer Abbas, Nathan Schucher, Ankesh Anand, Richard Ives, James Keeling, Karel Lenc, Salem Haykal, Siamak Shakeri, Pranav Shyam, Aakanksha Chowdhery, Roman Ring, Stephen Spencer, Eren Sezener, and et~al.
+\newblock Gemini 1.5: Unlocking multimodal understanding across millions of tokens of context, 2024.
+\newblock URL \url{https://arxiv.org/abs/2403.05530}.
+
+\bibitem[Schmidgall et~al.(2025)Schmidgall, Su, Wang, Sun, Wu, Yu, Liu, Liu, and Barsoum]{AgentLab}
+Samuel Schmidgall, Yusheng Su, Ze~Wang, Ximeng Sun, Jialian Wu, Xiaodong Yu, Jiang Liu, Zicheng Liu, and Emad Barsoum.
+\newblock Agent laboratory: Using llm agents as research assistants, 2025.
+\newblock URL \url{https://arxiv.org/abs/2501.04227}.
+
+\bibitem[Seo et~al.(2024)Seo, Baek, Thorne, and Hwang]{rada}
+Minju Seo, Jinheon Baek, James Thorne, and Sung~Ju Hwang.
+\newblock Retrieval-augmented data augmentation for low-resource domain tasks.
+\newblock In \emph{Adaptive Foundation Models: Evolving AI for Personalized and Efficient Learning}, 2024.
+\newblock URL \url{https://openreview.net/forum?id=rV1xeaaIKh}.
+
+\bibitem[Seo et~al.(2025)Seo, Baek, Lee, and Hwang]{CoLoR}
+Minju Seo, Jinheon Baek, Seongyun Lee, and Sung~Ju Hwang.
+\newblock Efficient long context language model retrieval with compression.
+\newblock In Wanxiang Che, Joyce Nabende, Ekaterina Shutova, and Mohammad~Taher Pilehvar (eds.), \emph{Proceedings of the 63rd Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers), {ACL} 2025, Vienna, Austria, July 27 - August 1, 2025}, pp.\  15251--15268. Association for Computational Linguistics, 2025.
+\newblock URL \url{https://aclanthology.org/2025.acl-long.740/}.
+
+\bibitem[Si et~al.(2024)Si, Yang, and Hashimoto]{canllm}
+Chenglei Si, Diyi Yang, and Tatsunori Hashimoto.
+\newblock Can llms generate novel research ideas? a large-scale human study with 100+ nlp researchers, 2024.
+\newblock URL \url{https://arxiv.org/abs/2409.04109}.
+
+\bibitem[Starace et~al.(2025)Starace, Jaffe, Sherburn, Aung, Chan, Maksin, Dias, Mays, Kinsella, Thompson, Heidecke, Glaese, and Patwardhan]{paperbench}
+Giulio Starace, Oliver Jaffe, Dane Sherburn, James Aung, Jun~Shern Chan, Leon Maksin, Rachel Dias, Evan Mays, Benjamin Kinsella, Wyatt Thompson, Johannes Heidecke, Amelia Glaese, and Tejal Patwardhan.
+\newblock Paperbench: Evaluating ai's ability to replicate ai research, 2025.
+\newblock URL \url{https://arxiv.org/abs/2504.01848}.
+
+\bibitem[Tang et~al.(2024)Tang, Liu, Cai, Shao, Lu, Zhang, Deng, Hu, An, Huang, Si, Chen, Zhao, Chen, Wang, Liu, Jiang, Chang, Fang, Qin, Zhou, Zhao, Cohan, and Gerstein]{mlbench}
+Xiangru Tang, Yuliang Liu, Zefan Cai, Yanjun Shao, Junjie Lu, Yichi Zhang, Zexuan Deng, Helan Hu, Kaikai An, Ruijun Huang, Shuzheng Si, Sheng Chen, Haozhe Zhao, Liang Chen, Yan Wang, Tianyu Liu, Zhiwei Jiang, Baobao Chang, Yin Fang, Yujia Qin, Wangchunshu Zhou, Yilun Zhao, Arman Cohan, and Mark Gerstein.
+\newblock Ml-bench: Evaluating large language models and agents for machine learning tasks on repository-level code, 2024.
+\newblock URL \url{https://arxiv.org/abs/2311.09835}.
+
+\bibitem[Trinh et~al.(2024)Trinh, Wu, Le, He, and Luong]{SolvingOG}
+Trieu~H. Trinh, Yuhuai Wu, Quoc~V. Le, He~He, and Thang Luong.
+\newblock Solving olympiad geometry without human demonstrations.
+\newblock \emph{Nature}, 625:\penalty0 476 -- 482, 2024.
+\newblock URL \url{https://www.nature.com/articles/s41586-023-06747-5}.
+
+\bibitem[Trirat et~al.(2024)Trirat, Jeong, and Hwang]{automlagent}
+Patara Trirat, Wonyong Jeong, and Sung~Ju Hwang.
+\newblock Automl-agent: A multi-agent llm framework for full-pipeline automl, 2024.
+\newblock URL \url{https://arxiv.org/abs/2410.02958}.
+
+\bibitem[Vaswani et~al.(2017)Vaswani, Shazeer, Parmar, Uszkoreit, Jones, Gomez, Kaiser, and Polosukhin]{transformer}
+Ashish Vaswani, Noam Shazeer, Niki Parmar, Jakob Uszkoreit, Llion Jones, Aidan~N. Gomez, Lukasz Kaiser, and Illia Polosukhin.
+\newblock Attention is all you need.
+\newblock In Isabelle Guyon, Ulrike von Luxburg, Samy Bengio, Hanna~M. Wallach, Rob Fergus, S.~V.~N. Vishwanathan, and Roman Garnett (eds.), \emph{Advances in Neural Information Processing Systems 30: Annual Conference on Neural Information Processing Systems 2017, December 4-9, 2017, Long Beach, CA, {USA}}, pp.\  5998--6008, 2017.
+\newblock URL \url{https://proceedings.neurips.cc/paper/2017/hash/3f5ee243547dee91fbd053c1c4a845aa-Abstract.html}.
+
+\bibitem[Wang et~al.(2024{\natexlab{a}})Wang, Xu, Zhao, Ouyang, Wu, Zhao, Xu, Liu, Qu, Shang, Zhang, Wei, Sui, Li, Shi, Qiao, Lin, and He]{MinerU}
+Bin Wang, Chao Xu, Xiaomeng Zhao, Linke Ouyang, Fan Wu, Zhiyuan Zhao, Rui Xu, Kaiwen Liu, Yuan Qu, Fukai Shang, Bo~Zhang, Liqun Wei, Zhihao Sui, Wei Li, Botian Shi, Yu~Qiao, Dahua Lin, and Conghui He.
+\newblock Mineru: An open-source solution for precise document content extraction, 2024{\natexlab{a}}.
+\newblock URL \url{https://arxiv.org/abs/2409.18839}.
+
+\bibitem[Wang et~al.(2024{\natexlab{b}})Wang, Ren, Zhou, Lu, Luo, Shi, Zhang, Song, Zhan, and Li]{MathCoder}
+Ke~Wang, Houxing Ren, Aojun Zhou, Zimu Lu, Sichun Luo, Weikang Shi, Renrui Zhang, Linqi Song, Mingjie Zhan, and Hongsheng Li.
+\newblock Mathcoder: Seamless code integration in llms for enhanced mathematical reasoning.
+\newblock In \emph{The Twelfth International Conference on Learning Representations, {ICLR} 2024, Vienna, Austria, May 7-11, 2024}. OpenReview.net, 2024{\natexlab{b}}.
+\newblock URL \url{https://openreview.net/forum?id=z8TW0ttBPp}.
+
+\bibitem[Wang et~al.(2023)Wang, Kordi, Mishra, Liu, Smith, Khashabi, and Hajishirzi]{self-instruct}
+Yizhong Wang, Yeganeh Kordi, Swaroop Mishra, Alisa Liu, Noah~A. Smith, Daniel Khashabi, and Hannaneh Hajishirzi.
+\newblock Self-instruct: Aligning language models with self-generated instructions.
+\newblock In Anna Rogers, Jordan Boyd-Graber, and Naoaki Okazaki (eds.), \emph{Proceedings of the 61st Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers)}, pp.\  13484--13508, Toronto, Canada, July 2023. Association for Computational Linguistics.
+\newblock \doi{10.18653/v1/2023.acl-long.754}.
+\newblock URL \url{https://aclanthology.org/2023.acl-long.754/}.
+
+\bibitem[Wei et~al.(2025)Wei, Sun, and Li]{wei2025deepseek}
+Haoran Wei, Yaofeng Sun, and Yukun Li.
+\newblock Deepseek-ocr: Contexts optical compression.
+\newblock \emph{arXiv preprint arXiv:2510.18234}, 2025.
+
+\bibitem[Weng et~al.(2025)Weng, Zhu, Bao, Zhang, Wang, Zhang, and Yang]{cycleresearcher}
+Yixuan Weng, Minjun Zhu, Guangsheng Bao, Hongbo Zhang, Jindong Wang, Yue Zhang, and Linyi Yang.
+\newblock Cycleresearcher: Improving automated research via automated review, 2025.
+\newblock URL \url{https://arxiv.org/abs/2411.00816}.
+
+\bibitem[Xia et~al.(2024)Xia, Deng, Dunn, and Zhang]{agentless}
+Chunqiu~Steven Xia, Yinlin Deng, Soren Dunn, and Lingming Zhang.
+\newblock Agentless: Demystifying llm-based software engineering agents, 2024.
+\newblock URL \url{https://arxiv.org/abs/2407.01489}.
+
+\bibitem[Xiang et~al.(2025)Xiang, Yan, Ouyang, Gui, and He]{scireplicatebench}
+Yanzheng Xiang, Hanqi Yan, Shuyin Ouyang, Lin Gui, and Yulan He.
+\newblock Scireplicate-bench: Benchmarking llms in agent-driven algorithmic reproduction from research papers, 2025.
+\newblock URL \url{https://arxiv.org/abs/2504.00255}.
+
+\bibitem[Yamada et~al.(2025)Yamada, Lange, Lu, Hu, Lu, Foerster, Clune, and Ha]{aiscientist2}
+Yutaro Yamada, Robert~Tjarko Lange, Cong Lu, Shengran Hu, Chris Lu, Jakob Foerster, Jeff Clune, and David Ha.
+\newblock The ai scientist-v2: Workshop-level automated scientific discovery via agentic tree search, 2025.
+\newblock URL \url{https://arxiv.org/abs/2504.08066}.
+
+\bibitem[Yang et~al.(2024)Yang, Du, Li, Zheng, Poria, and Cambria]{scientifichypo}
+Zonglin Yang, Xinya Du, Junxian Li, Jie Zheng, Soujanya Poria, and Erik Cambria.
+\newblock Large language models for automated open-domain scientific hypotheses discovery.
+\newblock In Lun{-}Wei Ku, Andre Martins, and Vivek Srikumar (eds.), \emph{Findings of the Association for Computational Linguistics, {ACL} 2024, Bangkok, Thailand and virtual meeting, August 11-16, 2024}, pp.\  13545--13565. Association for Computational Linguistics, 2024.
+\newblock \doi{10.18653/V1/2024.FINDINGS-ACL.804}.
+\newblock URL \url{https://doi.org/10.18653/v1/2024.findings-acl.804}.
+
+\bibitem[Yao et~al.(2023)Yao, Zhao, Yu, Du, Shafran, Narasimhan, and Cao]{ReActSR}
+Shunyu Yao, Jeffrey Zhao, Dian Yu, Nan Du, Izhak Shafran, Karthik~R. Narasimhan, and Yuan Cao.
+\newblock React: Synergizing reasoning and acting in language models.
+\newblock In \emph{The Eleventh International Conference on Learning Representations, {ICLR} 2023, Kigali, Rwanda, May 1-5, 2023}. OpenReview.net, 2023.
+\newblock URL \url{https://openreview.net/forum?id=WE\_vluYUL-X}.
+
+\bibitem[Zhang et~al.(2023)Zhang, Chen, Zhang, Keung, Liu, Zan, Mao, Lou, and Chen]{repocoder}
+Fengji Zhang, Bei Chen, Yue Zhang, Jacky Keung, Jin Liu, Daoguang Zan, Yi~Mao, Jian{-}Guang Lou, and Weizhu Chen.
+\newblock Repocoder: Repository-level code completion through iterative retrieval and generation.
+\newblock In Houda Bouamor, Juan Pino, and Kalika Bali (eds.), \emph{Proceedings of the 2023 Conference on Empirical Methods in Natural Language Processing, {EMNLP} 2023, Singapore, December 6-10, 2023}, pp.\  2471--2484. Association for Computational Linguistics, 2023.
+\newblock \doi{10.18653/V1/2023.EMNLP-MAIN.151}.
+\newblock URL \url{https://doi.org/10.18653/v1/2023.emnlp-main.151}.
+
+\bibitem[Zhang et~al.(2025)Zhang, Liu, Wu, Pang, Ye, Zhong, Ma, Wei, Xu, Chen, Wang, Ji, Zhou, Zhang, Hu, Liu, Li, Zhang, Liu, and Bai]{MonkeyOCR2}
+Jiarui Zhang, Yuliang Liu, Zijun Wu, Guosheng Pang, Zhili Ye, Yupei Zhong, Junteng Ma, Tao Wei, Haiyang Xu, Weikai Chen, Zeen Wang, Qiangjun Ji, Fanxi Zhou, Qi~Zhang, Yuanrui Hu, Jiahao Liu, Zhang Li, Ziyang Zhang, Qiang Liu, and Xiang Bai.
+\newblock Monkeyocr v1.5 technical report: Unlocking robust document parsing for complex patterns, 2025.
+\newblock URL \url{https://arxiv.org/abs/2511.10390}.
+
+\bibitem[Zhang et~al.(2024)Zhang, Zhang, Ren, Li, and Yang]{mlcopilot}
+Lei Zhang, Yuge Zhang, Kan Ren, Dongsheng Li, and Yuqing Yang.
+\newblock Mlcopilot: Unleashing the power of large language models in solving machine learning tasks.
+\newblock In Yvette Graham and Matthew Purver (eds.), \emph{Proceedings of the 18th Conference of the European Chapter of the Association for Computational Linguistics, {EACL} 2024 - Volume 1: Long Papers, St. Julian's, Malta, March 17-22, 2024}, pp.\  2931--2959. Association for Computational Linguistics, 2024.
+\newblock URL \url{https://aclanthology.org/2024.eacl-long.179}.
+
+\bibitem[Zheng et~al.(2023)Zheng, Chiang, Sheng, Zhuang, Wu, Zhuang, Lin, Li, Li, Xing, Zhang, Gonzalez, and Stoica]{judgellm}
+Lianmin Zheng, Wei{-}Lin Chiang, Ying Sheng, Siyuan Zhuang, Zhanghao Wu, Yonghao Zhuang, Zi~Lin, Zhuohan Li, Dacheng Li, Eric~P. Xing, Hao Zhang, Joseph~E. Gonzalez, and Ion Stoica.
+\newblock Judging llm-as-a-judge with mt-bench and chatbot arena.
+\newblock In Alice Oh, Tristan Naumann, Amir Globerson, Kate Saenko, Moritz Hardt, and Sergey Levine (eds.), \emph{Advances in Neural Information Processing Systems 36: Annual Conference on Neural Information Processing Systems 2023, NeurIPS 2023, New Orleans, LA, USA, December 10 - 16, 2023}, 2023.
+\newblock URL \url{http://papers.nips.cc/paper\_files/paper/2023/hash/91f18a1287b398d378ef22505bf41832-Abstract-Datasets\_and\_Benchmarks.html}.
+
+\end{thebibliography}

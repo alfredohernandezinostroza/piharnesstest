@@ -1,0 +1,34 @@
+\begin{table}[t]
+\centering
+\caption{Average Replication Scores (\%) on PaperBench Code-Dev. For all OpenAI models, the reasoning effort is set to high, and we take results for BasicAgent and IterativeAgent from~\cite{paperbench}. For PaperCoder, we report the average and standard deviation over three runs, except for o1 and o3 due to costs.}
+\vspace{-0.1in}
+\label{tab:paperbench_full_result}
+\small
+\centering
+\resizebox{0.55\textwidth}{!}{
+    \begin{tabular}{lcc}
+        \toprule
+        Model & Replication Score (\%) & Cost per Paper (\$) \\
+        \midrule
+        \midrule
+        BasicAgent (o3-mini) & $5.1 \pm 0.8$ & N/A \\
+        BasicAgent (o1) & $19.5 \pm 1.2$  & N/A \\
+        BasicAgent (claude-3-5-sonnet) & $35.4 \pm 0.8$  & N/A \\
+        
+        \noalign{\vskip 0.25ex}\cdashline{1-3}\noalign{\vskip 0.75ex} 
+        IterativeAgent (o3-mini) & $16.4 \pm 1.4$  & N/A \\
+        IterativeAgent (o1) & $43.3 \pm 1.1$  & 400.00 \\
+        IterativeAgent (claude-3-5-sonnet) & $27.5 \pm 1.6$  & N/A \\
+        
+        \noalign{\vskip 0.25ex}\cdashline{1-3}\noalign{\vskip 0.75ex} 
+        
+        PaperCoder (o3-mini) & $45.14 \pm 0.3$ & 0.69 \\
+        PaperCoder (o1) & $38.31$ & 8.81 \\
+        PaperCoder (o3) & $60.86$ & 8.99 \\
+        PaperCoder (claude-3-5-sonnet) & $51.14 \pm 1.4$ & 3.61 \\
+        
+        \bottomrule
+    \end{tabular}
+}
+\vspace{-0.1in}
+\end{table}

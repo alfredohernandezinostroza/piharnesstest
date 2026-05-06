@@ -1,0 +1,198 @@
+\begin{figure}[ht]
+
+% \vspace{0.1in}
+\centering
+
+\begin{tcolorbox}[title=CoLoR, colback=white, colframe=black!30]
+\begin{lstlisting}[style=mypython]
+# config.yaml
+model:
+  base_model: "microsoft/Phi-3-mini-4k-instruct"  
+  alternative_models:
++   - "mistralai/Mistral-7B-Instruct-v0.3"
++   - "meta-llama/Llama-3.2-3B-Instruct"
+\end{lstlisting}
+\begin{lstlisting}[style=mypython]
+# trainer.py
+- self.optimizer = AdamW(self.model.model.parameters(), lr=lr)
++ self.optimizer = AdamW(self.model.model.parameters(), lr=float(lr))
+\end{lstlisting}
+\begin{lstlisting}[style=mypython]
+# model.py
+- self.model = AutoModelForCausalLM.from_pretrained(base_model)
++ self.model = AutoModelForCausalLM.from_pretrained(
++     base_model, trust_remote_code=True
++ )
+\end{lstlisting}
+\end{tcolorbox}
+\caption{Case study on reproducing a paper, called Efficient Long-Context Language Model Retrieval with Compression \citep{CoLoR} (repository: CoLoR), displaying the files modified during manual debugging.}
+\label{fig:diff_color}
+\end{figure}
+
+
+\begin{figure}[ht]
+% \vspace{0.1in}
+\centering
+\begin{tcolorbox}[title=cognitive-behaviors, colback=white, colframe=black!30]
+\begin{lstlisting}[style=mypython]
+# config.yaml
+-    peak_learning_rate: 1e-5
++   peak_learning_rate: 0.00001
+
+-    actor_learning_rate: 1e-6
+-    critic_learning_rate: 1e-5
++   actor_learning_rate: 0.000001
++   critic_learning_rate: 0.00001
+
+model:
+  base_models:
+-    - "Llama-3.2-3B"
+-    - "Qwen-2.5-3B"
++    - "meta-llama/Llama-3.2-3B"
++    - "Qwen/Qwen2.5-1.5B"
+
+  additional_models:
+-    - "Llama-3.1-70B"
++    - "meta-llama/Llama-3.1-3B"
+\end{lstlisting}
+
+\end{tcolorbox}
+\caption{Case study on reproducing a paper, called Cognitive Behaviors that Enable Self-Improving Reasoners, or, Four Habits of Highly Effective STaRs \citep{cognitive-behavior} (repository: cognitive-behavior), displaying the files modified during manual debugging.}
+\label{fig:diff_cognitive_behavior}
+\end{figure}
+
+\begin{figure}[ht]
+% \vspace{0.1in}
+\centering
+\begin{tcolorbox}[title=RADA, colback=white, colframe=black!30]
+\begin{lstlisting}[style=mypython]
+# config.yaml
+ t5_base:
+-    model_name: "t5-base"
++   model_name: "google-t5/t5-base"
+
+ llama2_7b:
+-    model_name: "Llama2-7B"
++   model_name: "meta-llama/Llama-2-7b"
+
+- augmentation_model: "Llama2-7B-Chat"
++ augmentation_model: "meta-llama/Llama-2-7b-chat"
+
+retrieval:
+-  embedding_model: "distilbert-base-nli-stsb-mean-tokens"
++  embedding_model: "sentence-transformers/distilbert-base-nli-mean-tokens"
+
++ seed_data_path: data/seed_data.json
++ external_data_path: data/external_data.csv
+\end{lstlisting}
+
+\begin{lstlisting}[style=mypython]
+# main.py
+-     generator: Generator = Generator(llm_model=augmentation_model)
++     generator: Generator = Generator(
++         llm_model=augmentation_model,
++         generation_params={
++                 "max_length": 2048,
++                 "temperature": 0.7,
++                 "top_k": 50,
++                 "top_p": 0.95,
++                 "num_return_sequences": 1
++             }
++         )
+\end{lstlisting}
+
+\end{tcolorbox}
+\caption{Case study on reproducing a paper, called Retrieval-Augmented Data Augmentation for Low-Resource Domain Tasks \citep{rada} (repository: RADA), displaying the files modified during manual debugging.}
+\label{fig:diff_rada}
+\end{figure}
+
+\begin{figure}[ht]
+% \vspace{0.1in}
+\centering
+\begin{tcolorbox}[title=self-instruct, colback=white, colframe=black!30]
+\begin{lstlisting}[style=mypython]
+# config.yaml
+-  engine: davinci
++ engine: gpt-4.1-nano
+\end{lstlisting}
+
+\begin{lstlisting}[style=mypython]
+# dataset_loader.py
+- import openai
++ from openai import OpenAI 
++ client = OpenAI(api_key=os.environ.get("OPENAI_API_KEY"))
+
+- response = openai.Completion.create(
+-     engine=self.engine,
+-     prompt=prompt,
+-     max_tokens=150,
++ response = client.chat.completions.create(
++     model=self.engine,
++     messages=[{"role": "user", "content": prompt}],
++     max_completion_tokens=150,
+  )
+- raw_text = response.choices[0].text.strip()
++ raw_text = response.choices[0].message.content.strip()
+
+- answer = response.choices[0].text.strip().lower()
++ answer = response.choices[0].message.content.strip().lower()
+
+- generated_text = response.choices[0].text.strip()
++ generated_text = response.choices[0].message.content.strip()
+\end{lstlisting}
+
+\end{tcolorbox}
+\caption{Case study on reproducing a paper, called Self-Instruct: Aligning Language Models with Self-Generated Instructions \citep{self-instruct} (repository: self-instruct), displaying the files modified during manual debugging.}
+\label{fig:diff_self_instruct}
+\end{figure}
+
+\begin{figure}[ht]
+% \vspace{0.1in}
+\centering
+\begin{tcolorbox}[title=geval, colback=white, colframe=black!30]
+\begin{lstlisting}[style=mypython]
+# config.yaml
+-   name: text-davinci-003
++   name: gpt-4.1-nano
+
++ summ_eval_name: data/summeval_1.csv
++ dialogue_name: data/topical_chat.csv
++ hallucination_name: data/qags.csv
+\end{lstlisting}
+
+\begin{lstlisting}[style=mypython]
+# config.py
+-                     "name": "gpt-4",
++                     "name": "gpt-4o-mini",
+\end{lstlisting}
+
+\begin{lstlisting}[style=mypython]
+# llm_evaluator.py
++ from openai import OpenAI
++ client = OpenAI(api_key=os.environ.get("OPENAI_API_KEY"))
+
+- self.samples: int = int(params.get("samples", 20)) if self.model_name.lower() == "gpt-4" else 1
++ self.samples: int = int(params.get("samples", 20)) if "gpt-4" in self.model_name.lower() else 1
+
+- if self.model_name.lower() == "gpt-4":
+-     response = openai.ChatCompletion.create(
++ if "gpt-4" in self.model_name.lower():
++     response = client.chat.completions.create(
+
+-     max_tokens=self.max_tokens,
++     max_completion_tokens=self.max_tokens,
+
+-     text: str = response["choices"][0]["message"]["content"].strip()
++     text = response.choices[0].message.content.strip()
+
+-     choice["message"]["content"].strip() for choice in response.get("choices", [])
++     choice.message.content.strip() for choice in response.choices
+
+- if score_normalization and self.model_name.lower() == "gpt-4":
++ if score_normalization and "gpt-4" in self.model_name.lower():
+\end{lstlisting}
+
+\end{tcolorbox}
+\caption{Case study on reproducing a paper, called G-Eval: NLG Evaluation using GPT-4 with Better Human Alignment\citep{geval} (repository: geval), displaying the files modified during manual debugging.}
+\label{fig:diff_geval}
+\end{figure}

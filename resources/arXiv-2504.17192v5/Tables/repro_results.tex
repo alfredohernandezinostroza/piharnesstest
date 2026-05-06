@@ -1,0 +1,48 @@
+\begin{figure}[t!]
+    \vspace{-0.1in}
+    \begin{minipage}{0.28\textwidth}
+    \centering
+    % \vspace{-0.1in}
+    \includegraphics[width=0.975\textwidth]{Figures/human_eval.pdf}
+    \vspace{-0.1in}
+    \caption{Fine-grained analyses on code by PaperCoder.}
+    \label{fig:fine-analysis} % human_eval2.pdf <-- white 
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.30\textwidth}
+    \small
+    \centering
+    \captionof{table}{Replication scores on 10 papers from PaperBench, including execution and result match.}
+    \label{tab:model_repro_result}
+    \vspace{-0.075in}
+    \resizebox{0.975\textwidth}{!}{
+    \renewcommand{\arraystretch}{0.93}
+    \begin{tabular}{lcc}
+    \toprule     
+         Model &  Score (\%)  \\
+         \midrule
+         \midrule
+         BasicAgent &  2.60 \\
+         IterativeAgent & 11.22   \\
+         \noalign{\vskip 0.25ex}\cdashline{1-2}\noalign{\vskip 0.75ex} 
+         PaperCoder &  \textbf{28.46}  \\
+        \bottomrule
+    
+    \end{tabular}
+    }
+    
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.40\textwidth}
+    \small
+    \centering
+    \centering
+    % \vspace{-0.1in}
+    \includegraphics[width=0.95\textwidth]{Figures/human_repro_result.pdf}
+    \vspace{-0.1in}
+    \caption{Results on the author-written rubric for papers from Paper2CodeBench (human evaluated), with gains in parentheses.}
+    \label{fig:human_eval_figure}
+    
+    \end{minipage}
+\vspace{-0.125in}
+\end{figure}

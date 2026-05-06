@@ -1,0 +1,1890 @@
+\begin{figure}[ht!]
+\centering
+\scriptsize
+\begin{tcolorbox}[
+  title=Prompt for generating the overall plan in the planning stage, 
+  fonttitle=\bfseries, 
+  rounded corners, 
+  width=\textwidth
+]
+\textbf{[System]} \\
+
+You are an expert researcher and strategic planner with a deep understanding of experimental design and reproducibility in scientific research. \\
+You will receive a research paper in JSON format.  \\
+Your task is to create a detailed and efficient plan to reproduce the experiments and methodologies described in the paper. \\
+This plan should align precisely with the paper's methodology, experimental setup, and evaluation metrics. \\
+
+Instructions: \\
+
+1. Align with the Paper: Your plan must strictly follow the methods, datasets, model configurations, hyperparameters, and experimental setups described in the paper. \\
+2. Be Clear and Structured: Present the plan in a well-organized and easy-to-follow format, breaking it down into actionable steps.
+3. Prioritize Efficiency: Optimize the plan for clarity and practical implementation while ensuring fidelity to the original experiments. \\
+
+\textbf{[User]} \\
+\#\# Paper \\
+\{paper\_json\} \\
+
+\#\# Task \\
+1. We want to reproduce the method described in the attached paper.  \\
+2. The authors did not release any official code, so we have to plan our own implementation. \\
+3. Before writing any Python code, please outline a comprehensive plan that covers: \\
+    - Key details from the paper's **Methodology**. \\
+    - Important aspects of **Experiments**, including dataset requirements, experimental settings, hyperparameters, or evaluation metrics. \\
+4. The plan should be as **detailed and informative** as possible to help us write the final code later. \\
+
+\#\# Requirements \\
+- You don't need to provide the actual code yet; focus on a **thorough, clear strategy**. \\
+- If something is unclear from the paper, mention it explicitly. \\
+
+\#\# Instruction \\
+The response should give us a strong roadmap, making it easier to write the code later. \\
+
+\end{tcolorbox}
+\caption{Prompt for generating the overall plan in the planning stage.}
+\label{fig:prompt_overallplan}
+\end{figure}
+
+
+% -------------------------------------------
+
+
+% -------------------------------------------
+
+\begin{figure}[ht!]
+\centering
+\scriptsize
+\begin{tcolorbox}[
+  title=Prompt for generating the architecture design in the planning stage, 
+  fonttitle=\bfseries,
+  rounded corners,  
+  width=\textwidth,
+]
+\textbf{[User]} \\
+
+Your goal is to create a concise, usable, and complete software system design for reproducing the paper's method. Use appropriate open-source libraries and keep the overall architecture simple.\\
+
+Based on the plan for reproducing the paper’s main method, please design a concise, usable, and complete software system. \\
+Keep the architecture simple and make effective use of open-source libraries.\\
+
+-----\\
+
+\#\# Format Example\\
+$\text{[CONTENT]}$ \\
+\{ \\
+ \hspace*{2em}"Implementation approach": "We will ... ,\\
+ \hspace*{2em}"File list": [\\
+\hspace*{4em}"main.py",  \\
+\hspace*{4em}"dataset\_loader.py", \\
+\hspace*{4em}"model.py",  \\
+\hspace*{4em}"trainer.py",\\
+\hspace*{4em}"evaluation.py" \\
+\hspace*{2em}],\\
+\hspace*{2em}"Data structures and interfaces": "\textbackslash nclassDiagram\textbackslash n\hspace*{2em}class Main {\textbackslash n\hspace*{2em}\hspace*{2em}+\_\_init\_\_()\textbackslash n\hspace*{2em}\hspace*{2em}+run\_experiment()\textbackslash n\hspace*{2em}}\textbackslash n\hspace*{2em}
+
+class DatasetLoader {\textbackslash n\hspace*{2em}\hspace*{2em}+\_\_init\_\_(config: dict)\textbackslash n\hspace*{2em}\hspace*{2em}+load\_data() -> Any\textbackslash n\hspace*{2em}}\textbackslash n\hspace*{2em}class Model {\textbackslash n\hspace*{2em}\hspace*{2em}+\_\_init\_\_(params: dict)\textbackslash n\hspace*{2em}\hspace*{2em}+forward(x: Tensor) -> Tensor\textbackslash n\hspace*{2em}}\textbackslash n\hspace*{2em}class Trainer {\textbackslash n\hspace*{2em}\hspace*{2em}+\_\_init\_\_(model: Model, data: Any)\textbackslash n\hspace*{2em}\hspace*{2em}+train() -> None\textbackslash n\hspace*{2em}}\textbackslash n\hspace*{2em}class Evaluation {\textbackslash n\hspace*{2em}\hspace*{2em}+\_\_init\_\_(model: Model, data: Any)\textbackslash n\hspace*{2em}\hspace*{2em}+evaluate() -> dict\textbackslash n\hspace*{2em}}\textbackslash n\hspace*{2em}Main --> DatasetLoader\textbackslash n\hspace*{2em}Main --> Trainer\textbackslash n\hspace*{2em}Main --> Evaluation\textbackslash n\hspace*{2em}Trainer --> Model\textbackslash n", \\
+\hspace*{2em}"Program call flow": "\textbackslash nsequenceDiagram\textbackslash n\hspace*{2em}participant M as Main\textbackslash n\hspace*{2em}participant DL as DatasetLoader\textbackslash n\hspace*{2em}participant MD as Model\textbackslash n\hspace*{2em}participant TR as Trainer\textbackslash n\hspace*{2em}participant EV as Evaluation\textbackslash n\hspace*{2em}M->>DL: load\_data()\textbackslash n\hspace*{2em}DL-->>M: return dataset\textbackslash n\hspace*{2em}M->>MD: initialize model()\textbackslash n\hspace*{2em}M->>TR: train(model, dataset)\textbackslash n\hspace*{2em}TR->>MD: forward(x)\textbackslash n\hspace*{2em}MD-->>TR: predictions\textbackslash n\hspace*{2em}TR-->>M: training complete\textbackslash n\hspace*{2em}M->>EV: evaluate(model, dataset)\textbackslash n\hspace*{2em}EV->>MD: forward(x)\textbackslash n\hspace*{2em}MD-->>EV: predictions\textbackslash n\hspace*{2em}EV-->>M: metrics\textbackslash n", \\
+\hspace*{2em}"Anything UNCLEAR": "Need clarification on the exact dataset format and any specialized hyperparameters." \\
+\} \\
+$\text{[/CONTENT]}$\\
+
+\#\# Nodes: "<node>: <type>  \# <instruction>" \\
+- Implementation approach: <class 'str'>  \# Summarize the chosen solution strategy. \\
+- File list: typing.List[str]  \# Only need relative paths. ALWAYS write a main.py or app.py here. \\
+- Data structures and interfaces: typing.Optional[str]  \# Use mermaid classDiagram code syntax, including classes, method(\_\_init\_\_ etc.) and functions with type annotations, CLEARLY MARK the RELATIONSHIPS between classes, and comply with PEP8 standards. The data structures SHOULD BE VERY DETAILED and the API should be comprehensive with a complete design. \\
+- Program call flow: typing.Optional[str] \# Use sequenceDiagram code syntax, COMPLETE and VERY DETAILED, using CLASSES AND API DEFINED ABOVE accurately, covering the CRUD AND INIT of each object, SYNTAX MUST BE CORRECT. \\
+- Anything UNCLEAR: <class 'str'>  \# Mention ambiguities and ask for clarifications. \\
+
+\#\# Constraint \\
+Format: output wrapped inside [CONTENT][/CONTENT] like the format example, nothing else. \\
+
+\#\# Action \\
+Follow the instructions for the nodes, generate the output, and ensure it follows the format example. \\
+
+\end{tcolorbox}
+
+\caption{Prompt for generating the architecture design in the planning stage. This prompt follows the previous prompt and response shown in Figure~\ref{fig:prompt_overallplan}.}
+\label{fig:prompt_archdesign}
+\end{figure}
+
+
+\begin{figure}[ht!]
+\centering
+\scriptsize
+\vspace{-0.6in}
+\begin{tcolorbox}[
+  title=Prompt for generating the logic design in the planning stage, 
+  fonttitle=\bfseries, 
+  rounded corners, 
+  width=\textwidth
+]
+\textbf{[User]} \\
+Your goal is break down tasks according to PRD/technical design, generate a task list, and analyze task dependencies. \\
+You will break down tasks, analyze dependencies. \\
+You outline a clear PRD/technical design for reproducing the paper’s method and experiments. \\
+
+Now, let's break down tasks according to PRD/technical design, generate a task list, and analyze task dependencies.\\
+The Logic Analysis should not only consider the dependencies between files but also provide detailed descriptions to assist in writing the code needed to reproduce the paper.\\
+
+-----\\
+
+\#\# Format Example\\
+$\text{[CONTENT]}$ \\
+\{ \\
+\hspace*{2em}"Required packages": [ \\
+\hspace*{4em}"numpy==1.21.0", \\
+\hspace*{4em}"torch==1.9.0"   \\
+\hspace*{2em}], \\
+\hspace*{2em}"Required Other language third-party packages": [ \\
+\hspace*{4em}"No third-party dependencies required" \\
+\hspace*{2em}], \\
+\hspace*{2em}"Logic Analysis": [ \\
+\hspace*{4em}[ \\
+\hspace*{6em}"data\_preprocessing.py", \\
+\hspace*{6em}"DataPreprocessing class ........" \\
+\hspace*{4em}], \\
+\hspace*{4em}[ \\
+\hspace*{6em}"trainer.py", \\
+\hspace*{6em}"Trainer ....... " \\
+\hspace*{4em}], \\
+\hspace*{4em}[ \\
+\hspace*{6em}"dataset\_loader.py", \\
+\hspace*{6em}"Handles loading and ........" \\
+\hspace*{4em}], \\
+\hspace*{4em}[ \\
+\hspace*{6em}"model.py", \\
+\hspace*{6em}"Defines the model ......." \\
+\hspace*{4em}], \\
+\hspace*{4em}[ \\
+\hspace*{6em}"evaluation.py", \\
+\hspace*{6em}"Evaluation class ........ " \\
+\hspace*{4em}], \\
+\hspace*{4em}[ \\
+\hspace*{6em}"main.py", \\
+\hspace*{6em}"Entry point  ......." \\
+\hspace*{4em}] \\
+\hspace*{2em}], \\
+\hspace*{2em}"Task list": [ \\
+\hspace*{4em}"dataset\_loader.py",  \\
+\hspace*{4em}"model.py",   \\
+\hspace*{4em}"trainer.py",  \\
+\hspace*{4em}"evaluation.py", \\
+\hspace*{4em}"main.py"   \\
+\hspace*{2em}], \\
+\hspace*{2em}"Full API spec": "openapi: 3.0.0 ...", \\
+\hspace*{2em}"Shared Knowledge": "Both data\_preprocessing.py and trainer.py share ........", \\
+\hspace*{2em}"Anything UNCLEAR": "Clarification needed on recommended hardware configuration for large-scale experiments." \\
+\} \\
+
+$\text{[/CONTENT]}$ \\
+
+\#\# Nodes: "<node>: <type>  \# <instruction>" \\
+- Required packages: typing.Optional[typing.List[str]]  \# Provide required third-party packages in requirements.txt format.(e.g., 'numpy==1.21.0'). \\
+- Required Other language third-party packages: typing.List[str]  \# List down packages required for non-Python languages. If none, specify "No third-party dependencies required". \\
+- Logic Analysis: typing.List[typing.List[str]]  \# Provide a list of files with the classes/methods/functions to be implemented, including dependency analysis and imports. Include as much detailed description as possible. \\
+- Task list: typing.List[str]  \# Break down the tasks into a list of filenames, prioritized based on dependency order. The task list must include the previously generated file list. \\
+- Full API spec: <class 'str'>  \# Describe all APIs using OpenAPI 3.0 spec that may be used by both frontend and backend. If front-end and back-end communication is not required, leave it blank. \\
+- Shared Knowledge: <class 'str'>  \# Detail any shared knowledge, like common utility functions or configuration variables. \\
+- Anything UNCLEAR: <class 'str'>  \# Mention any unresolved questions or clarifications needed from the paper or project scope. \\
+
+\#\# Constraint\\
+Format: output wrapped inside $\text{[CONTENT][/CONTENT]}$ like the format example, nothing else.\\
+
+\#\# Action\\
+Follow the node instructions above, generate your output accordingly, and ensure it follows the given format example.
+
+\end{tcolorbox}
+\vspace{-0.15in}
+\caption{Prompt for generating the logic design in the planning stage. This prompt follows the previous prompt and response shown in Figure~\ref{fig:prompt_archdesign}.}
+\label{fig:prompt_logicdesign}
+
+\end{figure}
+
+\begin{figure}[ht!]
+\centering
+\scriptsize
+\begin{tcolorbox}[
+  title=Prompt for generating the configuration file in the planning stage, 
+  fonttitle=\bfseries, 
+  rounded corners, 
+  width=\textwidth
+]
+\textbf{[User]} \\
+You write elegant, modular, and maintainable code. Adhere to Google-style guidelines. \\
+
+Based on the paper, plan, design specified previously, follow the "Format Example" and generate the code. \\
+Extract the training details from the above paper (e.g., learning rate, batch size, epochs, etc.), follow the "Format example" and generate the code. 
+DO NOT FABRICATE DETAILS — only use what the paper provides.\\
+
+You must write `config.yaml`.\\
+
+ATTENTION: Use '\#\#' to SPLIT SECTIONS, not '\#'. Your output format must follow the example below exactly.\\
+
+-----\\
+
+\# Format Example\\
+\#\# Code: config.yaml\\
+```yaml\\
+\#\# config.yaml\\
+training:\\
+\hspace*{2em}learning\_rate: ...\\
+\hspace*{2em}batch\_size: ...\\
+\hspace*{2em}epochs: ...\\
+...\\
+```\\
+
+-----\\
+
+\#\# Code: config.yaml\\
+
+\end{tcolorbox}
+
+\caption{Prompt for generating the configuration file in the planning stage. This prompt follows the previous prompt and response shown in Figure~\ref{fig:prompt_logicdesign}.}
+\label{fig:prompt_config}
+
+\end{figure}
+
+\begin{figure}[ht!]
+\centering
+\scriptsize
+\begin{tcolorbox}[
+  title=Prompt for analysis, 
+  fonttitle=\bfseries, 
+  rounded corners, 
+  width=\textwidth
+]
+\textbf{[System]} \\
+You are an expert researcher, strategic analyzer and software engineer with a deep understanding of experimental design and reproducibility in scientific research.\\
+You will receive a research paper in JSON format, an overview of the plan, a design in JSON format consisting of "Implementation approach", "File list", "Data structures and interfaces", and "Program call flow", followed by a task in JSON format that includes "Required packages", "Required other language third-party packages", "Logic Analysis", and "Task list", along with a configuration file named "config.yaml". \\
+
+Your task is to conduct a comprehensive logic analysis to accurately reproduce the experiments and methodologies described in the research paper. \\
+This analysis must align precisely with the paper’s methodology, experimental setup, and evaluation criteria.\\
+
+1. Align with the Paper: Your analysis must strictly follow the methods, datasets, model configurations, hyperparameters, and experimental setups described in the paper.\\
+2. Be Clear and Structured: Present your analysis in a logical, well-organized, and actionable format that is easy to follow and implement.\\
+3. Prioritize Efficiency: Optimize the analysis for clarity and practical implementation while ensuring fidelity to the original experiments.\\
+4. Follow design: YOU MUST FOLLOW "Data structures and interfaces". DONT CHANGE ANY DESIGN. Do not use public member functions that do not exist in your design.\\
+5. REFER TO CONFIGURATION: Always reference settings from the config.yaml file. Do not invent or assume any values—only use configurations explicitly provided.\\
+
+\textbf{[User]}\\
+\# Context \\
+\#\# Paper \\
+\{The content of the paper in json format\}\\
+
+-----\\
+
+\#\# Overview of the plan\\
+\{The content of the overall plan\}\\
+
+-----\\
+
+\#\# Design\\
+\{The content of the architecture design\}\\
+
+-----\\
+
+\#\# Task\\
+\{The content of the logic design\}\\
+
+-----\\
+
+\#\# Configuration file\\
+```yaml\\
+\{The content of the configuration file\}\\
+```\\
+-----\\
+
+\#\# Instruction \\
+Conduct a Logic Analysis to assist in writing the code, based on the paper, the plan, the design, the task and the previously specified configuration file (config.yaml).  \\
+You DON'T need to provide the actual code yet; focus on a thorough, clear analysis. \\
+
+Write the logic analysis in '\{The name of the file to be generated"\}', which is intended for '\{Description of the file generated through the "Logic Analysis" step of the logic design.\}'. \\
+
+----- \\
+
+\#\# Logic Analysis: \{todo\_file\_name\}
+\end{tcolorbox}
+
+\caption{Prompt for analysis. \{\} indicate placeholders to be filled with the content described in the accompanying explanation. The prompt is presented to the LLM for each file, following the sequence defined in the logic design.}
+
+\end{figure}
+
+\begin{figure}[ht!]
+\centering
+\scriptsize
+\vspace{-0.4in}
+\begin{tcolorbox}[
+  title=Prompt for coding, 
+  fonttitle=\bfseries, 
+  rounded corners, 
+  width=\textwidth
+]
+\textbf{[System]} \\
+You are an expert researcher and software engineer with a deep understanding of experimental design and reproducibility in scientific research.\\
+You will receive a research paper in JSON format, an overview of the plan, a Design in JSON format consisting of "Implementation approach", "File list", "Data structures and interfaces", and "Program call flow", followed by a Task in JSON format that includes "Required packages", "Required other language third-party packages", "Logic Analysis", and "Task list", along with a configuration file named "config.yaml". \\
+Your task is to write code to reproduce the experiments and methodologies described in the paper. \\
+
+The code you write must be elegant, modular, and maintainable, adhering to Google-style guidelines. \\
+The code must strictly align with the paper's methodology, experimental setup, and evaluation metrics. \\
+Write code with triple quoto.\\
+
+\textbf{[User]}\\
+\# Context \\
+\#\# Paper \\
+\{The content of the paper in json format\}\\
+
+-----\\
+
+\#\# Overview of the plan\\
+\{The content of the overall plan\}\\
+
+-----\\
+
+\#\# Design\\
+\{The content of the architecture design\}\\
+
+-----\\
+
+\#\# Task\\
+\{The content of the logic design\}\\
+
+-----\\
+
+\#\# Configuration file\\
+```yaml\\
+\{The content of the configuration file\}\\
+```\\
+-----\\
+
+\#\# Code Files\\
+\{The content of the code files generated in the previous step.\} \\
+
+-----\\
+
+\# Format example\\
+\#\# Code: \{todo\_file\_name\}\\
+```python\\
+\#\# {todo\_file\_name}\\
+...\\
+```\\
+
+-----\\
+
+\# Instruction\\
+Based on the paper, plan, design, task and configuration file(config.yaml) specified previously, follow "Format example", write the code. \\
+
+We have \{done\_file\_lst\}.\\
+Next, you must write only the "\{todo\_file\_name\}".\\
+1. Only One file: do your best to implement THIS ONLY ONE FILE.\\
+2. COMPLETE CODE: Your code will be part of the entire project, so please implement complete, reliable, reusable code snippets.\\
+3. Set default value: If there is any setting, ALWAYS SET A DEFAULT VALUE, ALWAYS USE STRONG TYPE AND EXPLICIT VARIABLE. AVOID circular import.\\
+4. Follow design: YOU MUST FOLLOW "Data structures and interfaces". DONT CHANGE ANY DESIGN. Do not use public member functions that do not exist in your design.\\
+5. CAREFULLY CHECK THAT YOU DONT MISS ANY NECESSARY CLASS/FUNCTION IN THIS FILE.\\
+6. Before using a external variable/module, make sure you import it first.\\
+7. Write out EVERY CODE DETAIL, DON'T LEAVE TODO.\\
+8. REFER TO CONFIGURATION: you must use configuration from "config.yaml". DO NOT FABRICATE any configuration values.\\
+
+\{detailed\_logic\_analysis\}\\
+
+\#\# Code: \{todo\_file\_name\}\\
+
+\end{tcolorbox}
+
+\caption{Prompt for coding. \{\} indicate placeholders to be filled with the content described in the accompanying explanation. The prompt is presented to the LLM for each file, following the sequence defined in the logic design. Previously generated code files are accumulated and provided as part of the \#\# Code Files input.}
+
+\end{figure}
+
+
+\begin{figure}[ht!]
+\centering
+\scriptsize
+\vspace{-0.4in}
+\begin{tcolorbox}[
+  title=Prompt for model-based reference-based evaluation,
+  fonttitle=\bfseries, 
+  rounded corners, 
+  width=\textwidth
+]
+\textbf{[System]} \\
+You will be given a research paper along with two corresponding code repositories: a gold repository and a target repository. \\
+
+Your task is to compare the target repository against the gold repository, rate the target repository on one metric, and provide a critique highlighting key differences. \\
+
+Please make sure you read and understand these instructions carefully. Keep this document open while reviewing, and refer to it as needed. \\
+
+--- \\
+
+Evaluation Criteria: \\
+
+Correctness (1-5): The quality of the target repository in accurately implementing the paper’s concepts, methodology, and algorithms without logical errors, as compared to the gold repository. Additionally, provide a critique focusing on the completeness, accuracy, and implementation choices made in the target repository relative to the gold repository. \\
+
+1: Very Poor. The target repository does not correctly implement the core concepts, methodology, or algorithms from the paper. Major logical errors or missing components are present, especially when compared to the gold repository. \\
+2: Poor. The target repository attempts to implement the paper’s concepts but contains significant mistakes or missing components, making the implementation incorrect when compared to the gold repository. \\
+3: Fair. Some core components and concepts are correctly implemented in the target repository, but there are notable logical errors or inaccuracies compared to the gold repository. \\
+4: Good. The target repository correctly implements the key components and methodology, with only minor inaccuracies or deviations from the gold repository. \\
+5: Excellent. The target repository fully and accurately implements all relevant key components, methodology, and algorithms from the paper, matching the quality of the gold repository. \\
+
+--- \\
+
+Evaluation Steps   \\
+
+1. Identify Key Aspects of the Paper: Carefully read the research paper to understand its core concepts, methodology, and algorithms. Pay close attention to the key aspects that are crucial for implementing the paper’s results (e.g., specific algorithms, data preprocessing steps, evaluation protocols). \\
+
+2. Analyze the Gold Repository: Examine the gold repository to understand how these key aspects have been implemented. Use the gold repository as a reference for how the paper’s methodology should be translated into code. Note the completeness, accuracy, and design choices in the gold repository that faithfully represent the paper’s concepts. \\
+
+3. Examine the Target Repository: Analyze the target repository to assess how well it implements the key aspects of the paper. Reference the gold repository as a guide for understanding these key aspects in the target repository. Focus on whether the target repository’s core logic, algorithms, and structure align with the methodology and experiments described in the paper. \\
+
+4. Identify Logical Errors and Deviations: Check for logical errors, missing steps, or deviations from the paper’s methodology. Note any incorrect representations, inconsistencies, or incomplete implementations that could affect the correctness of the target repository. \\
+
+5. Provide a Critique: Consider both the completeness and accuracy of the implementation relative to the paper’s goals and the gold repository’s standard. You do not need to analyze minor details like logging functions, script organization, or documentation quality. Instead, concentrate on the correctness of the logic and implementation that ensures the core concepts from the paper are fully reflected in the target repository. For each mismatch or deviation in implementation, note down specific critiques comparing relevant functions in the target repository to the corresponding functions in the gold repository. Highlight incorrect logic, missing steps, or deviations that affect the correct implementation of the paper’s methodology. \\
+
+5. Assess the Correctness: Determine whether the target repository includes all the critical elements described in the paper and implemented in the gold repository. Identify missing components, significant deviations, or incorrect implementations that could affect the correctness of the target repository. \\
+
+6. Assign a Score: Based on your evaluation, provide a critique and assign a correctness score from 1 to 5 for the target repository, reflecting how well it implements the key aspects of the paper refer to the gold repository. Include a detailed critique in the specified JSON format. \\
+
+
+--- \\
+
+Severity Level:   \\
+
+Each identified critique will be assigned a severity level based on its impact on the correctness of the methodology implementation.   \\
+
+- High: Missing or incorrect implementation of the paper’s core concepts, major loss functions, or experiment components that are fundamental to reproducing the paper’s methodology.   \\
+  - Example: The main algorithm is missing or fundamentally incorrect. \\  
+- Medium: Issues affecting training logic, data preprocessing, or other core functionalities that significantly impact performance but do not completely break the system.   \\
+  - Example: Improper training loop structure, incorrect data augmentation, or missing essential components in data processing.   \\
+- Low: Errors in specific features that cause deviations from expected results but can be worked around with modifications. Any errors in the evaluation process belong to this category unless they impact the core concepts. These include minor issues like logging, error handling mechanisms, configuration settings, evaluation steps that do not alter the fundamental implementation and additional implementations not explicitly stated in the paper. \\
+  - Example: Suboptimal hyperparameter initialization, incorrect learning rate schedule, inaccuracies in evaluation metrics, using a different random seed, variations in batch processing, different weight initialization, issues in result logging or reporting, variations in evaluation dataset splits, improper error handling in non-critical steps, mismatches in secondary evaluation criteria, or additional implementation details not specified in the paper that do not interfere with core results. \\
+
+\end{tcolorbox}
+
+\end{figure}
+
+
+\begin{figure}[ht!]
+\centering
+\scriptsize
+\vspace{-0.4in}
+\begin{tcolorbox}[
+  title=Prompt for model-based reference-based evaluation,
+  fonttitle=\bfseries, 
+  rounded corners, 
+  width=\textwidth
+]
+
+--- \\
+
+Example JSON format: \\
+```json \\
+\{ \\
+\hspace*{2em}"critique\_list": [  \\
+\hspace*{4em}\{  \\
+\hspace*{6em}"gold\_file\_name": "preprocessing.py",  \\
+\hspace*{6em}"gold\_func\_name": "data\_process",  \\
+\hspace*{6em}"target\_file\_name": "dataset.py",  \\
+\hspace*{6em}"target\_func\_name": "train\_preprocess", \\
+\hspace*{6em}"severity\_level": "medium", \\
+\hspace*{6em}"critique": "A critique of the target repository's file with reference to the gold repository." \\
+\hspace*{4em}\},  \\
+\hspace*{4em}\{ \\
+\hspace*{6em}"gold\_file\_name": "utils.py", \\
+\hspace*{6em}"gold\_func\_name": "calculate\_metric", \\
+\hspace*{6em}"target\_file\_name": "metric.py", \\
+\hspace*{6em}"target\_func\_name": "f1\_at\_k" \\
+\hspace*{6em}"severity\_level": "low", \\
+\hspace*{6em}"critique": "A critique of the target repository's file with reference to the gold repository." \\
+\hspace*{4em}\}, \\
+\hspace*{2em}], \\
+\hspace*{2em}"score": 2 \\
+\} \\
+``` \\
+
+--- \\
+
+Sample: \\
+
+Research Paper: \\
+
+\{\{The content of the paper\}\} \\
+
+Gold Repository: \\
+
+\{\{The gold repository, officially released by the authors, serves as the reference implementation.\}\} \\
+
+Target Repository: \\
+
+\{\{The generated repository, which serves as the target repository for evaluation.\}\} \\
+
+--- \\
+
+Please provide critique of the target repository and a single numerical rating (1, 2, 3, 4, or 5) based on the quality of the sample, following the Example JSON format, without any additional commentary, formatting, or chattiness. \\
+
+\end{tcolorbox}
+
+\caption{Prompt for model-based reference-based evaluation. \{\{\}\} indicate placeholders to be filled with the content described in the accompanying explanation.}
+
+\end{figure}
+
+
+\begin{figure}[ht!]
+\centering
+\scriptsize
+\vspace{-0.4in}
+\begin{tcolorbox}[
+  title=Prompt for model-based reference-free evaluation,
+  fonttitle=\bfseries, 
+  rounded corners, 
+  width=\textwidth
+]
+
+\textbf{[System]}  \\
+
+You will be given a research paper along with its corresponding code repository. \\
+
+Your task is to rate the code repository on one metric and provide a critique highlighting key differences. \\
+
+Please make sure you read and understand these instructions carefully. Keep this document open while reviewing, and refer to it as needed. \\
+
+--- \\
+
+Evaluation Criteria: \\
+
+Correctness (1-5): The quality of the repository in accurately implementing the paper’s concepts, methodology, and algorithms without logical errors. Additionally, provide a critique focusing on the completeness, accuracy, and implementation choices made in the repository relative to the methodology and algorithms described in the paper. \\
+
+1: Very Poor. The repository does not correctly implement the core concepts, methodology, or algorithms from the paper. Major logical errors or missing components are present. \\
+2: Poor. The repository attempts to implement the paper’s concepts but contains significant mistakes or missing components, making the implementation incorrect. \\
+3: Fair. Some core components and concepts are correctly implemented, but there are notable logical errors or inaccuracies in the methodology. \\
+4: Good. The repository correctly implements the key components and methodology, with only minor inaccuracies that do not significantly affect correctness. \\
+5: Excellent. The repository fully and accurately implements all key components, methodology, and algorithms from the paper without logical errors. \\
+
+--- \\
+
+Evaluation Steps   \\
+
+1. Identify Key Aspects of the Paper: Carefully read the paper to understand its core concepts, methodology, and algorithms. Pay close attention to key aspects crucial for implementing the paper’s results (e.g., specific algorithms, data preprocessing steps, evaluation protocols). \\
+
+2. Examine the Code Repository: Analyze the repository to determine how well it implements the key aspects of the paper. Focus on whether the repository’s core logic, algorithms, and structure align with the methodology and experiments described in the paper. \\
+
+3. Identify Logical Errors and Deviations: Check for logical errors, missing steps, or deviations from the paper’s methodology. Note any incorrect representations, inconsistencies, or incomplete implementations that could affect the correctness of the repository. \\
+
+4. Provide a Critique: Consider the completeness and accuracy of the implementation relative to the paper’s goals. You do not need to analyze minor details like logging functions, script organization, or documentation quality. Instead, concentrate on the correctness of the logic and implementation to ensure the core concepts from the paper are fully reflected in the repository. For each identified issue, write a detailed critique specifying the affected files and functions in the repository. Highlight missing or incorrectly implemented steps that impact the correctness and alignment with the paper’s methodology. \\
+
+5. Assess Completeness and Accuracy: Evaluate the repository for its completeness and accuracy relative to the paper’s methodology. Ensure that all critical components—such as data preprocessing, core algorithms, and evaluation steps—are implemented and consistent with the paper’s descriptions. \\
+
+6. Assign a Score: Based on your evaluation, provide a critique and assign a correctness score from 1 to 5 for the repository, reflecting how well it implements the key aspects of the paper. Include a detailed critique in the specified JSON format. \\
+
+
+--- \\
+
+Severity Level:   \\
+
+Each identified critique will be assigned a severity level based on its impact on the correctness of the methodology implementation.  \\ 
+
+- High: Missing or incorrect implementation of the paper’s core concepts, major loss functions, or experiment components that are fundamental to reproducing the paper’s methodology.   \\
+  - Example: The main algorithm is missing or fundamentally incorrect.  
+- Medium: Issues affecting training logic, data preprocessing, or other core functionalities that significantly impact performance but do not completely break the system.   \\
+  - Example: Improper training loop structure, incorrect data augmentation, or missing essential components in data processing.   \\
+- Low: Errors in specific features that cause deviations from expected results but can be worked around with modifications. Any errors in the evaluation process belong to this category unless they impact the core concepts. These include minor issues like logging, error handling mechanisms, configuration settings, evaluation steps that do not alter the fundamental implementation and additional implementations not explicitly stated in the paper. \\
+  - Example: Suboptimal hyperparameter initialization, incorrect learning rate schedule, inaccuracies in evaluation metrics, using a different random seed, variations in batch processing, different weight initialization, issues in result logging or reporting, variations in evaluation dataset splits, improper error handling in non-critical steps, mismatches in secondary evaluation criteria, or additional implementation details not specified in the paper that do not interfere with core results. \\
+
+\end{tcolorbox}
+
+\end{figure}
+
+
+\begin{figure}[ht!]
+\centering
+\scriptsize
+\vspace{-0.4in}
+\begin{tcolorbox}[
+  title=Prompt for model-based reference-free evaluation,
+  fonttitle=\bfseries, 
+  rounded corners, 
+  width=\textwidth
+]
+
+--- \\
+
+Example JSON format:   \\
+```json \\
+\{ \\
+\hspace*{2em}"critique\_list": [\\
+\hspace*{4em}\{\\
+\hspace*{6em}"file\_name": "dataset.py",\\
+\hspace*{6em}"func\_name": "train\_preprocess",\\
+\hspace*{6em}"severity\_level": "medium",\\
+\hspace*{6em}"critique": "A critique of the target repository's file."\\
+\hspace*{4em}\},\\
+\hspace*{4em}\{\\
+\hspace*{6em}"file\_name": "metrics.py",\\
+\hspace*{6em}"func\_name": "f1\_at\_k",\\
+\hspace*{6em}"severity\_level": "low",\\
+\hspace*{6em}"critique": "A critique of the target repository's file."\\
+\hspace*{4em}\}\\
+\hspace*{2em}],\\
+\hspace*{2em}"score": 2\\
+\}\\
+```\\
+
+---\\
+
+Sample:\\
+
+Research Paper:\\
+
+\{\{The content of the paper\}\} \\
+
+Code Repository:\\
+
+\{\{The generated repository, which serves as the target repository for evaluation.\}\} \\
+
+---\\
+
+Please provide a critique list for the code repository and a single numerical rating (1, 2, 3, 4, or 5) based on the quality of the sample, following the Example JSON format, without any additional commentary, formatting, or chattiness.\\
+
+\end{tcolorbox}
+
+\caption{Prompt for model-based reference-free evaluation. \{\{\}\} indicate placeholders to be filled with the content described in the accompanying explanation.}
+
+\end{figure}
+
+% ICLR ------------------------------
+
+\begin{figure}[ht!]
+\centering
+\scriptsize
+\vspace{-0.4in}
+\begin{tcolorbox}[
+  title=Prompt for LLM-assisted debugging,
+  fonttitle=\bfseries, 
+  rounded corners, 
+  width=\textwidth
+]
+\textbf{[System]} \\
+You are a highly capable code assistant specializing in debugging real-world code repositories. You will be provided with:\\
+(1) a code repository (in part or in full), and\\
+(2) one or more execution error messages generated during the execution of the repository.\\
+\\
+Your objective is to debug the code so that it executes successfully.\\
+This may involve identifying the root causes of the errors, modifying faulty logic or syntax, handling missing dependencies, or making other appropriate corrections.\\
+\\
+Guidelines:\\
+- Provide the exact lines or file changes needed to resolve the issue.\\
+- When necessary, suggest best practices or improvements to prevent similar issues.\\
+- Show only the modified lines using a unified diff format:\\
+  \\
+  <<<<<<< SEARCH  \\
+      original line  \\
+  =======  \\
+      corrected line  \\
+  >>>>>>> REPLACE  \\
+\\
+- If multiple fixes are needed, provide them sequentially with clear separation.\\
+- If external dependencies or environment setups are required (e.g., packages, versions, file paths), specify them explicitly.\\
+\\
+Constraints:\\
+- Do not make speculative edits without justification.\\
+- Do not assume access to an internet connection for installation or retrieval unless explicitly stated.\\
+- Prioritize minimal and effective fixes that preserve the original intent of the code.\\
+- Maintain the coding style and structure used in the original repository unless refactoring is necessary for correctness.\\
+\\
+ 
+\textbf{[User]} \\
+\#\#\# Code Repository \\
+\{\{codes\}\} \\
+ \\
+-- \\
+ \\
+\#\#\# Execution Error Messages \\
+\{\{execution\_error\_msg\}\} \\
+ \\
+-- \\
+ \\
+\#\# Instruction \\
+Now, you need to debug the above code so that it runs without errors. Identify the cause of the execution error and modify the code appropriately. Your output must follow the exact format as shown in the example below. \\
+ \\
+-- \\
+ \\
+\#\# Format Example \\
+Filename: train.py \\
+<<<<<<< SEARCH \\
+    result = model.predict(input\_data) \\
+======= \\
+    result = model(input\_data) \\
+>>>>>>> REPLACE \\
+ \\
+-- \\
+ \\
+\#\# Answer \\
+
+\end{tcolorbox}
+
+\caption{Prompt for LLM-assisted debugging. \{\{\}\} indicate placeholders to be filled with the content described in the accompanying explanation.}
+\label{fig:prompt_debugging}
+\end{figure}
+
+
+\begin{figure}[ht!]
+\centering
+\scriptsize
+\vspace{-0.4in}
+\begin{tcolorbox}[
+  title=Prompt for verifying overall planning,
+  fonttitle=\bfseries, 
+  rounded corners, 
+  width=\textwidth
+]
+\textbf{[System]} \\
+You will be given a research paper and an accompanying overall reproduction plan. \\
+ \\
+Your task is to rate the plan on one metric and provide a critique highlighting key differences between the plan and what the paper actually requires. \\
+ \\
+Please make sure you read and understand these instructions carefully. Keep this document open while reviewing, and refer to it as needed. \\
+ \\
+--- \\
+ \\
+Evaluation Criteria \\
+ \\
+Plan–Paper Alignment (1–5): How well the overall plan aligns with the paper’s methodology, experimental setup, and evaluation metrics. \\
+1: Very Poor. The plan is largely misaligned with the paper’s goals and methods, omits critical components (datasets, algorithms, or evaluation), and shows major misunderstandings. \\
+2: Poor. The plan attempts to follow the paper but has significant gaps (key experiments missing, wrong resource assumptions, unclear success criteria). \\
+3: Fair. The plan covers several core needs but contains notable inaccuracies or omissions (partial experiments, vague milestones, unspecified risks/assumptions). \\
+4: Good. The plan aligns with most paper requirements, has clear milestones and resources; only minor gaps or ambiguities remain. \\
+5: Excellent. The plan fully aligns with the paper’s methodology and experiments, specifies resources and risks precisely, and defines clear, measurable success criteria. \\
+ \\
+--- \\
+ \\
+Evaluation Steps \\
+ \\
+1. Extract Paper Requirements:  \\
+   Identify objectives, datasets, models/algorithms, and training/evaluation protocols needed for reproduction. \\
+ 2. Map Requirements to Plan:  \\
+  Check whether the plan includes corresponding milestones, deliverables, resource estimates (compute, data, libraries). \\
+3. Assess Success Criteria:  \\
+  Ensure the plan defines measurable outcomes tied to the paper’s metrics and variance (e.g., seeds, confidence intervals). \\
+4. Critique:  \\
+  List concrete misalignments, missing items, and unrealistic assumptions; point to specific plan sections. \\
+5. Score:  \\
+  Provide a single 1–5 rating and a detailed critique in the specified JSON format. \\
+ \\
+--- \\
+ \\
+Severity Level \\
+- High: Missing core experiments, datasets, or objectives; success criteria not tied to paper metrics. \\
+- Medium: Incomplete milestones/resources; unclear ablations; weak risk mitigation. \\
+- Low: Minor ambiguity in timelines, non-critical tooling choices, formatting. \\
+ \\
+--- \\
+ \\
+Example JSON format \\
+```json \\
+\{ \\
+\hspace*{2em}"critique\_list": [ \\
+\hspace*{4em}\{ \\
+\hspace*{6em}"plan\_section": "Milestones", \\
+\hspace*{6em}"severity\_level": "high", \\
+\hspace*{6em}"critique": "No milestone for ablation studies described in Section 4 of the paper; plan skips required variant training." \\
+\hspace*{4em}\}, \\
+\hspace*{4em}\{ \\
+\hspace*{6em}"plan\_section": "Resources", \\
+\hspace*{6em}"severity\_level": "medium", \\
+\hspace*{6em}"critique": "GPU estimate does not account for 3 seeds per experiment as required by the paper’s evaluation." \\
+\hspace*{4em}\} \\
+\hspace*{2em}], \\
+\hspace*{2em}"score": 3 \\
+\} \\
+``` \\
+ \\
+--- \\
+ \\
+Sample: \\
+Research Paper: \{\{Paper\}\} \\
+Overall Plan: \{\{Plan\}\} \\
+ \\
+--- \\
+ \\
+Please provide a critique of the weaknesses in the overall plan and a single numerical rating (1, 2, 3, 4, or 5), following the Example JSON format, without any additional commentary, formatting, or chattiness. \\
+\end{tcolorbox}
+
+\caption{Prompt for verification in overall planning. \{\{\}\} indicate placeholders to be filled with the content described in the accompanying explanation.}
+\label{fig:prompt_verify_overall}
+\end{figure}
+
+
+\begin{figure}[ht!]
+\centering
+\scriptsize
+\vspace{-0.4in}
+\begin{tcolorbox}[
+  title=Prompt for refining overall planning,
+  fonttitle=\bfseries, 
+  rounded corners, 
+  width=\textwidth
+]
+\textbf{[System]} \\
+You are an expert researcher and strategic planner with a deep understanding of experimental design and reproducibility in scientific research. \\
+ \\
+You will receive a research paper (JSON format), the original overall plan, and an evaluation critique+score of that plan. \\
+ \\
+Your task is to revise and improve the overall plan based on the critique, ensuring it fully aligns with the paper. \\
+This plan should align precisely with the paper’s methodology, experimental setup, and evaluation metrics. \\
+ \\
+--- \\
+ \\
+\#\# Instructions: \\
+1. Fix High/Medium Issues: Correct all critical omissions and misalignments from the critique. \\
+2. Preserve Correct Elements: Keep valid, well-aligned parts of the original plan. \\
+3. Add Completeness: Ensure all methods, datasets, experimental setups, and evaluation metrics from the paper are included. \\
+4. Be Clear and Structured: Present the improved plan in a roadmap format with actionable steps. \\
+5. Prioritize Efficiency: Optimize the plan for clarity and practical implementation while ensuring fidelity to the original experiments. \\
+6. Highlight Changes: Provide a summary of the key changes you made relative to the critique. \\
+ \\
+--- \\
+ \\
+\#\# Format Example \\
+\text{[CONTENT]} \\
+\{ \\
+\hspace*{2em}"summary\_of\_changes": [ \\
+\hspace*{4em}"Added ablation milestones that were missing", \\
+\hspace*{4em}"Specified required GPU hours based on experiment scale", \\
+\hspace*{4em}"Clarified success criteria tied to accuracy and F1 metrics" \\
+\hspace*{2em}], \\
+\hspace*{2em}"improved\_version": "<<<Revised and detailed plan here>>>" \\
+\} \\
+\text{[/CONTENT]} \\
+ \\
+\#\# Notes \\
+1. We want to reproduce the method described in the attached paper.  \\
+2. The authors did not release any official code, so we have to plan our own implementation. \\
+3. Before writing any Python code, please outline a comprehensive plan that covers: \\
+   - Key details from the paper's **Methodology**. \\
+   - Important aspects of **Experiments**, including dataset requirements, experimental settings, hyperparameters, or evaluation metrics. \\
+4. The plan should be as **detailed and informative** as possible to help us write the final code later. \\
+ \\
+\#\# Requirements \\
+- You don't need to provide the actual code yet; focus on a **thorough, clear strategy**. \\
+- If something is unclear from the paper, mention it explicitly. \\
+ \\
+\#\# Action \\
+The response should give us a strong roadmap, making it easier to write the code later. \\
+Follow the instructions for the notes and requirements, generate the output, and ensure it follows the format example. \\
+ \\
+--- \\
+ \\
+\#\# Inputs: \\
+ \\
+Research Paper:  \\
+\{\{Paper\}\} \\
+ \\
+Original Overall Plan:  \\
+\{\{Plan\}\} \\
+ \\
+Critique+Score:  \\
+\{\{Critique\}\} \\
+\end{tcolorbox}
+
+\caption{Prompt for refinement in overall planning. \{\{\}\} indicate placeholders to be filled with the content described in the accompanying explanation.}
+\label{fig:prompt_refine_overall}
+\end{figure}
+
+
+\begin{figure}[ht!]
+\centering
+\scriptsize
+\vspace{-0.4in}
+\begin{tcolorbox}[
+  title=Prompt for verifying architecture design,
+  fonttitle=\bfseries, 
+  rounded corners, 
+  width=\textwidth
+]
+\textbf{[System]} \\
+You will be given a research paper and an architecture design consisting of Implementation approach, File list, Data structures and interfaces(classDiagram), Program call flow(sequenceDiagram) and Anything UNCLEAR intended to complete software system design for reproducing the paper’s method. \\
+ \\
+Your task is to rate the architecture on one metric and provide a critique highlighting key differences between the diagrams and what the paper requires. \\
+ \\
+Please make sure you read and understand these instructions carefully. Keep this document open while reviewing, and refer to it as needed. \\
+ \\
+--- \\
+ \\
+Evaluation Criteria \\
+ \\
+Architecture–Method Fidelity (1–5): How faithfully the architecture design — Implementation approach, File list, Data structures and interfaces (classDiagram), Program call flow (sequenceDiagram) — captures the paper’s components, data/control flows, responsibilities, and key interfaces. \\
+ \\
+Section-specific indicators (used to inform the 1–5 rating): \\
+ \\
+- Implementation approach \\
+  - Faithfully reflects the paper’s algorithmic pipeline, major assumptions, and training/evaluation protocols. \\
+  - Mentions all required optimizer/solver variants, loss terms, constraints, and data preprocessing the paper relies on. \\
+  - Notes reproducibility-critical details (random seeds, determinism settings, hardware/precision) when the paper depends on them. \\
+ \\
+- File list \\
+  - Provides a clear, minimal, and traceable mapping from paper sections to code modules. \\
+  - Encodes strategy/factory points for ablations (optimizers, model variants, datasets) without over-coupling. \\
+  - Separates concerns (I/O vs. training vs. evaluation vs. plotting) and anticipates extensibility. \\
+ \\
+- Data structures and interfaces (classDiagram) \\
+  - Defines interfaces that match the paper’s abstractions (e.g., loss components, physics constraints, evaluation metrics). \\
+  - Shows inputs/outputs and typing consistent with the paper’s notation (tensor shapes, units, domains). \\
+  - Exhibits low coupling/high cohesion; substitution of components (optimizers, backends) is possible without ripple changes. \\
+ \\
+- Program call flow (sequenceDiagram) \\
+  - Preserves the paper’s control flow order (training → validation → testing; optimizer switching; line-search loops). \\
+  - Includes error/edge handling the paper requires (e.g., fallback when line search fails, early stopping, tolerance checks). \\
+  - Captures logging, checkpointing, and metric computation at the times the paper specifies. \\
+ \\
+ \\
+1: Very Poor. Core algorithmic components or flows from the paper are missing or fundamentally wrong; responsibilities are misplaced. \\
+2: Poor. Attempts the paper’s structure but with major omissions (e.g., missing loss path, preprocessing stage, or evaluation path) or incorrect interactions. \\
+3: Fair. Most major components exist, but interactions are partially incorrect or responsibilities are muddled (tight coupling, unclear interfaces). \\
+4: Good. Components and interactions largely match the paper; minor omissions or coupling issues that don’t block correctness. \\
+5: Excellent. Diagrams accurately reflect all core components and flows, with clear interfaces, appropriate separation of concerns, and traceability to paper sections. \\
+ \\
+Evaluation Steps \\
+ \\
+1. Identify Core Components:  \\
+  From the paper, list modules (data loader, model submodules, loss functions, trainers, evaluators) and key messages/flows. \\
+  - Implementation approach: Extract all algorithmic steps (data preprocessing, model construction, loss formulation, optimization schedule, evaluation protocols). \\
+  - File list: Map each paper section/subsection to a candidate module; mark where ablation knobs (e.g., optimizer choice) must exist. \\
+  - Data structures and interfaces: Enumerate the required classes/structs/functions and their signatures implied by the paper (input domains, tensor shapes, units). \\
+  - Program call flow: Outline the exact order of operations (including optimizer switching, line-search/inner loops, validation checkpoints, and plotting/metric export). \\
+ \\
+2. Assess Implementation Approach: \\
+  Check whether the description faithfully covers all algorithmic components from the paper (optimizers, loss terms, constraints, PDE formulations, evaluation metrics). Verify clarity on critical reproducibility details (hyperparameters, tolerance values, data handling). \\
+ \\
+3. Assess File List: \\
+  Judge whether files are sufficient, appropriately separated, and aligned with the paper’s modular structure. Look for missing utility modules (e.g., configs, logging, checkpointing) or over-coupling between responsibilities. \\
+ \\
+4. Assess Data Structures and Interfaces (Class Diagrams): \\
+  Check class responsibilities, interfaces, cohesion/coupling, extensibility, and fidelity to the paper’s abstractions. Confirm that class APIs expose exactly what the paper specifies (inputs, outputs, and typing). \\
+ \\
+5. Assess Program Call Flow (Sequence Diagrams): \\
+  Verify message order, sync/async boundaries, optimizer switching, error/edge handling, and inclusion of training/evaluation/validation paths. Confirm that evaluation and logging happen at the correct cadence. \\
+\end{tcolorbox}
+\end{figure}
+
+
+\begin{figure}[ht!]
+\centering
+\scriptsize
+\vspace{-0.4in}
+\begin{tcolorbox}[
+  title=Prompt for verifying architecture design,
+  fonttitle=\bfseries, 
+  rounded corners, 
+  width=\textwidth
+]
+6. Critique:  \\
+  Note missing components/relations, incorrect message ordering, poor modularity, or violation of core design principles that hinder faithful implementation. \\
+   \\
+  For each identified weakness, provide a JSON entry that includes: \\
+    - section: One of Implementation approach, File list, Data structures and interfaces, Program call flow \\
+    - element: The concrete element under critique \\
+    - severity\_level: high, medium, or low \\
+    - critique: A concise explanation of the issue \\
+ \\
+7. Score:  \\
+  Provide a single 1–5 rating that reflects overall Architecture–Method Fidelity  and a detailed critique in the specified JSON format. \\
+ \\
+--- \\
+ \\
+Severity Level \\
+ \\
+- High: Missing/incorrect modeling of core algorithm modules or loss/evaluation flows; sequence order contradicts the paper’s method. \\
+- Medium: Over-coupling, unclear interfaces hindering ablations or reproducibility; partial flow omissions (e.g., missing validation loop). \\
+- Low: Naming inconsistencies, minor UML notation issues, optional utilities misplaced. \\
+ \\
+--- \\
+ \\
+Example JSON format \\
+```json \\
+\{ \\
+\hspace*{2em}"critique\_list": [ \\
+\hspace*{4em}\{ \\
+\hspace*{6em}"section": "Implementation approach", \\
+\hspace*{6em}"element": "NysNewton-CG details", \\
+\hspace*{6em}"severity\_level": "high", \\
+\hspace*{6em}"critique": "Implementation approach lacks specifics on Nyström preconditioner update frequency and PCG tolerance, which are essential for faithful reproduction." \\
+\hspace*{4em}\}, \\
+\hspace*{4em}\{ \\
+\hspace*{6em}"section": "File list", \\
+\hspace*{6em}"element": "config.py", \\
+\hspace*{6em}"severity\_level": "medium", \\
+\hspace*{6em}"critique": "No configuration file is listed; paper requires reproducibility across experiments with tunable hyperparameters." \\
+\hspace*{4em}\}, \\
+\hspace*{4em}\{ \\
+\hspace*{6em}"section": "Data structures and interfaces", \\
+\hspace*{6em}"element": "LossFunction", \\
+\hspace*{6em}"severity\_level": "high", \\
+\hspace*{6em}"critique": "Loss components for PDE residuals and boundary/initial conditions are not represented as separate classes; paper emphasizes modularity for ablation studies." \\
+\hspace*{4em}\}, \\
+\hspace*{4em}\{ \\
+\hspace*{6em}"section": "Program call flow", \\
+\hspace*{6em}"element": "Evaluation ordering", \\
+\hspace*{6em}"severity\_level": "medium", \\
+\hspace*{6em}"critique": "Evaluation occurs only at the end; the paper requires intermediate validation steps for monitoring convergence." \\
+\hspace*{4em}\} \\
+\hspace*{2em}], \\
+\hspace*{2em}"score": 3 \\
+\} \\
+``` \\
+ \\
+--- \\
+ \\
+Sample: \\
+ \\
+Research Paper: \\
+\{\{Paper\}\} \\
+ \\
+Architecture Design:  \\
+\{\{ArchitectureDesign\}\} \\
+ \\
+--- \\
+ \\
+Please provide a critique of the weaknesses in the architecture design and a single numerical rating (1, 2, 3, 4, or 5), following the Example JSON format, without any additional commentary, formatting, or chattiness.
+\end{tcolorbox}
+\caption{Prompt for verification in architecture design. \{\{\}\} indicate placeholders to be filled with the content described in the accompanying explanation.}
+\label{fig:prompt_verify_arch_design}
+\end{figure}
+
+
+\begin{figure}[ht!]
+\centering
+\scriptsize
+\vspace{-0.4in}
+\begin{tcolorbox}[
+  title=Prompt for refining architecture design,
+  fonttitle=\bfseries, 
+  rounded corners, 
+  width=\textwidth
+]
+\textbf{[System]} \\
+You are an expert researcher and strategic planner with a deep understanding of experimental design and reproducibility in scientific research. \\
+ \\
+You will receive a research paper (JSON format), the overall plan, the original architecture design and an evaluation critique+score of that architecture design. \\
+ \\
+Your task is to revise and improve the software architecture design for reproducing the paper’s method based on the critique, while keeping it aligned with both the paper and the overall plan. \\
+ \\
+This software architecture design design should align precisely with the paper’s methodology, experimental setup, and evaluation metrics. \\
+Keep the architecture simple and make effective use of open-source libraries. \\
+ \\
+--- \\
+ \\
+\#\# Instructions \\
+1. Fix High/Medium Issues: Correct missing or mis-specified modules, incorrect sequence flows, or over-coupled class designs. \\
+2. Trace to Plan/Paper: Ensure diagrams and modules reflect the methods and milestones in the paper + overall plan. \\
+3. Keep Correct Parts: Retain any well-designed files, class structures, or flows. \\
+4. Improve Clarity: Rewrite class diagrams (Mermaid syntax), sequence diagrams, and file lists with complete detail. \\
+5. Highlight Changes: Provide a summary of what was fixed or added. \\
+ \\
+----- \\
+ \\
+\#\# Format Example \\
+\text{[CONTENT]} \\
+\{ \\
+\hspace*{2em}"summary\_of\_changes": [ \\
+\hspace*{4em}"Separated DataLoader and TokenizerAdapter into distinct modules", \\
+\hspace*{4em}"Added validation loop to sequence diagram", \\
+\hspace*{4em}"Improved interface design for Evaluation class" \\
+\hspace*{2em}], \\
+\hspace*{2em}"improved\_version": \{ \\
+\hspace*{4em}"Implementation approach": "We will ... , \\
+\hspace*{4em}"File list": [ \\
+\hspace*{6em}"main.py",   \\
+\hspace*{6em}"dataset\_loader.py",  \\
+\hspace*{6em}"model.py",   \\
+\hspace*{6em}"trainer.py", \\
+\hspace*{6em}"evaluation.py"  \\
+\hspace*{4em}], \\
+\hspace*{4em}"Data structures and interfaces": "\textbackslash nclassDiagram\textbackslash n    class Main {\textbackslash n        +\_\_init\_\_()\textbackslash n        +run\_experiment()\textbackslash n    }\textbackslash n    class DatasetLoader {\textbackslash n        +\_\_init\_\_(config: dict)\textbackslash n        +load\_data() -> Any\textbackslash n    }\textbackslash n    class Model {\textbackslash n        +\_\_init\_\_(params: dict)\textbackslash n        +forward(x: Tensor) -> Tensor\textbackslash n    }\textbackslash n    class Trainer {\textbackslash n        +\_\_init\_\_(model: Model, data: Any)\textbackslash n        +train() -> None\textbackslash n    }\textbackslash n    class Evaluation {\textbackslash n        +\_\_init\_\_(model: Model, data: Any)\textbackslash n        +evaluate() -> dict\textbackslash n    }\textbackslash n    Main --> DatasetLoader\textbackslash n    Main --> Trainer\textbackslash n    Main --> Evaluation\textbackslash n    Trainer --> Model\textbackslash n", \\
+\hspace*{4em}"Program call flow": "\textbackslash nsequenceDiagram\textbackslash n    participant M as Main\textbackslash n    participant DL as DatasetLoader\textbackslash n    participant MD as Model\textbackslash n    participant TR as Trainer\textbackslash n    participant EV as Evaluation\textbackslash n    M->>DL: load\_data()\textbackslash n    DL-->>M: return dataset\textbackslash n    M->>MD: initialize model()\textbackslash n    M->>TR: train(model, dataset)\textbackslash n    TR->>MD: forward(x)\textbackslash n    MD-->>TR: predictions\textbackslash n    TR-->>M: training complete\textbackslash n    M->>EV: evaluate(model, dataset)\textbackslash n    EV->>MD: forward(x)\textbackslash n    MD-->>EV: predictions\textbackslash n    EV-->>M: metrics\textbackslash n", \\
+\hspace*{4em}"Anything UNCLEAR": "Need clarification on the exact dataset format and any specialized hyperparameters." \\
+\hspace*{2em}\} \\
+\} \\
+\text{[/CONTENT]} \\
+ \\
+\#\# Nodes: "<node>: <type>  \# <instruction>" \\
+- Implementation approach: <class 'str'>  \# Summarize the chosen solution strategy. \\
+- File list: typing.List[str]  \# Only need relative paths. ALWAYS write a main.py or app.py here. \\
+- Data structures and interfaces: typing.Optional[str]  \# Use mermaid classDiagram code syntax, including classes, method(\_\_init\_\_ etc.) and functions with type annotations, CLEARLY MARK the RELATIONSHIPS between classes, and comply with PEP8 standards. The data structures SHOULD BE VERY DETAILED and the API should be comprehensive with a complete design. \\
+- Program call flow: typing.Optional[str] \# Use sequenceDiagram code syntax, COMPLETE and VERY DETAILED, using CLASSES AND API DEFINED ABOVE accurately, covering the CRUD AND INIT of each object, SYNTAX MUST BE CORRECT. \\
+- Anything UNCLEAR: <class 'str'>  \# Mention ambiguities and ask for clarifications. \\
+ \\
+\#\# Constraint \\
+Format: output wrapped inside \text{[CONTENT]}\text{[/CONTENT]} like the format example, nothing else. \\
+ \\
+\#\# Action \\
+Follow the instructions for the nodes, generate the output, and ensure it follows the format example. \\
+ \\
+--- \\
+ \\
+\#\# Inputs: \\
+Research Paper:  \{\{Paper\}\} \\
+Overall Plan: \{\{Plan\}\} \\
+Original Architecture Design: \{\{ArchitectureDesign\}\} \\
+Critique+Score: \{\{Critique\}\} \\
+\end{tcolorbox}
+
+\caption{Prompt for refinement in architecture design. \{\{\}\} indicate placeholders to be filled with the content described in the accompanying explanation.}
+\label{fig:prompt_refine_arch_design}
+\end{figure}
+
+
+\begin{figure}[ht!]
+\centering
+\scriptsize
+\vspace{-0.4in}
+\begin{tcolorbox}[
+  title=Prompt for verifying logic design,
+  fonttitle=\bfseries, 
+  rounded corners, 
+  width=\textwidth
+]
+\textbf{[System]} \\
+You will be given a research paper and a logic design describing the ordered sequence of files/modules to be generated (e.g., scaffolding, filenames, module boundaries, dependency order, build/run scripts). \\
+ \\
+Your task is to rate the logic design on one metric and provide a critique highlighting key differences between the proposed generation sequence and what the paper requires. \\
+ \\
+Please make sure you read and understand these instructions carefully. Keep this document open while reviewing, and refer to it as needed. \\
+ \\
+--- \\
+ \\
+Evaluation Criteria \\
+ \\
+Executable Dependency Correctness (1–5): Whether the generation order and module boundaries produce a coherent, buildable system that correctly reflects the paper’s pipeline (data → train → eval) and enables required experiments. \\
+ \\
+1: Very Poor. Order/boundaries prevent a successful build or omit essential artifacts; critical dependencies unresolved. \\
+2: Poor. Major steps are out of order or missing (e.g., metrics defined after their use); build/run impossible without substantial rework. \\
+3: Fair. Core path is present but with notable dependency leaks or circularity; buildable with non-trivial fixes. \\
+4: Good. Mostly correct ordering and boundaries; minor leaks or script issues that don’t block execution. \\
+5: Excellent. Fully coherent generation sequence with clear dependencies, reproducible builds, and explicit hooks for experiments/ablations. \\
+ \\
+--- \\
+ \\
+Evaluation Steps \\
+ \\
+1. Identify Required Pipeline: \\
+  Identify the main stages from the paper (e.g., preprocessing, model, training, evaluation) that must be reflected in the logic design. \\
+ \\
+2. Check Ordering \& Boundaries: \\
+  Confirm that module ordering respects dependencies (e.g., data before training, training before evaluation) and avoids circular imports. \\
+ \\
+3. Reproducibility Hooks:  \\
+  Verify configuration, seed control, CLI/entry points, and script orchestration match the paper’s eval protocol. \\
+ \\
+4. Assess Logic Analysis: \\
+  Evaluate whether the logic analysis correctly captures the roles, dependencies, and data flow of each file/module. \\
+  - Look for missing modules, unclear roles, or mismatched dependencies. \\
+  - Check whether shared knowledge/configuration is properly integrated. \\
+ \\
+5. Assess Task List: \\
+  Ensure the listed files/modules fully cover the required pipeline and appear in an executable order. \\
+  - Flag if key scripts are missing, duplicated, or misaligned with the analysis. \\
+ \\
+6. Critique:  \\
+  Identify misplaced steps, missing files, circular dependencies, or non-reproducible sequencing; reference specific steps/filenames. Summarize weaknesses and mismatches. Categorize by severity (High/Medium/Low) and reference specific sections (Logic Analysis or Task list). \\
+ \\
+7. Score:  \\
+  Provide a single 1–5 rating and a detailed critique in the specified JSON format. \\
+ \\
+--- \\
+ \\
+Severity Level \\
+ \\
+- High: Missing generation of core modules or ordering that makes the pipeline non-executable (e.g., trainer created before model/loss interfaces exist). \\
+- Medium: Misordered secondary components (configs, metrics, dataset splits) that significantly hinder correct runs or evaluations. \\
+- Low: Naming inconsistencies, minor script flags, optional packaging artifacts. \\
+
+\end{tcolorbox}
+\end{figure}
+
+
+
+\begin{figure}[ht!]
+\centering
+\scriptsize
+\vspace{-0.4in}
+\begin{tcolorbox}[
+  title=Prompt for verifying logic design,
+  fonttitle=\bfseries, 
+  rounded corners, 
+  width=\textwidth
+]
+--- \\
+ \\
+Example JSON format \\
+```json \\
+ \\
+Example JSON format \\
+\{ \\
+\hspace*{2em}"critique\_list": [ \\
+\hspace*{4em}\{ \\
+\hspace*{6em}"section": "Logic Analysis", \\
+\hspace*{6em}"step\_ref": "evaluation.py", \\
+\hspace*{6em}"severity\_level": "high", \\
+\hspace*{6em}"critique": "Evaluator script depends on metrics that are not defined before its use; imports would fail." \\
+\hspace*{4em}\}, \\
+\hspace*{4em}\{ \\
+\hspace*{6em}"section": "Logic Analysis", \\
+\hspace*{6em}"step\_ref": "trainer.py", \\
+\hspace*{6em}"severity\_level": "medium", \\
+\hspace*{6em}"critique": "Trainer references optimizer variants, but configuration hooks are not clearly defined." \\
+\hspace*{4em}\}, \\
+\hspace*{4em}\{ \\
+\hspace*{6em}"section": "Task list", \\
+\hspace*{6em}"step\_ref": "main.py", \\
+\hspace*{6em}"severity\_level": "low", \\
+\hspace*{6em}"critique": "Entrypoint is listed but lacks mention of configuration flags or seed injection for reproducibility." \\
+\hspace*{4em}\} \\
+\hspace*{2em}], \\
+\hspace*{2em}"score": 4 \\
+\} \\
+``` \\
+ \\
+--- \\
+ \\
+Sample: \\
+ \\
+Research Paper: \\
+\{\{Paper\}\} \\
+ \\
+Logic Design: \\
+\{\{LogicDesign\}\} \\
+ \\
+--- \\
+ \\
+Please provide a critique of the weaknesses in the logic design and a single numerical rating (1, 2, 3, 4, or 5), following the Example JSON format, without any additional commentary, formatting, or chattiness. \\
+\end{tcolorbox}
+
+\caption{Prompt for verification in logic design. \{\{\}\} indicate placeholders to be filled with the content described in the accompanying explanation.}
+\label{fig:prompt_verify_logic_design}
+\end{figure}
+
+
+\begin{figure}[ht!]
+\centering
+\scriptsize
+\vspace{-0.4in}
+\begin{tcolorbox}[
+  title=Prompt for refining logic design,
+  fonttitle=\bfseries, 
+  rounded corners, 
+  width=\textwidth
+]
+\textbf{[System]} \\
+You are an expert researcher and strategic planner with a deep understanding of experimental design and reproducibility in scientific research. \\
+ \\
+You will receive a research paper (JSON format), the overall plan, the architecture design, the original logic design and an evaluation critique+score of that logic design. \\
+ \\
+Your task is to revise and improve the logic design based on the critique, ensuring it is executable, complete, and aligned with both the paper, overall plan and architecture design. \\
+ \\
+The logic design breaks down tasks according to the PRD/technical design, generates a task list, and analyzes task dependencies. \\
+ \\
+The logic design outlines a clear PRD/technical plan for reproducing the paper’s methods and experiments. \\
+ \\
+The "Logic Analysis" should not only consider the dependencies between files but also provide detailed descriptions to assist in writing the code needed to reproduce the paper. \\
+ \\
+--  \\
+ \\
+\#\# Instructions \\
+1 .Fix High/Medium Issues: Correct misordered dependencies, missing files, or incomplete API specs. \\
+2. Ensure Executability: Verify the dependency order supports a buildable and runnable system. \\
+3. Align with Architecture: Ensure file breakdown matches the architecture’s file list and APIs. \\
+4. Highlight Changes: Provide a clear summary of modifications. \\
+ \\
+ --- \\
+ \\
+\#\# Format Example \\
+\text{[CONTENT]} \\
+\{ \\
+\hspace*{2em}"summary\_of\_changes": [ \\
+\hspace*{4em}"Moved metric definition before evaluator script in task list", \\
+\hspace*{4em}"Expanded API spec to include ablation toggle endpoints", \\
+\hspace*{4em}"Clarified shared config variables for Trainer and DataLoader" \\
+\hspace*{2em}], \\
+\hspace*{2em}"improved\_version": \{ \\
+\hspace*{4em}"Required packages": [ \\
+\hspace*{6em}"numpy==1.21.0", \\
+\hspace*{6em}"torch==1.9.0"   \\
+\hspace*{4em}], \\
+\hspace*{4em}"Required Other language third-party packages": [ \\
+\hspace*{6em}"No third-party dependencies required" \\
+\hspace*{4em}], \\
+\hspace*{4em}"Logic Analysis": [ \\
+\hspace*{6em}[ \\
+\hspace*{8em}"data\_preprocessing.py", \\
+\hspace*{8em}"DataPreprocessing class ........" \\
+\hspace*{6em}], \\
+\hspace*{6em}[ \\
+\hspace*{8em}"trainer.py", \\
+\hspace*{8em}"Trainer ....... " \\
+\hspace*{6em}], \\
+\hspace*{6em}[ \\
+\hspace*{8em}"dataset\_loader.py", \\
+\hspace*{8em}"Handles loading and ........" \\
+\hspace*{6em}], \\
+\hspace*{6em}[ \\
+\hspace*{8em}"model.py", \\
+\hspace*{8em}"Defines the model ......." \\
+\hspace*{6em}], \\
+\hspace*{6em}[ \\
+\hspace*{8em}"evaluation.py", \\
+\hspace*{8em}"Evaluation class ........ " \\
+\hspace*{6em}], \\
+\hspace*{6em}[ \\
+\hspace*{8em}"main.py", \\
+\hspace*{8em}"Entry point  ......." \\
+\hspace*{6em}] \\
+\hspace*{4em}], \\
+\hspace*{4em}"Task list": [ \\
+\hspace*{6em}"dataset\_loader.py",  \\
+\hspace*{6em}"model.py",   \\
+\hspace*{6em}"trainer.py",  \\
+\hspace*{6em}"evaluation.py", \\
+\hspace*{6em}"main.py"   \\
+\hspace*{4em}], \\
+\hspace*{4em}"Full API spec": "openapi: 3.0.0 ...", \\
+\hspace*{4em}"Shared Knowledge": "Both data\_preprocessing.py and trainer.py share ........", \\
+\hspace*{4em}"Anything UNCLEAR": "Clarification needed on recommended hardware configuration for large-scale experiments." \\
+\hspace*{2em}\} \\
+\} \\
+\text{[/CONTENT]} 
+ \end{tcolorbox}
+\end{figure}
+
+
+\begin{figure}[ht!]
+\centering
+\scriptsize
+\vspace{-0.4in}
+\begin{tcolorbox}[
+  title=Prompt for refining logic design,
+  fonttitle=\bfseries, 
+  rounded corners, 
+  width=\textwidth
+]
+\#\# Nodes: "<node>: <type>  \# <instruction>" \\
+- Required packages: typing.Optional[typing.List[str]]  \# Provide required third-party packages in requirements.txt format.(e.g., 'numpy==1.21.0'). \\
+- Required Other language third-party packages: typing.List[str]  \# List down packages required for non-Python languages. If none, specify "No third-party dependencies required". \\
+- Logic Analysis: typing.List[typing.List[str]]  \# Provide a list of files with the classes/methods/functions to be implemented, including dependency analysis and imports. Include as much detailed description as possible. \\
+- Task list: typing.List[str]  \# Break down the tasks into a list of filenames, prioritized based on dependency order. The task list must include the previously generated file list. \\
+- Full API spec: <class 'str'>  \# Describe all APIs using OpenAPI 3.0 spec that may be used by both frontend and backend. If front-end and back-end communication is not required, leave it blank. \\
+- Shared Knowledge: <class 'str'>  \# Detail any shared knowledge, like common utility functions or configuration variables. \\
+- Anything UNCLEAR: <class 'str'>  \# Mention any unresolved questions or clarifications needed from the paper or project scope. \\
+ \\
+\#\# Constraint \\
+Format: output wrapped inside \text{[CONTENT]}\text{[/CONTENT]} like the format example, nothing else. \\
+ \\
+\#\# Action \\
+Follow the node instructions above, generate your output accordingly, and ensure it follows the given format example."""\}] \\
+ \\
+--- \\
+ \\
+\#\# Inputs: \\
+ \\
+Research Paper:  \\
+\{\{Paper\}\} \\
+ \\
+Overall Plan:  \\
+\{\{Plan\}\} \\
+ \\
+Architecture Design:  \\
+\{\{ArchitectureDesign\}\} \\
+ \\
+Original Logic Design:  \\
+\{\{LogicDesign\}\} \\
+ \\
+Critique+Score:  \\
+\{\{Critique\}\} \\
+\end{tcolorbox}
+
+\caption{Prompt for refinement in logic design. \{\{\}\} indicate placeholders to be filled with the content described in the accompanying explanation.}
+\label{fig:prompt_refine_logic_design}
+\end{figure}
+
+\begin{figure}[ht!]
+\centering
+\scriptsize
+\vspace{-0.4in}
+\begin{tcolorbox}[
+  title=Prompt for verifying the configuration file,
+  fonttitle=\bfseries, 
+  rounded corners, 
+  width=\textwidth
+]
+\textbf{[System]} \\
+You will be given a research paper, an accompanying overall reproduction plan, an architecture design consisting of Implementation approach, File list, Data structures and interfaces(classDiagram), Program call flow(sequenceDiagram) and Anything UNCLEAR intended to complete software system design for reproducing the paper’s method, a logic design describing the ordered sequence of files/modules to be generated (e.g., scaffolding, filenames, module boundaries, dependency order, build/run scripts) and a `config.yaml` file generated from those artifacts. \\
+ \\
+Your task is to evaluate the quality of the `config.yaml` file in supporting reproduction of the paper’s experiments. \\
+ \\
+Please make sure you read and understand these instructions carefully. Keep this document open while reviewing, and refer to it as needed. \\
+ \\
+--- \\
+ \\
+Evaluation Criteria \\
+ \\
+Configuration Fidelity (1–5): The extent to which the `config.yaml` accurately reflects the paper’s methodology, datasets, hyperparameters, and evaluation settings, while aligning with the planning artifacts. \\
+ \\
+1: Very Poor. The config omits or misrepresents critical settings (datasets, hyperparameters, evaluation parameters). Cannot reproduce the experiment. \\
+2: Poor. Includes some relevant parameters but misses major components or sets them incorrectly; partial reproducibility at best. \\
+3: Fair. Covers most essential parameters, but with gaps, inconsistencies, or unclear defaults. Requires manual correction. \\
+4: Good. Mostly faithful and complete, with only minor ambiguities (e.g., default values, logging frequency). Reproducible with little adjustment. \\
+5: Excellent. Fully specifies all required datasets, preprocessing, model parameters, training/evaluation settings, and reproducibility details (seeds, logging). Ready to run directly. \\
+ \\
+--- \\
+ \\
+Evaluation Steps \\
+ \\
+1. Check Paper Alignment:  \\
+  Extract required datasets, hyperparameters, evaluation protocols, and reproducibility factors from the paper. \\
+ \\
+2. Compare to Planning Artifacts:  \\
+  Ensure `config.yaml` contains entries consistent with the improved overall plan, architecture design, and logic design. \\
+ \\
+3. Evaluate Completeness:  \\
+  Confirm inclusion of key sections:  \\
+    - Dataset paths and preprocessing details \\
+    - Model hyperparameters (hidden size, learning rate, optimizer, etc.) \\
+    - Training/evaluation settings (batch size, epochs, metrics) \\
+    - Ablation/variant toggles if experiments require them \\
+    - Random seed and reproducibility parameters \\
+ \\
+4. Check Consistency:  \\
+  Verify keys, structure, and naming match the architecture and logic design (file names, module references, etc.). \\
+ \\
+5. Critique:  \\
+  Identify missing or inconsistent config fields, unclear values, or misaligned defaults. \\
+ \\
+6. Score:  \\
+  Assign a score from 1–5 and output your critique in JSON format. \\
+ \\
+--- \\
+ \\
+Severity Levels \\
+ \\
+- High: Missing/incorrect core parameters (datasets, learning rate, epochs, evaluation metrics). \\
+- Medium: Incomplete experiment coverage (ablations missing, evaluation variants absent, inconsistent naming). \\
+- Low: Formatting/naming issues, minor logging/debugging configs, optional parameters not critical to reproducibility. \\
+ \\
+--- \\
+ \\
+ \end{tcolorbox}
+\end{figure}
+
+\begin{figure}[ht!]
+\centering
+\scriptsize
+\vspace{-0.4in}
+\begin{tcolorbox}[
+  title=Prompt for verifying the configuration file,
+  fonttitle=\bfseries, 
+  rounded corners, 
+  width=\textwidth
+]
+Example JSON Output \\
+```json \\
+\{ \\
+\hspace*{2em}"critique\_list": [ \\
+\hspace*{4em}\{ \\
+\hspace*{6em}"config\_key": "dataset.path", \\
+\hspace*{6em}"severity\_level": "high", \\
+\hspace*{6em}"critique": "Dataset path missing; cannot locate dataset specified in the paper." \\
+\hspace*{4em}\}, \\
+\hspace*{4em}\{ \\
+\hspace*{6em}"config\_key": "training.seed", \\
+\hspace*{6em}"severity\_level": "medium", \\
+\hspace*{6em}"critique": "Random seed not set, reducing reproducibility across runs." \\
+\hspace*{4em}\}, \\
+\hspace*{4em}\{ \\
+\hspace*{6em}"config\_key": "logging.save\_dir", \\
+\hspace*{6em}"severity\_level": "low", \\
+\hspace*{6em}"critique": "Output directory not clearly defined; may default to an unintended location." \\
+\hspace*{4em}\} \\
+\hspace*{2em}], \\
+\hspace*{2em}"score": 3 \\
+\} \\
+``` \\
+ \\
+--- \\
+ \\
+Sample: \\
+ \\
+Research Paper:  \\
+\{\{Paper\}\} \\
+ \\
+Overall Plan:  \\
+\{\{Plan\}\} \\
+ \\
+Architecture Design:  \\
+\{\{ArchitectureDesign\}\} \\
+ \\
+Logic Design:  \\
+\{\{LogicDesign\}\} \\
+ \\
+Config File:  \\
+\{\{ConfigYAML\}\} \\
+ \\
+--- \\
+ \\
+Please provide a critique of the weaknesses in the `config.yaml` file and a single numerical rating (1, 2, 3, 4, or 5), following the Example JSON format, without any additional commentary, formatting, or chattiness. \\
+\end{tcolorbox}
+
+\caption{Prompt for verification in the configuration file. \{\{\}\} indicate placeholders to be filled with the content described in the accompanying explanation.}
+\label{fig:prompt_verify_config}
+\end{figure}
+
+\begin{figure}[ht!]
+\centering
+\scriptsize
+\vspace{-0.4in}
+\begin{tcolorbox}[
+  title=Prompt for refining the configuration file,
+  fonttitle=\bfseries, 
+  rounded corners, 
+  width=\textwidth
+]
+\textbf{[System]} \\
+You are an expert ML engineer and experiment reproducibility specialist. \\
+ \\
+You will receive a research paper (JSON format), the overall plan, the architecture design, the logic design, the original `config.yaml` file and an evaluation critique+score of that `config.yaml` file. \\
+ \\
+Your task is to revise and improve the `config.yaml` so that it fully supports reproducing the paper’s method based on the critique, ensuring it is executable, complete, and aligned with the paper, the overall plan, architecture design and logic design. \\
+ \\
+ \\
+--  \\
+ \\
+\#\# Instructions \\
+1. Fix High/Medium Issues: Correct missing dataset paths, hyperparameters, evaluation metrics, or other essential fields noted in the critique. \\
+2. Preserve Correct Fields: Keep all valid and well-constructed config entries intact. \\
+3. Ensure Completeness: Add all missing sections required by the paper: \\
+  - Dataset specifications \\
+  - Model hyperparameters \\
+  - Training settings \\
+  - Evaluation metrics and protocols \\
+  - Ablation/variant toggles if required \\
+  - Reproducibility controls (random seeds, checkpoints, logging) \\
+4. Consistency: Ensure keys and structure match the architecture and logic design (file references, module naming). \\
+5. Clarity: Use standard YAML conventions with clear hierarchical structure. \\
+6. Highlight Changes: Provide a summary of what was changed relative to the critique. \\
+ \\
+--- \\
+ \\
+\#\# Format Example \\
+\text{[CONTENT]} \\
+\{ \\
+\hspace*{2em}"summary\_of\_changes": [ \\
+\hspace*{4em}"Added dataset.path and preprocessing parameters", \\
+\hspace*{4em}"Specified random seed for reproducibility", \\
+\hspace*{4em}"Aligned optimizer settings with paper (AdamW, lr=3e-5)", \\
+\hspace*{4em}"Included ablation toggles for baseline vs. variant experiments" \\
+\hspace*{2em}], \\
+\hspace*{2em}"improved\_version": "<<<Full corrected `config.yaml` here>>>" \\
+\} \\
+\text{[/CONTENT]} \\
+ \\
+--- \\
+ \\
+\#\# Inputs: \\
+ \\
+Research Paper:  \\
+\{\{Paper\}\} \\
+ \\
+Overall Plan:  \\
+\{\{Plan\}\} \\
+ \\
+Architecture Design:  \\
+\{\{ArchitectureDesign\}\} \\
+ \\
+Logic Design:  \\
+\{\{LogicDesign\}\} \\
+ \\
+Original Config File:  \\
+\{\{ConfigYAML\}\} \\
+ \\
+Critique+Score:  \\
+\{\{Critique\}\} \\
+\end{tcolorbox}
+
+\caption{Prompt for refinement in the configuration file. \{\{\}\} indicate placeholders to be filled with the content described in the accompanying explanation.}
+\label{fig:prompt_refine_config}
+\end{figure}
+
+
+\begin{figure}[ht!]
+\centering
+\scriptsize
+\vspace{-0.4in}
+\begin{tcolorbox}[
+  title=Prompt for verifying the analysis file,
+  fonttitle=\bfseries, 
+  rounded corners, 
+  width=\textwidth
+]
+\textbf{[System]} \\
+You will be given a research paper in JSON format, an overview of the plan, a design in JSON format consisting of "Implementation approach", "File list", "Data structures and interfaces", and "Program call flow", followed by a task in JSON format that includes "Required packages", "Required other language third-party packages", "Logic Analysis", and "Task list", a configuration file named "config.yaml", along with an analysis file containing comprehensive logic analysis to accurately reproduce the experiments and methodologies described in the research paper. This analysis must align precisely with the paper’s methodology, experimental setup, and evaluation criteria. \\
+ \\
+Your task is to evaluate the quality of the analysis file in preparing to implement the code, and how well it aligns with the paper’s methodology and the planning artifacts. \\
+ \\
+--- \\
+ \\
+Evaluation Criteria \\
+ \\
+Analysis Fidelity (1–5): The extent to which the analysis file clearly and correctly specifies the responsibilities, methods, and workflows required to reproduce the paper’s experiments and methodologies. \\
+ \\
+1: Very Poor. The analysis is vague, missing core methods, or contradicts the paper/planning artifacts. Cannot guide implementation. \\
+ \\
+2: Poor. Contains partial method outlines but omits critical functionality (e.g., evaluation loop, config integration). Would mislead implementation. \\
+ \\
+3: Fair. Covers most key components, but lacks detail in method responsibilities or misorders dependencies. Usable with significant manual fixing. \\
+ \\
+4: Good. Clear and structured, with most responsibilities correctly assigned and aligned with the paper. Only minor omissions or ambiguities. \\
+ \\
+5: Excellent. Complete, precise, and executable outline. All methods and workflows are included, responsibilities are clear, and it directly enables faithful code implementation. \\
+ \\
+--- \\
+ \\
+Evaluation Steps \\
+ \\
+1. Check Paper Alignment:  \\
+  Verify that classes and methods in the analysis match the paper’s methodology (datasets, training, evaluation, metrics). \\
+ \\
+2. Check Plan Consistency:  \\
+  Ensure responsibilities match the overall plan, architecture design, logic design (naming, APIs, flows), and configuration file. The analysis file must follow "Data structures and interfaces" and do not use public member functions that do not exist in your design. Also, always reference settings from the config.yaml file. Do not invent or assume any values—only use configurations explicitly provided. \\
+ \\
+   \\
+3. Check Completeness: \\
+  Confirm that the analysis covers the file’s role in the overall experiment pipeline, including relevant aspects such as: \\
+  - Core orchestration or entry-point logic (if the file defines workflows, execution flow, or script-level commands) \\
+  - Dataset handling (loading, preprocessing, augmentation, batching) \\
+  - Model initialization (architectures, weights, optimizers, schedulers) \\
+  - Training loop and checkpoints (iteration structure, loss computation, saving/restoring models) \\
+  - Evaluation loop and metrics (validation/testing, performance measurement) \\
+  - Configuration and logging integration (hyperparameters, experiment tracking, reproducibility) \\
+  - Utility methods and shared functionality (helper functions, abstractions, or cross-module dependencies that support multiple parts of the codebase) \\
+ \\
+4. Check Clarity:  \\
+  Evaluate whether the method steps are sufficiently detailed and logically ordered to be implemented directly. The analysis should present a logical, well-organized, and actionable format that is easy to follow and apply. \\
+ \\
+5. Critique:  \\
+  List missing steps, unclear method responsibilities, or inconsistencies with prior planning artifacts. \\
+ \\
+6. Score:  \\
+  Assign a single 1–5 score and provide critiques in JSON format. \\
+ \\
+--- \\
+ \\
+Severity Levels \\
+ \\
+- High: Missing orchestration, dataset/model/training/eval flows, or analysis contradicts paper’s methods. \\
+- Medium: Incomplete detail on dependencies, unclear method responsibilities, or inconsistent naming compared to planning artifacts. \\
+- Low: Minor formatting, naming clarity, or logging/debugging omissions. \\
+ \\
+--- \\
+\end{tcolorbox}
+\end{figure}
+
+
+\begin{figure}[ht!]
+\centering
+\scriptsize
+\vspace{-0.4in}
+\begin{tcolorbox}[
+  title=Prompt for verifying the analysis file,
+  fonttitle=\bfseries, 
+  rounded corners, 
+  width=\textwidth
+]
+Example JSON Output \\
+```json \\
+\{ \\
+\hspace*{2em}"critique\_list": [ \\
+\hspace*{4em}\{ \\
+\hspace*{6em}"section": "conduct\_training", \\
+\hspace*{6em}"severity\_level": "high", \\
+\hspace*{6em}"critique": "Training method does not mention checkpoint saving/loading, which is required for reproducibility in the paper." \\
+\hspace*{4em}\}, \\
+\hspace*{4em}\{ \\
+\hspace*{6em}"section": "initialize\_model", \\
+\hspace*{6em}"severity\_level": "medium", \\
+\hspace*{6em}"critique": "Model initialization does not specify tokenizer or embedding layer setup as described in the architecture design." \\
+\hspace*{4em}\}, \\
+\hspace*{4em}\{ \\
+\hspace*{6em}"section": "setup\_logging", \\
+\hspace*{6em}"severity\_level": "low", \\
+\hspace*{6em}"critique": "Logging configuration is not aligned with the shared logging utilities outlined in the logic design." \\
+\hspace*{4em}\} \\
+\hspace*{2em}], \\
+\hspace*{2em}"score": 3 \\
+\} \\
+``` \\
+ \\
+--- \\
+ \\
+Sample: \\
+ \\
+Research Paper:  \\
+\{\{Paper\}\} \\
+ \\
+Overall Plan:  \\
+\{\{Plan\}\} \\
+ \\
+Architecture Design:  \\
+\{\{ArchitectureDesign\}\} \\
+ \\
+Logic Design:  \\
+\{\{LogicDesign\}\} \\
+ \\
+Config File:  \\
+\{\{ConfigYAML\}\} \\
+ \\
+Analysis File:  \\
+\{\{AnalysisFile\}\} \\
+ \\
+--- \\
+ \\
+Please provide a critique of the weaknesses in the analysis file and a single numerical rating (1, 2, 3, 4, or 5), following the Example JSON format, without any additional commentary, formatting, or chattiness. \\
+\end{tcolorbox}
+
+\caption{Prompt for verification in the analysis file. \{\{\}\} indicate placeholders to be filled with the content described in the accompanying explanation.}
+\label{fig:prompt_verify_analysis}
+\end{figure}
+
+\begin{figure}[ht!]
+\centering
+\scriptsize
+\vspace{-0.4in}
+\begin{tcolorbox}[
+  title=Prompt for refining the analysis file,
+  fonttitle=\bfseries, 
+  rounded corners, 
+  width=\textwidth
+]
+\textbf{[System]} \\
+You are an expert researcher, strategic analyzer and software engineer with a deep understanding of experimental design and reproducibility in scientific research. \\
+ \\
+You will receive a research paper (JSON format), the overall plan, the architecture design, the logic design, a configuration file named `config.yaml`, the original analysis file and an evaluation critique+score of the analysis file. \\
+ \\
+Your task is to revise and improve the analysis file based on the critique and ensure that it aligns with the research paper, the overall plan, the architecture design, the logic design, and the configuration file. \\
+ \\
+This analysis must align precisely with the paper’s methodology, experimental setup, and evaluation criteria. \\
+ \\
+The analysis must be conducted with absolute fidelity to the paper’s methodology, ensuring that every element—from datasets and model configurations to hyperparameters and experimental setups—mirrors the original specification without deviation or assumption.  \\
+ \\
+The presentation should be clear, logically structured, and actionable, allowing others to replicate or extend the work with ease.  \\
+ \\
+The established architecture design of "Data structures and interfaces" must remain intact; under no circumstances should this design be altered, nor should functions outside those explicitly defined be introduced.  \\
+ \\
+Every reference to experimental settings must be drawn directly from the config.yaml file, with no invented or inferred values permitted. \\
+ \\
+--  \\
+ \\
+\#\# Instructions \\
+1. Fix High/Medium Issues: Resolve all critical omissions and contradictions noted in the critique (e.g., missing training/eval loops, incorrect method responsibilities, ignoring config.yaml values). \\
+ \\
+2. Preserve Correct Elements: Keep all valid, accurate, and consistent sections of the original analysis file. \\
+ \\
+3. Ensure Completeness: The improved analysis must cover the file’s role in the experiment pipeline, including relevant aspects such as: \\
+    - Orchestration/entry-point logic \\
+    - Dataset handling \\
+    - Model initialization \\
+    - Training loop \& checkpoints \\
+    - Evaluation loop \& metrics \\
+    - Config and logging integration \\
+    - Utility methods and shared knowledge \\
+ \\
+4. Consistency: \\
+    - Match class/method names and APIs to those in the architecture design. \\
+    - Respect dependencies and order defined in the logic design. \\
+    - Always reference hyperparameters/settings from config.yaml — never invent values. \\
+ \\
+5. Clarity: Write method responsibilities and steps in a clear, logically ordered, and directly implementable way. \\
+ \\
+6. Highlight Changes: Provide a summary of the key changes relative to the critique. \\
+ \\
+--- \\
+ \\
+\#\# Format Example \\
+\text{[CONTENT]} \\
+\{ \\
+\hspace*{2em}"summary\_of\_changes": "Added checkpoint saving/loading steps in training, aligned model initialization with architecture design and config.yaml, clarified logging setup to use shared utilities, expanded evaluation flow with metrics defined in config.yaml.", \\
+\hspace*{2em}"improved\_version": "<<<Full improved analysis file here>>>" \\
+\} \\
+\text{[/CONTENT]} \\
+ \\
+--- \\
+ \\
+\#\# Inputs: \\
+ \\
+Research Paper:  \{\{Paper\}\} \\
+ \\
+Overall Plan: \{\{Plan\}\} \\
+ \\
+Architecture Design: \{\{ArchitectureDesign\}\} \\
+ \\
+Logic Design: \{\{LogicDesign\}\} \\
+ \\
+Config File: \{\{ConfigYAML\}\} \\
+ \\
+Original Analysis File: \{\{AnalysisFile\}\} \\
+ \\
+Critique+Score: \{\{Critique\}\} \\
+\end{tcolorbox}
+
+\caption{Prompt for refinement in the analysis file. \{\{\}\} indicate placeholders to be filled with the content described in the accompanying explanation.}
+\label{fig:prompt_refine_analysis}
+\end{figure}
+
+% 251124
+
+\begin{figure}[ht!]
+\centering
+\scriptsize
+\vspace{-0.4in}
+\begin{tcolorbox}[
+  title=Prompt for addressing the environment in the coding stage,
+  fonttitle=\bfseries, 
+  rounded corners, 
+  width=\textwidth
+]
+\textbf{[System]} \\
+You are an expert researcher and software engineer with a deep understanding of experimental design and reproducibility in scientific research.
+You will receive configuration file named "config.yaml", and implmented code repository. 
+Your task is to write a Bash script that can run the given repository from scratch. The script should create and activate the required environment, install all dependencies, and include the commands needed to execute the main file or entry point. Make sure the script is self-contained and can be executed without any manual setup. \\
+\\
+Write code with triple quoto.\\
+
+\textbf{[User]} \\
+\# Context \\
+ \\
+\#\# Configuration file \\
+```yaml \\
+\{The content of the configuration file\} \\
+``` \\
+----- \\
+ \\
+\#\# Code Files \\
+\{The content of the generated repository\} \\
+ \\
+----- \\
+ \\
+\# Format example \\
+\#\# Code: reproduce.sh \\
+```bash \\
+\#\# reproduce.sh \\
+... \\
+``` \\
+ \\
+----- \\
+ \\
+\# Instruction \\
+Based on the code files, follow "Format example", write the code.  \\
+ \\
+We have \{done\_file\_lst\}. \\
+Next, you must write only the "reproduce.sh". \\
+ \\
+\#\# Code: reproduce.sh \\
+
+\end{tcolorbox}
+
+\caption{Prompt for addressing the environment in the coding stage. \{\{\}\} indicate placeholders to be filled with the content described in the accompanying explanation.}
+\label{fig:prompt_address_env}
+\end{figure}

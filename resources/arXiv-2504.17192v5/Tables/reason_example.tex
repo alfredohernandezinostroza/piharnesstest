@@ -1,0 +1,27 @@
+\begin{table*}[t!]
+    \caption{Example responses from human annotators for the reasons for the top-ranked repositories in the human evaluation. We ask the human evaluator (who is the first author of the paper to be reproduced by PaperCoder) the following question: “Among the top-ranked repositories in each group, which one do you think is the best? If the repositories are the same, you may select any of them. Please briefly explain your reasoning.”}
+    
+    \label{tab:debug_repro_detailed_reason_example}
+    \vspace{-0.1in}
+    % \small
+    \resizebox{1\textwidth}{!}{
+    % \renewcommand{\arraystretch}{1.1}
+    % \renewcommand{\tabcolsep}{2.5mm}
+        \begin{tabular}{lc}
+        \toprule
+        
+        \makecell{\multicolumn{1}{p{.1\textwidth}}{RepoName}} & \multicolumn{1}{p{.9\textwidth}}{Response for the top-ranked repositories}\\
+ \midrule
+ \midrule
+         \makecell{\multicolumn{1}{p{.1\textwidth}}{Janus}} & \multicolumn{1}{p{.9\textwidth}}{The code includes everything needed to implement the paper. The code is clean and easy to understand (not overloaded with comments). It’s not overly packaged, and since config files are provided, it’s convenient for running various experiments.} \\
+         \midrule
+    
+        \makecell{\multicolumn{1}{p{.1\textwidth}}{VideoRAG}} & \multicolumn{1}{p{.9\textwidth}}{Each component—data processing, retrieval, frame selection, generation, and evaluation—is clearly separated into its own module, making the system easy to maintain and extend. Moreover, the most critical modules are fully implemented, covering the essential functionality required by the framework.}\\
+         \midrule
+        
+        \makecell{\multicolumn{1}{p{.1\textwidth}}{T1}} & \multicolumn{1}{p{.9\textwidth}}{This repository successfully implements the following:  Tool-based filtering,  Calculate score of each generation after filtering using verifier model, Training code for distillation.}\\
+
+        \bottomrule
+        \end{tabular}
+    }
+\end{table*}

@@ -1,0 +1,50 @@
+
+\begin{table}[th]
+\caption{The number of repair iterations (with the LLM) and error categories. We use \texttt{o4-mini-high} and \texttt{GPT-5} for the automatic repair, and \texttt{GPT-5.1} for identifying the error categories.}
+\vspace{-0.1in}
+\label{tab:debug_error_categories}
+\small
+\centering
+\resizebox{0.975\textwidth}{!}{
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{lcl}
+    \toprule
+ \textbf{RepoName} & \textbf{Iteration} & \textbf{Error Category} \\
+\midrule
+\midrule
+CoLoR& 1& Configuration Update \\
+& 2& Code Refactor / Robustness Enhancement \\
+& 3& Bug Fix \\
+& 4& Performance Adjustment / Behavior Control Update \\
+ \noalign{\vskip 0.25ex}\cdashline{1-3}\noalign{\vskip 0.75ex} 
+Cognitive-Behaviors& 1& Configuration Update \\
+& 2& Bug Fix / Type Compatibility Correction \\
+& 3& Autograd Control / Memory Optimization \\
+& 4& API Modernization / Correct Mask Handling / Behavior Tuning (Token Budget) \\
+& 5& Bug Fix / Robustness Improvement \\
+& 6& Representation Handling Feature + Refactor \\
+& 7& Configuration Robustness / Type Validation \\
+& 8& Training Efficiency Optimization / Memory Reduction / Autograd Hygiene \\
+& 9& Memory \& Performance Optimization / Behavioral Correction \\
+& 10& Configuration Robustness / Type Validation \\
+& 11& Algorithmic Refactor / Performance \& Memory Optimization  \\
+& & API Modernization / Robustness Improvement \\
+\noalign{\vskip 0.25ex}\cdashline{1-3}\noalign{\vskip 0.75ex} 
+RADA& 1& Configuration Update \\
+& 2& API Modernization / Compatibility Update \\
+\noalign{\vskip 0.25ex}\cdashline{1-3}\noalign{\vskip 0.75ex} 
+Self-Instruct& 1& Configuration Update \\
+& 2& API Migration / Compatibility Update \\
+& 3& API Modernization / SDK Refactor \\
+& 4& API Rollback / Correct Endpoint Restoration \\
+& 5& API Consistency Fix \\
+& 6& API Field Access Modernization \\
+\noalign{\vskip 0.25ex}\cdashline{1-3}\noalign{\vskip 0.75ex} 
+G-EVAL& 1& API Modernization / SDK Migration \\
+& 2& Debug Cleanup / Schema Update \\
+\bottomrule
+
+\end{tabular}
+}
+% \vspace{-0.2in}
+\end{table}

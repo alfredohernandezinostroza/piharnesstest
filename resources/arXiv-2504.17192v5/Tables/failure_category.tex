@@ -1,0 +1,23 @@
+\begin{wraptable}{r}{0.44\textwidth}
+\vspace{-0.15in}
+\caption{Categories of error types observed when running Paper2CodeBench. Categories are analyzed using o4-mini-high, and Count indicates the number of papers belonging to each category.}
+\vspace{-0.05in}
+\label{tab:failure_category}
+\small
+\centering
+\resizebox{0.425\textwidth}{!}{
+\begin{tabular}{lc lc}
+\toprule
+\textbf{Category} & \textbf{Count} & \textbf{Category} & \textbf{Count} \\
+\cmidrule(r){1-2} \cmidrule(l){3-4} 
+MissingDependency & 23 & ConfigurationError & 5 \\
+ImportError & 14 & SyntaxError & 4 \\
+ModuleNotFoundError & 14 & Success & 4 \\
+ValueError & 6 & OSError & 4 \\
+FileNotFoundError & 6 & TypeError & 2 \\
+RuntimeError & 6 & AttributeError & 2 \\
+\bottomrule
+\end{tabular}
+}
+\vspace{-0.175in}
+\end{wraptable}

@@ -1,0 +1,26 @@
+% \vspace{-0.05in}
+\begin{table}[t]
+\caption{Executability analysis results on the repositories: we sample five papers and generate corresponding repositories using PaperCoder. For each repository, we report the number of lines modified during debugging, the total number of lines, and the percentage of modified lines. }
+\vspace{-0.1in}
+\label{tab:exec_table}
+\small
+\centering
+\resizebox{0.975\textwidth}{!}{
+% \renewcommand{\arraystretch}{0.7}
+\begin{tabular}{lcccccc}
+\toprule
+ Repo Name & CoLoR & cognitive-behaviors & RADA & Self-Instruct & G-EVAL & Average \\
+ \midrule
+ \midrule
+Modified lines (*.py) & 2 & 0 & 10 & 26 & 10 & 8 \\
+Modified lines (config.yaml) & 3 & 6 & 7 & 1 & 4 & 3.5 \\
+Total lines & 1132 & 2060 & 1609 & 1334 & 1374 & 1251.5 \\
+ \noalign{\vskip 0.25ex}\cdashline{1-7}\noalign{\vskip 0.75ex} 
+Percentage & 0.44 & 0.29 & 1.06 & 2.02 & 1.02 & \textbf{0.81} \\
+ 
+\bottomrule
+
+\end{tabular}
+}
+% \vspace{-0.2in}
+\end{table}

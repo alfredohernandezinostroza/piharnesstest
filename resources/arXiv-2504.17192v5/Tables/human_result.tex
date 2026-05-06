@@ -1,0 +1,45 @@
+\begin{figure}[t!]
+  % \vspace{-0.1in}
+  \begin{minipage}{0.22\textwidth}
+    \centering
+    \includegraphics[width=0.97\textwidth]{Figures/ref_corr_big.pdf}
+    % \vspace{-0.125in}
+    \caption{Correlation between model-based evaluations: reference-based and reference-free.}
+    \label{fig:ref_corr_figure}
+  \end{minipage}
+  \hfill
+  \begin{minipage}{0.76\textwidth}
+    \small
+    \centering
+
+    \captionof{table}{Results with human evaluation. For model-based evaluations (both reference-based and reference-free), 5-point Likert evaluation scores are converted to rankings for comparability with human ranking results. Human rankings are also converted to scores of 5 (top repository), 3 (middle repository), and 1 (bottom repository).}
+    % \vspace{-0.1in}
+    \label{tab:human_result}
+    \resizebox{0.975\textwidth}{!}{
+    \renewcommand{\arraystretch}{1.0}
+    
+    \begin{tabular}{lcccccc}
+    \toprule
+     & \multicolumn{3}{c}{Score ($\uparrow$)} & \multicolumn{3}{c}{Ranking ($\downarrow$)}  \\
+     \cmidrule(l{2pt}r{2pt}){2-4} \cmidrule(l{2pt}r{2pt}){5-7} 
+     & Ref-based &  Ref-free & Human &  Ref-based &  Ref-free & Human \\
+     
+     \midrule
+     \midrule
+     Abstract & 2.26 (0.37) & 2.94 (0.61) & 2.68 (0.56) & 2.96 (0.20) & 2.96 (0.00) & 2.70 (0.56) \\
+    Paper & 3.00 (0.54) & 3.91 (0.63) & 2.76 (1.20) & 1.92 (0.41) & 1.88 (0.38) & 2.09 (0.60) \\
+    PaperCoder (Ours) & \textbf{3.66} (0.43) & \textbf{4.55} (0.51) & \textbf{4.60} (1.00) & \textbf{1.08} (0.28) & \textbf{1.08} (0.28) & \textbf{1.22} (0.52) \\
+    
+    \noalign{\vskip 0.25ex}\cdashline{1-7}\noalign{\vskip 0.75ex} 
+    
+    ChatDEV & 2.68 (0.60) & 3.82 (0.37) & 2.12 (1.17) & 2.58 (0.50) & 2.23 (0.59) & 2.43 (0.59) \\
+    MetaGPT & 2.61 (0.54) & 3.39 (0.67) & 2.12 (1.17) & 2.38 (0.58) & 2.46 (0.51) & 2.43 (0.59) \\
+    PaperCoder (Ours) & \textbf{3.66} (0.43) & \textbf{4.55} (0.51) & \textbf{4.76} (0.88) & \textbf{1.04} (0.20) & \textbf{1.04} (0.20) & \textbf{1.13} (0.46) \\     
+    \bottomrule
+    
+    \end{tabular}
+    }
+    
+  \end{minipage}
+% \vspace{-0.05in}
+\end{figure}

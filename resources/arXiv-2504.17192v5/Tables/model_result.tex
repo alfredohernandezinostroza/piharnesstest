@@ -1,0 +1,60 @@
+\begin{figure}[t!]
+    \begin{minipage}{0.37\textwidth}
+    \small
+    \centering
+    
+    \captionof{table}{PaperBench Code-Dev results. We report the averaged performance over three runs with standard deviations.}
+    \label{tab:paperbench_result}
+    \vspace{-0.08in}
+    \resizebox{0.975\textwidth}{!}{
+    \renewcommand{\arraystretch}{0.975}
+    \begin{tabular}{lcc}
+    \toprule
+    & \multicolumn{2}{c}{Replication Score (\%)}   \\
+      \cmidrule(l{2pt}r{2pt}){2-3} 
+     Model &  o3-mini-high & claude-3.5-sonnet \\
+     
+    \midrule
+    \midrule
+    BasicAgent & $5.1 \pm 0.8$ & $35.4 \pm 0.8$ \\
+    IterativeAgent & $16.4 \pm 1.4$ & $27.5 \pm 1.6$ \\
+    
+    \noalign{\vskip 0.25ex}\cdashline{1-3}\noalign{\vskip 0.75ex} 
+    
+    PaperCoder & $\textbf{45.14} \pm 0.3$  & $\textbf{51.14} \pm 1.4 $ \\
+
+    
+    \bottomrule
+    
+    \end{tabular}
+    }
+    
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.61\textwidth}
+    \small
+    \centering
+    \captionof{table}{Results based on both model-based and human evaluations with varying backbone LLMs for PaperCoder.}
+    \label{tab:model_result}
+    \vspace{-0.075in}
+    \resizebox{0.975\textwidth}{!}{
+    \begin{tabular}{llcccc}
+    \toprule
+      & & DS-Coder & Qwen-Coder & DS-Distill-Qwen & o3-mini-high  \\
+     \midrule
+     \midrule
+    Score ($\uparrow$) & Ref-based & 1.47 (0.46) & 1.78 (0.28) & 2.05 (0.25) & \textbf{3.66} (0.43) \\
+    & Ref-free  & 1.62 (0.54) & 2.09 (0.22) & 2.31 (0.24) & \textbf{4.55} (0.51) \\
+    & Human & 1.32 (0.58) & 2.71 (1.12) & 3.29 (0.98) & \textbf{4.68} (0.80) \\
+    \noalign{\vskip 0.25ex}\cdashline{1-6}\noalign{\vskip 0.75ex} 
+    Ranking ($\downarrow$) & Ref-based & 3.46 (0.00) & 2.92 (0.88) & 2.25 (0.65) & \textbf{1.00} (0.20) \\
+    & Ref-free & 3.50 (0.00) & 2.88 (0.83) & 2.12 (0.54) & \textbf{1.00} (0.25) \\
+    & Human & 3.74 (0.45) & 2.74 (0.86) & 2.30 (0.70) & \textbf{1.22} (0.60) \\
+     
+    \bottomrule
+    
+    \end{tabular}
+    }
+    \end{minipage}
+% \vspace{-0.05in}
+\end{figure}

@@ -1,0 +1,22 @@
+\begin{table*}[t!]
+\caption{Comparison of the total lines, modified lines, and percentages when applying automatic debugging on 10 papers from Paper2CodeBench used for human evaluation.}
+% \vspace{-0.1in}
+\label{tab:repro_stat_result}
+\small
+\centering
+\resizebox{0.875\textwidth}{!}{
+% \renewcommand{\arraystretch}{0.7}
+\begin{tabular}{lccccc}
+\toprule
+ & Abstract & Paper & MetaGPT & ChatDEV & PaperCoder \\
+\midrule
+\midrule
+Modified lines (*.py, *.sh, *.yaml) & 30   & 705   & 226   & 275   & 780 \\
+Total lines                         & 3517 & 3047  & 8225  & 4185  & 16189 \\
+ \noalign{\vskip 0.25ex}\cdashline{1-6}\noalign{\vskip 0.75ex} 
+Percentage                          & 0.85 & 23.14 & 2.75  & 6.57  & 4.82 \\
+\bottomrule
+\end{tabular}
+
+}
+\end{table*}

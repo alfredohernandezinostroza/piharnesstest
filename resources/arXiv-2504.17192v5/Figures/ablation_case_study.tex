@@ -1,0 +1,128 @@
+\begin{figure}[ht]
+
+% \vspace{0.1in}
+\centering
+
+\begin{minipage}{0.55\textwidth}
+\begin{tcolorbox}[title=+ Arch. Design, colback=white, colframe=black!30]
+\begin{lstlisting}[style=mypython]
+# main.py
+
+# (... omitted ...)
+
+class DatasetLoader:
+
+# (... omitted ...)
+
+    def load_data(self) -> Tuple[DataLoader, DataLoader, DataLoader]:
+        """Returns DataLoaders for train, validation, and test splits."""
+        train_dataset = TimeSeriesDataset(
+            dataset_name=self.dataset_name, mode="train",
+            lookback=self.lookback, prediction_horizon=self.prediction_horizon,
+            num_samples=self.num_train
+        )
+        val_dataset = TimeSeriesDataset(
+            dataset_name=self.dataset_name, mode="val",
+            lookback=self.lookback, prediction_horizon=self.prediction_horizon,
+            num_samples=self.num_val
+        )
+        test_dataset = TimeSeriesDataset(
+            dataset_name=self.dataset_name, mode="test",
+            lookback=self.lookback, prediction_horizon=self.prediction_horizon,
+            num_samples=self.num_test
+        )
+        batch_size: int = self.config["training"].get("batch_size", 32)
+        train_loader = DataLoader(train_dataset, batch_size=batch_size, shuffle=True)
+        val_loader = DataLoader(val_dataset, batch_size=batch_size, shuffle=False)
+        test_loader = DataLoader(test_dataset, batch_size=batch_size, shuffle=False)
+        return train_loader, val_loader, test_loader
+
+# (... omitted ...)
+
+class Main:
+
+# (... omitted ...)
+
+    def run_experiment(self) -> None:
+        for dataset_name in dataset_names:
+            for run in range(self.num_runs):
+                loader_instance = DatasetLoader(self.config, dataset_name)
+                train_loader, val_loader, test_loader = loader_instance.load_data()
+
+\end{lstlisting}
+
+\begin{lstlisting}[style=mypython]
+# dataset_loader.py
+
+# (... omitted ...)
+
+class DatasetLoader:
+
+# (... omitted ...)
+
+    def load_data(self) -> Tuple[DataLoader, DataLoader, DataLoader]:
+        batch_size: int = int(self.config.get("training", {}).get("batch_size", 32))
+        train_loader: DataLoader = DataLoader(train_dataset, batch_size=batch_size, shuffle=True, num_workers=0)
+        val_loader: DataLoader = DataLoader(val_dataset, batch_size=batch_size, shuffle=False, num_workers=0)
+        test_loader: DataLoader = DataLoader(test_dataset, batch_size=batch_size, shuffle=False, num_workers=0)
+        return train_loader, val_loader, test_loader
+
+\end{lstlisting}
+\end{tcolorbox}
+
+\end{minipage}
+\hfill
+\begin{minipage}{0.40\textwidth}
+\begin{tcolorbox}[title=+ Logic Design, colback=white, colframe=black!30]
+
+\begin{lstlisting}[style=mypython]
+# main.py
+
+# (... omitted ...)
+
+class Main:
+
+# (... omitted ...)
+
+    def run_experiment(self) -> None:
+        num_runs: int = self.config.get("num_runs", 5)
+        seed_base: int = self.config.get("seed", 42)
+
+        for run in range(1, num_runs + 1):
+            dataset_loader = DatasetLoader(self.config)
+            data_loaders = dataset_loader.load_data()
+            train_loader = data_loaders["train"]
+            val_loader = data_loaders["val"]
+            test_loader = data_loaders["test"]
+
+
+\end{lstlisting}
+\begin{lstlisting}[style=mypython]
+# dataset_loader.py
+
+# (... omitted ...)
+
+class DatasetLoader:  
+
+# (... omitted ...)
+
+    def load_data(self) -> Tuple[DataLoader, DataLoader, DataLoader]:
+        """
+        Loads the time series data, segments it, splits it into training, validation, and test sets,
+        and returns the corresponding DataLoader objects.
+
+        Returns:
+            Tuple[DataLoader, DataLoader, DataLoader]: (train_loader, val_loader, test_loader)
+        """
+        # Load CSV using pandas
+        df: pd.DataFrame = pd.read_csv(self.data_file)
+
+# (... omitted ...)
+
+\end{lstlisting}
+
+\end{tcolorbox}
+\end{minipage}
+\caption{Case study on ablation experiments. Without a dependency-aware generation order, the Architecture Design stage causes main.py to duplicate functions from dataset\_loader.py. In contrast, adding the Logic Design phase resolves this issue by aligning the file-generation order.}
+\label{fig:ablation_case_study}
+\end{figure}

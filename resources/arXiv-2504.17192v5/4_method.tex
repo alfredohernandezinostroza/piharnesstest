@@ -1,0 +1,59 @@
+% \vspace{-0.05in}
+\section{Method}
+% \vspace{-0.05in}
+
+In this section, we start with describing the task of repository-level code generation from machine learning papers, and propose PaperCoder, a multi-agent, multi-stage framework designed to tackle it.
+
+% \vspace{-0.05in}
+\subsection{Repository-Level Code Generation from Machine Learning Papers}
+% \vspace{-0.05in}
+
+The goal of our repository-level code generation task is to automatically produce a repository that faithfully implements methods and experiments described in machine learning papers (especially for cases where authors do not release their code), to support reproducibility and accelerate scientific progress~\citep{improvingre, reproducibility}. Formally, we define this task as a function (or a model) $M$ that maps a paper $R$ to a corresponding code repository $C$, as follows: $M(R) = C$. Here, $C$ is composed of multiple files $\{ c_1, c_2, ..., c_n \}$, each responsible for implementing different components of the methods and experiments in $R$, but together they should form a cohesive pipeline.
+
+The most straightforward approach to instantiating $M$ is to instruct the LLM to generate the entire code repository, conditioned on the given paper, as follows: $M(R) := \texttt{LLM}(\mathcal{T}(R))$, where $\mathcal{T}$ is the prompt template that specifies the intended behavior of the LLM for the target task (including task descriptions, detailed instructions, and any other relevant context). Yet, generating a complete, modular, and faithful repository in a single pass is extremely challenging, even for powerful LLMs, due to the inherent complexity of scientific papers and their corresponding implementations, the long-context limitations of current models, and the difficulty in maintaining consistent global structure and cross-file dependencies. Therefore, we propose to decompose the overall task into smaller subtasks, each handled by a specialized agent tailored to a specific aspect of paper-to-code transformation.
+
+\input{Figures/pipeline_figure}
+
+% \vspace{-0.05in}
+\subsection{PaperCoder: LLM-Powered Multi-Agent Framework for Paper-to-Code}
+% \vspace{-0.05in}
+
+We now introduce PaperCoder, a structured, multi-agent framework for generating code repositories directly from machine learning papers (without access to pre-existing artifacts or implementations, such as skeleton code). Specifically, inspired by typical software development workflows, PaperCoder decomposes the task into three coordinated stages: Planning, Analysis, and Coding, each orchestrated by specialized LLM agents. Formally, given a paper $R$, the overall process can be defined as follows:
+\begin{align*}
+\text{\textbf{Planning: }} P = M_{\text{plan}}(R), \quad \text{\textbf{Analysis: }} A = M_{\text{analysis}}(R, P), \quad \text{\textbf{Coding: }} C = M_{\text{code}}(R, P, A),
+\end{align*}
+where $P$, $A$, and $C$ represent the high-level implementation plan, the detailed function-level analysis, and the final code repository, respectively. The overall pipeline of PaperCoder is shown in Figure~\ref{fig:pipeline}. 
+
+% \vspace{-0.05in}
+\subsubsection{Planning}
+% \vspace{-0.05in}
+
+It is worth noting that, in contrast to implementation specifications designed explicitly for software development, papers are written to communicate ideas and findings to humans. As a result, they often contain high-level motivations, persuasive narratives, and auxiliary details that are crucial for human understanding but noisy, loosely specified, or ambiguous from a software engineering perspective. To mitigate this, we introduce a planning phase that transforms unstructured textual content into implementation-level abstractions. Also, we decompose the planning process into four sequential subcomponents (to simplify the task and reduce cognitive load of LLM-powered agents at each step): 1) overall plan, 2) architecture design, 3) logic design, and 4) configuration generation. Formally, we define this as: $M_{\text{plan}}(R) \rightarrow P = \{o, d, l, g\}$, where $o$ is the overall plan, $d$ is the architecture design, $l$ is the logic design, and $g$ is the configuration file, with each stage using the outputs of the previous ones as contextual input. We then describe how each subcomponent is instantiated below.
+
+% \vspace{-0.05in}
+\paragraph{Overall Plan}
+The first step is to extract a high-level summary of the core components and functionalities described throughout the paper, to identify the specific methods and experiments to be implemented. In other words, this high-level overview includes model components, training objectives, data processing steps, and evaluation protocols (distributed across the entire paper), which can form the foundation for all subsequent steps, formalized as follows: $M_{\text{plan}}^{(1)}(R) := \texttt{LLM}(\mathcal{T}_{\text{plan}}^{(1)}(R)) \rightarrow o$.
+
+% \vspace{-0.05in}
+\paragraph{Architecture Design}
+Based on the extracted overall plan alongside the input paper, the next step is to define the repository-level architecture, which includes identifying files, organizing them into modules, and defining their relationships, to ensure a coherent and maintainable structure. Specifically, the LLM-powered agent is prompted to generate a file list, which outlines the overall file structure of the repository; a class diagram, which details static representations of files (such as core classes and their attributes); and a sequence diagram, which models the dynamic interactions. Formally, similar to overall plan, this process can be defined as follows: $M_{\text{plan}}^{(2)}(R, o) := \texttt{LLM}(\mathcal{T}_{\text{plan}}^{(2)}(R, o)) \rightarrow d$.
+
+% \vspace{-0.05in}
+\paragraph{Logic Design}
+While the previous architecture design focuses on what to build, the logic design phase specifies how these components should be instantiated in practice by considering their dependencies in terms of overall execution flow. This step is crucial because individual modules often depend on shared utilities, configurations, or data loaders that are defined in other parts of the repository, and without an explicitly defined execution order, the code generation can result in failure or inconsistency (e.g., generating file B before file A when B imports modules from A). To address this, the logic design stage not only produces an ordered file list that dictates the sequence in which the files should be implemented and executed, but also further elaborates on the logic within each file; thereby, providing more fine-grained specifications. Formally, $M_{\text{plan}}^{(3)}(R, o, d) := \texttt{LLM}(\mathcal{T}_{\text{plan}}^{(3)}(R, o, d)) \rightarrow l$.
+
+% \vspace{-0.05in}
+\paragraph{Configuration Generation}
+In the last stage of planning, PaperCoder synthesizes a configuration file (\texttt{config.yaml}) that includes key hyperparameters, model settings, and other runtime options based on prior outputs alongside the given paper. We note that, in addition to grounding the code generation process with the explicit configuration details, it enables researchers to easily review and adjust experimental configurations without modifying the source code. Formally, $M_{\text{plan}}^{(4)}(R, o, d, l) := \texttt{LLM}(\mathcal{T}_{\text{plan}}^{(4)}(R, o, d, l)) \rightarrow g$. We provide prompts used to elicit each planning output in Appendix~\ref{sec:prompts}.
+
+% \vspace{-0.05in}
+\subsubsection{Analysis}
+% \vspace{-0.05in}
+
+Following the planning stage, which defines the overall structure and execution flow of the repository, the analysis phase focuses on interpreting and specifying the implementation-level details for modules within each file. In other words, unlike planning that answers what components to build and how they relate, this phase addresses the question of how each component should be operationalized and concretely implemented at the file level, which includes the definition of functional goals, input-output behaviors, intra- and inter-file dependencies, and algorithmic specifications derived from the original paper. Specifically, given the input paper $R$ and planning outputs $P = \{o, d, l, g\}$, the analysis agent iteratively processes each file $f_i$ (identified during planning) and generates a detailed analysis $a_i$ describing what needs to be implemented in that file. Formally, $\{ M_{\text{analysis}}(R, P, f_i) \}_{i=1}^{n=|F|}$ where $M_{\text{analysis}}(R, P, f_i) := \texttt{LLM}(\mathcal{T}_{\text{analysis}}(R, P, f_i)) \rightarrow a_i$, with $F$ as the set of identified files, e.g., $f_i \in F$.
+
+% \vspace{-0.05in}
+\subsubsection{Coding}
+% \vspace{-0.05in}
+
+The final stage is the coding phase, where the complete code repository is produced. In particular, each file is generated based on all the available contextual information accumulated from the previous stages, including the overall plan, architecture design, logic design, configuration file, and file-specific analyses, as well as the original paper. Additionally, to ensure consistency across different files, we generate them sequentially according to the execution order (i.e., the ordered file list determined during the logic design stage). To be formal, for each file $f_i$, the corresponding code $c_i$ is generated as follows: $M_{\text{code}}(R, P, f_i, a_i, \{ c_1, ..., c_{i-1} \}) := \texttt{LLM}(\mathcal{T}_{\text{code}}(R, P, f_i, a_i, \{ c_1, ..., c_{i-1} \})) \rightarrow c_i$, resulting in the complete code repository $C = \{ c_i \}_{i=1}^{n=|F|}$. We note that this iterative formulation can ensure that $i$-th code is generated with full awareness of its dependencies and the evolving state of the repository. 

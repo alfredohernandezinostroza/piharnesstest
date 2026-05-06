@@ -1,0 +1,113 @@
+
+\begin{figure*}[ht]
+    \centering
+    \makebox[\textwidth]{%
+        \includegraphics[width=0.97\textwidth]{Figures/overall_plan1.pdf}
+    }
+    % \vspace{-0.1in}
+    \caption{Artifact from Step 1.1 (Overall Plan) in the planning stage of PaperCoder, generated during repository construction for the Transformer~\citep{transformer} (1/2).}
+    % \vspace{-0.1in}
+\end{figure*}
+
+ \begin{figure*}[ht]
+    \centering
+    % \vspace{-0.8in}
+    \makebox[\textwidth]{%
+        \includegraphics[width=0.97\textwidth]{Figures/overall_plan2.pdf}
+    }
+    % \vspace{-0.1in}
+    \caption{Artifact from Step 1.1 (Overall Plan) in the planning stage of PaperCoder, generated during repository construction for the Transformer~\citep{transformer} (2/2).}
+    \label{fig:case_study_plan}
+    % \vspace{-0.1in}
+\end{figure*}
+
+ 
+ \begin{figure*}[ht]
+    \centering
+    % \vspace{-1.35in}
+    \makebox[\textwidth]{%
+        \includegraphics[width=0.97\textwidth]{Figures/architecture.pdf}
+    } 
+    \vspace{-0.1in}
+    \caption{Artifact from Step 1.2 (Architecture Design) in the planning stage of PaperCoder, generated during repository construction for the Transformer~\citep{transformer}.}
+    \label{fig:case_study_arch_class}
+    % \vspace{-0.1in}
+\end{figure*}
+
+ \begin{figure*}[ht]
+    \centering
+    % \vspace{-1.35in}
+    \makebox[\textwidth]{%
+        \includegraphics[width=0.97\textwidth]{Figures/class_diagram.pdf}
+    } 
+    \vspace{-0.1in}
+    \caption{Class diagram visualization generated from Step 1.2 (Architecture Design) in the planning stage of PaperCoder, generated during repository construction for the Transformer~\citep{transformer}.}
+    \label{fig:case_study_arch_class_diagram}
+    % \vspace{-0.1in}
+\end{figure*}
+
+ \begin{figure*}[ht]
+    \centering
+    % \vspace{-1.35in}
+    \makebox[\textwidth]{%
+        \includegraphics[width=0.97\textwidth]{Figures/program_call_flow.pdf}
+    } 
+    \vspace{-0.1in}
+    \caption{Program call flow visualization generated from Step 1.2 (Architecture Design) in the planning stage of PaperCoder, generated during repository construction for the Transformer~\citep{transformer}.}
+    \label{fig:case_study_arch}
+    % \vspace{-0.1in}
+\end{figure*}
+
+
+ \begin{figure*}[ht]
+    \centering
+    % \vspace{-1.35in}
+    \makebox[\textwidth]{%
+        \includegraphics[width=0.97\textwidth]{Figures/logic.pdf}
+    } 
+    \caption{Artifact from Step 1.3 (Logic Design) in the planning stage of PaperCoder, generated during repository construction for the Transformer~\citep{transformer}.}
+    \label{fig:case_study_logic}
+    
+\end{figure*}
+
+
+ \begin{figure*}[ht]
+    \centering
+    \begin{lstlisting}[language=yaml]
+## config.yaml
+training:
+  optimizer: "Adam"
+  beta1: 0.9
+  beta2: 0.98
+  epsilon: 1e-9
+  warmup_steps: 4000
+  total_steps: 100000   # Base model: 100K training steps (~12 hours on 8 P100 GPUs)
+  learning_rate_schedule: "d_model^-0.5 * min(step^-0.5, step * warmup_steps^-1.5)"
+  batch_tokens:
+    source: 25000
+    target: 25000
+  dropout: 0.1
+  label_smoothing: 0.1
+
+model:
+  num_layers: 6
+  d_model: 512
+  d_ff: 2048
+  num_heads: 8
+  d_k: 64
+  d_v: 64
+  shared_embedding: true
+
+data:
+  dataset: "WMT 2014 English-to-German"
+  encoding: "byte-pair encoding"
+  vocabulary_size: 37000
+
+evaluation:
+  beam_size: 4
+  length_penalty: 0.6
+  max_output_length: "input_length + 50"
+    \end{lstlisting}
+    \caption{Artifact from Step 1.4 (Configuration File) in the planning stage of PaperCoder, generated during repository construction for the Transformer~\citep{transformer}.}
+    \label{fig:case_study_config}
+\end{figure*}
