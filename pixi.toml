@@ -11,7 +11,9 @@ install-cco = { cmd = """
     chmod +x .cco/cco &&
 """ }
 
-pi = { cmd = ".cco/cco --command 'npx pi' --add-dir ~/.pi"}
+[tasks.pi]
+args = [{"arg" = "other_directories", "default" = ""}]
+cmd = ".cco/cco --command 'npx pi' --add-dir ~/.pi {{other_directories}}"
 
 [dependencies]
 nodejs = ">=20,<21"
